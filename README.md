@@ -14,7 +14,7 @@ A low-poly physics adventure for students. Run, lose your balance, build somethi
 2. Open it with Unity **6000.7.0f1**. Let Unity restore packages, including URP **17.7.0**, on first import.
 3. Open [Assets/Scenes/Meadow.unity](Assets/Scenes/Meadow.unity). Select the Game tab at 16:9. The template SampleScene is empty.
 
-The Windows editor is the current review environment. A mobile browser build and stable 60 FPS are targets. Neither has been verified.
+Current scope is desktop only. Stable 60 FPS is the desktop target and remains unverified. Mobile browser support is a future option.
 
 ## Project map
 
@@ -22,4 +22,4 @@ The Windows editor is the current review environment. A mobile browser build and
 - [Alpine.shader](Assets/Alpine.shader) supplies the stylized lighting.
 - [MeadowStudio.cs](Assets/Editor/MeadowStudio.cs) generated the initial artwork. Opening the scene requires no generation step. **Running MeadowStudio.Build overwrites the scene, generated models, prefab, material, build scene list and review frames.** Use a disposable checkout for regeneration.
 - [Visual studies](Docs/Studies/README.md) include the concept sheets and offline interactive studies. They are separate from the game.
-- Read [AGENTS.md](AGENTS.md) before changing the project.
+- Read [AGENTS.md](AGENTS.md) before changing the project. See [skills](AGENTS.md#skills) and [working protocols](Docs/Protocols.md).

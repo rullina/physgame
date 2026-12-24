@@ -16,7 +16,8 @@
 /[Aa]ssets/AddressableAssetsData/*/*/*.bin*
 
 # Local integrations, IDE state and exports
-/.agents/skills/unity-pipeline/
+__pycache__/
+*.pyc
 /.vs/
 /.vscode/
 /.idea/
