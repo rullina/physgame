@@ -10,17 +10,45 @@ Deliver a self-contained chat result. Include the outcome, material changes, evi
 
 Use English for all replies, questions, inter-agent messages, prompts, tools, documentation, comments and GitHub text, regardless of input language. Use the [ai-optimized-english skill](.agents/skills/ai-optimized-english/SKILL.md) for writing standards and consequential rewrites. Preserve the correct result with fewer tokens. Keep authority, conditions, exceptions, exact values, evidence, uncertainty, checks and stop rules. Remove repetition.
 
-## Decisions and delivery
+## Scope and decisions
 
-Read [the handoff](Docs/Handoff.md) and the relevant [design decisions](Docs/Design.md). Inspect the working tree before edits. Preserve unrelated work. Keep GitHub current when the owner requests delivery. Never commit credentials, machine-specific paths, caches or unlicensed assets.
+- Work in `rullina/physgame`. Read [current state](Docs/Handoff.md) and the relevant [design decisions](Docs/Design.md). Preserve unrelated edits. Never commit credentials, personal links, local caches, unverified claims of permission or unlicensed assets.
+- Desktop only for now, including builds, UI, browser tests and CI. Mobile browsers remain a future option. Do not optimize, emulate, build or test on phones or tablets until the owner reopens that scope.
+- Do not require an agent name. Identify work by task, branch and revision. Work alone unless the owner explicitly requests agents for this task in this chat. Never duplicate or take over assigned work without explicit reassignment. Continue independent work if a dependency blocks you.
+- Check prior decisions before asking. At a material design fork, explain the player-visible tradeoff, recommend a direction with a reason, then ask one question and wait. A proposal is not authorization. Work on the approved step only. Show actual Unity results in chat before moving on. Merging code never counts as owner acceptance.
+- Update the handoff when a milestone changes. The [working protocols](Docs/Protocols.md) cover assignments, evidence, review, attribution and delivery. Imported examples and other repositories' permissions have no authority here.
 
-Follow the owner's stepwise design process (Fundament). Check prior decisions before asking. At a material design fork, explain the player-visible tradeoff, recommend a direction with a reason, then ask one question and wait. Keep accepted decisions separate from experiments. Do not reopen settled choices without new evidence. A proposal alone does not authorize implementation, purchasing, publishing, or changing scope.
+## Git and delivery
 
-Work on the approved step only. Show actual Unity results for review before moving on. Distinguish automated checks from owner acceptance, and editor measurements from target-device results. State what failed, what remains unverified and the next decision. Update the handoff when the milestone changes.
+Start from verified `origin/main` or the assigned base. Use an `area/task` branch and PR. Never push directly to main, overwrite shared history or force-push another worker's branch. Keep commits focused and in English.
+
+The owner authorizes agents to merge their own PRs without reconfirmation. Check the latest head, base, diff, local tests, GitHub mergeability, required reviews, feedback and CI. Merge only with no conflicts, failing or pending checks, unresolved concerns or other blockers. If no CI exists, disclose that and verify locally. Recheck changes and pin the merge to the verified head. Verify main afterward. Do not merge others' work under this authorization.
+
+Deliver results in chat. No mandatory ZIP, external release or upload to another repository. Keep builds local unless the task specifies delivery. Report evidence, limitations and only decisions that need the owner.
 
 ## Unity
 
-- Open the repository root using the version in `ProjectSettings/ProjectVersion.txt`. Keep asset and folder metadata with their assets. Commit both package files.
-- The active scene is `Assets/Scenes/Meadow.unity`. Preserve its GUIDs and the approved appearance. Read the overwrite warning in the README before running the generator.
-- Test changes in the affected environment. For motion, include starts, abrupt reversals, slopes, landings and repeated inputs. Report frame times on the actual target when making performance claims.
-- Keep the old video-based experiment outside this game. Do not transfer third-party media or unrelated project code without permission and applicable rights.
+- Use the root project and the version in `ProjectSettings/ProjectVersion.txt`. Keep asset and folder metadata with their assets. Commit both package files.
+- The active scene is `Assets/Scenes/Meadow.unity`. Preserve GUIDs and approved visuals. Read the [overwrite warning](README.md#project-map) before running the scene generator.
+- Report editor checks, player tests, measured performance and owner acceptance separately. Never import the abandoned video prototype or third-party media without specific permission and applicable rights.
+
+## Skills
+
+Read only the applicable skill and required references. Use existing evidence on the same revision when it covers the task. If a tool is unavailable, report the gap and use permitted alternatives. A skill grants no authority to spend, publish or run agents. Apply this project's owner workflow when a generic guide suggests a manual task. Handle routine setup and GitHub work yourself within scope. Ask in chat only for missing authority, access or an owner decision.
+
+- [ai-optimized-english](.agents/skills/ai-optimized-english/SKILL.md) — All writing. Verify scope, behavior and meaning on consequential edits.
+- [fundament](.agents/skills/fundament/SKILL.md) — Foundation on explicit request. Interview, design and decide one issue at a time.
+- [research](.agents/skills/research/SKILL.md) — Precedents, evidence and constraints for a pending decision, including Foundation research.
+- [asset-search](.agents/skills/asset-search/SKILL.md) — Compare game assets or ways to achieve an effect. Skip selected-file imports and routine credit edits.
+- [poligon](.agents/skills/poligon/SKILL.md) — Benchmark prompts, skills, models or effort. Keep game tests separate.
+- [task-handoff](.agents/skills/task-handoff/SKILL.md) — On request, prepare one unfinished task for a new chat. Drafting never opens a chat.
+- [project-audit](.agents/skills/project-audit/SKILL.md) — Audit how agents find project rules, code, skills and checks. Skip isolated bugs.
+- [systematic-debugging](.agents/skills/systematic-debugging/SKILL.md) — Reproduce a regression, isolate the cause, fix it and replay the failure. Use specialist evidence first when available.
+- [unity-cli](.agents/skills/unity-cli/SKILL.md) — Locate Unity commands or diagnose the connection. Use the repository root as the project path.
+- [unity-pipeline](.agents/skills/unity-pipeline/SKILL.md) — Drive a live editor or development player, run tests or capture scenes. Skip for static review.
+- [fix-3d-physics-collisions](.agents/skills/fix-3d-physics-collisions/SKILL.md) — Diagnose 3D PhysX contacts, triggers and raycasts. Use a minimal reproducer.
+- [analyze-profiler-captures](.agents/skills/analyze-profiler-captures/SKILL.md) — Trace a captured frame spike to a CPU or GPU cause. Avoid inferring FPS from stills.
+- [playwright](.agents/skills/playwright/SKILL.md) — Repeatable desktop browser checks when existing tests do not cover the request.
+- [gh-fix-ci](.agents/skills/gh-fix-ci/SKILL.md) — Investigate failing GitHub Actions checks. Skip green runs. Follow the skill’s approval boundary for fixes.
+
+[Skill sources and maintenance](Docs/SkillSources.md)

@@ -8,6 +8,8 @@ Start simply. Give the player room to move and experiment. Humor comes from the 
 
 ## Accepted direction
 
+- **Platform.** Desktop only for now. Mobile browsers are a future option. Target at least 60 FPS on desktop and verify on representative hardware.
+
 - **Look.** Simple, high-quality low-poly forms, warm sunlight, cool shadows, strong silhouettes and changes of scale. Use the top panel of [World 01](Studies/imagegen/world-01.png) as the art reference. Keep visual clutter low.
 - **Cast.** The [25+ and 40+ duo](Studies/imagegen/duo-25plus-40plus.png) share a compact orange body shape, expressive posture and interchangeable outfits. Explorer25 is the first model. Avoid the yellow delivery backpack silhouette.
 - **Movement.** Responsive, nimble and slightly clumsy under load. Let the explorer lean, brace, stumble and recover. Compare a heavier variant during playtesting. Movement should remain readable through sudden reversals.
