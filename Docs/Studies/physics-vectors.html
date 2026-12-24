@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sled on a slope · Velocity and acceleration</title>
+<style>
+:root{color-scheme:dark;--paper:#0a1019;--ink:#eaf2f8;--hint:#aabacd;--v:#65ffeb;--a:#ff8b71;--hair:#273342}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font:16px/1.48 "Segoe UI",Arial,sans-serif;color:var(--ink)}
+main{margin:auto;padding:24px 0;width:min(94%,1344px,max(740px,calc((100svh - 284px)*1.777)))}
+header,.row,nav,.details,.replay,.legend,footer,.steps,.motion{display:flex;align-items:center;gap:12px}
+header,.row,footer,.details{justify-content:space-between}
+h1{font-size:clamp(23px,2.3vw,34px);letter-spacing:-.035em;line-height:1.2;margin:0;font-weight:610}
+p{color:var(--hint);margin:5px 0 0}
+header{margin-bottom:17px;flex-wrap:wrap}
+button,a{font:inherit;font-weight:500;color:inherit;cursor:pointer;text-decoration:none}
+button{background:transparent;padding:8px 14px;border:1px solid transparent;border-radius:8px;line-height:1.4;transition:color .15s, background .15s}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--v);outline-offset:2px}
+button:hover{background:#293749}
+nav,.steps{padding:4px;border:1px solid var(--hair);background:#101b29;border-radius:12px;gap:3px}
+nav button,.steps button{color:#a9bdcf;font-size:15px;white-space:nowrap}
+nav [aria-pressed=true]{background:#e2ecf2;color:#111e2b}
+.steps [aria-pressed=true]{color:var(--v);background:#213848}
+.frame{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1672/941;border-radius:14px;background:#0b1522}
+.frame>img,.frame>svg{position:absolute;width:100%;height:100%;display:block;inset:0}
+.frame img{object-fit:contain}
+.frame svg{overflow:visible}
+.frame>svg{overflow:hidden}
+[hidden]{display:none!important}
+.vector{filter:drop-shadow(0 2px 3px #06152488)}
+.v{color:var(--v)}.a{color:var(--a)}
+#field .vector{filter:drop-shadow(0 1px 2px #081a2eae) drop-shadow(0 0 10px #091d3290)}
+.glyph{fill:currentColor;filter:drop-shadow(0 2px 2px #061b3166)}
+.glyph .over{fill:none;stroke:currentColor;stroke-width:2.9;stroke-linejoin:round;stroke-linecap:round}
+#resolved{fill:#daf6ff}
+#resolved .help{stroke:#ccedff;opacity:.78;stroke-width:2.6;stroke-dasharray:7 11;fill:none;stroke-linecap:round}
+#resolved text{font:italic 42px Georgia,serif;fill:#daf6ff;paint-order:stroke;stroke:#22435f;stroke-width:3px}
+.key{display:inline-flex;gap:7px;align-items:center}
+.key svg{width:22px;height:27px;overflow:visible}
+.legend{gap:21px;font-size:15px}
+.details{padding-top:12px;flex-wrap:wrap}
+#more{color:#cbdceb;display:flex;align-items:center;gap:9px;font-size:15px;border:1px solid var(--hair);padding:7px 12px}
+#more .square{width:15px;height:15px;display:grid;place-items:center;line-height:1;box-shadow:inset 0 0 0 1.5px #91a6bc;border-radius:4px}
+#more[aria-pressed=true] .square{box-shadow:none;background:var(--v);color:#0e202d;font-size:13px}
+#more[aria-pressed=true] .square:before{content:'✓'}
+#readout{min-height:26px;margin:10px 0;color:var(--ink);font-size:17px}
+footer{border-top:1px solid var(--hair);padding-top:12px;margin-top:14px;gap:12px;font-size:14px;flex-wrap:wrap;color:var(--hint)}
+footer a{color:#b1c4d9}
+footer a:hover{color:white;text-decoration:underline}
+.motion{flex:1}.replay{padding-top:14px;gap:18px}
+.steps button{padding:6px 10px}
+#go{height:44px;width:44px;border-radius:50%;display:grid;place-items:center;background:#cfece9;color:#082524;flex:none;padding:0}
+#go:hover{background:white}
+input{width:100%;margin:0;min-width:60px;cursor:pointer;accent-color:var(--v);height:36px}
+#math{font:italic 21px Cambria,Georgia,serif;letter-spacing:.02em}
+@media(max-width:790px){
+main{padding-top:15px}header{margin-bottom:11px;gap:14px}p{font-size:14px}
+nav{width:100%}nav button{flex:1;padding:8px 4px}
+.replay{flex-direction:column;align-items:stretch;gap:8px}
+.steps button{flex:1}
+.frame{border-radius:9px}
+.legend{gap:12px;font-size:14px}
+.details{gap:8px}#readout{font-size:16px}
+button,#more{font-size:14px}#math{font-size:18px}
+}
+@media(max-width:520px){.key svg{width:18px;height:23px}.key{gap:4px}.steps button,nav button{font-size:13px}#more{padding:6px 7px;font-size:13px}#resolved text{font-size:55px}}
+.print main{width:100%;padding:0;max-width:none}
+.print header,.print footer,.print #readout,.print .details,.print .replay{display:none}
+.print .frame{border-radius:0}
+.print .frame:after{content:attr(data-number);position:absolute;top:6%;left:4%;font-size:2.7vw;font-weight:650;color:#ffffffd9;letter-spacing:.02em}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>Sled on a slope</h1><p>After the push · No friction or air drag</p></div>
+<nav aria-label="View mode">
+<button data-view="2" aria-pressed="true">02　Side view</button>
+<button data-view="3" aria-pressed="false">03　Live diagram</button>
+</nav></header>
+<section class="frame" id="field" data-number="02">
+<img src="imagegen/slope-02.png" alt="The rider slides uphill on a sled">
+<svg id="two" viewBox="0 0 1672 941" role="img" aria-label="Velocity points up and right. Acceleration points down and left along the slope.">
+<g id="resolved" style="display:none">
+<path class="help" d="M955 483 H1425 V397.26555 M1408 483 v-17h17"/>
+<text x="1170" y="523">v<tspan dy="7" font-size="70%">x</tspan></text>
+<text x="1451" y="447">v<tspan dy="7" font-size="70%">y</tspan></text>
+</g>
+</svg>
+</section>
+<section class="frame" id="drawing" data-number="03" hidden>
+<svg id="three" viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Replay the sled on a straight slope">
+<defs>
+<pattern id="mesh" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M0 60V0H60" fill="none" stroke="#9db6d2" stroke-width="1.2" opacity=".105"/></pattern>
+<pattern id="hatch" width="21" height="21" patternUnits="userSpaceOnUse" patternTransform="rotate(34)"><path d="M0 0V21" stroke="#758596" stroke-width="4" opacity=".45"/></pattern>
+<linearGradient id="board" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#101c2b"/><stop offset="1" stop-color="#080f19"/></linearGradient>
+</defs>
+<rect width="1672" height="941" fill="url(#board)"/><rect width="1672" height="941" fill="url(#mesh)"/>
+<g id="incline"><path d="M0 0H1930V33H0Z" fill="url(#hatch)"/><path d="M0 0H1930" stroke="#e7edf7" stroke-width="4"/></g>
+<g stroke="#8497b0" stroke-width="2.5" fill="none"><path d="M90 774H1577" stroke-dasharray="12 12"/><path id="arc"/></g>
+<text x="333" y="757" font-size="40" fill="#e6eaf2" font-family="Georgia" font-style="italic">α</text>
+<g id="sled" stroke="#e9eff6" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+<path d="M-144 -13 Q-138 -5 -123 -5 H128 Q151 -5 160 -27" fill="none" stroke-width="9"/>
+<path d="M-89 -71 Q-103 -113 -80 -146 L-74 -160 Q-88 -207 -45 -223 Q-4 -239 9 -187 L18 -184 Q28 -172 9 -168 L6 -156 L-1 -147 L35 -101 L48 -69 Z" fill="#152332"/>
+<circle cx="-4" cy="-186" r="4" stroke="none" fill="#eef4f9"/>
+<path d="M-86 -194 Q-90 -241 -44 -242 Q0 -244 5 -205 L13 -202 L11 -197 L-90 -184 Q-96 -188 -86 -194Z" fill="#fb6048" stroke="#ff9f80"/>
+<path d="M-64 -157 L-6 -143 M-93 -139Q-75 -107 -52 -102 M-91 -123Q-78 -98 -56 -89" fill="none" stroke="#e7e9e2"/>
+<path d="M-27 -128Q-8 -129 -3 -115 L52 -108 Q74 -115 73 -98 Q68 -86 53 -92 L-15 -92Q-34 -92 -27 -128" fill="#163447"/>
+<path d="M68 -100 L84 -76" fill="none" stroke-width="6"/>
+<path d="M-126 -86H125V-20H-126Z" fill="#ffbc32" stroke="#ffdb83"/>
+<path d="M-31 -30L-4 -76H12L-15 -30ZM6 -30L33 -76H49L22 -30Z" fill="#192433" stroke="none"/>
+<circle cx="-109" cy="-52" r="5" fill="#1a2735" stroke="none"/><circle cx="108" cy="-52" r="5" fill="#1a2735" stroke="none"/>
+</g>
+
+</svg>
+</section>
+<div class="replay" hidden>
+<div class="motion"><button id="go" aria-label="Play"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path id="playicon" fill="currentColor" d="M6 3L19 11 6 19Z"/></svg></button>
+<input type="range" min="-500" max="500" value="-500" aria-label="Replay position" id="time"></div>
+<div class="steps"><button data-t="-500">Uphill</button><button data-t="0">Turnaround</button><button data-t="500">Downhill</button></div>
+</div>
+<div class="details">
+<div class="legend"><span class="key v" id="keyV">Velocity</span><span class="key a" id="keyA">Acceleration</span></div>
+<button id="more" aria-pressed="false"><span class="square" aria-hidden="true"></span>Components</button>
+<span id="math" hidden aria-label="Acceleration magnitude equals g times the sine of alpha">a = g sin α</span>
+</div>
+<p id="readout" aria-live="polite"></p>
+<footer><span>Inclined plane　/　Kinematics</span><a href="physics-views.html">Earlier study ↗</a></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const m=305/1672, theta=Math.atan(m), angle=theta*180/Math.PI, co=Math.cos(theta), si=Math.sin(theta);
+const opts=new URLSearchParams(location.search), print=opts.has('print');
+const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+const ns='http://www.w3.org/2000/svg';
+function el(parent,tag,attrs={}) {
+  const node=document.createElementNS(ns,tag);
+  for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+  parent.appendChild(node);return node;
+}
+// Outline math symbols, so the over-arrows are aligned even without a math font.
+function symbol(host,type) {
+  const g=el(host,'g',{class:'glyph '+type});
+  if(type==='v'){
+   el(g,'path',{d:'M-19 -12 Q-14 -17 -10 -17 Q-5 -17 -4 -9 L-1 11 Q4 5 10 -6 Q12 -9 10 -11 C6 -19 18 -20 17 -13 Q17 -8 11 0 L-2 17 Q-5 20 -7 16 L-11 -6 Q-12 -16 -18 -10Z'});
+  }else{
+   el(g,'path',{'fill-rule':'evenodd',d:'M9 -12 Q13 -18 16 -14 L10 9 Q8 16 12 14 Q15 13 17 5 L19 5 Q16 18 9 18 Q4 18 3 13 C-5 22 -18 20 -17 6 C-16 -7 -6 -17 2 -17 Q7 -17 9 -12Z M7 -7 Q7 -14 2 -14 C-4 -14 -10 -1 -10 9 Q-10 20 -1 13 Q3 10 5 3Z'});
+  }
+  el(g,'path',{class:'over',d:'M-14 -27 H16 M9 -33 L17 -27 9 -21'});
+  return g;
+}
+for(const type of ['v','a']){
+ const key=type==='v'?$('#keyV'):$('#keyA');
+ const svg=el(key,'svg',{viewBox:'-23 -34 47 57','aria-hidden':'true'});key.prepend(svg);symbol(svg,type);
+}
+function makeVector(host,type){
+ const root=el(host,'g',{class:'vector '+type});
+ const line=el(root,'g');
+ const shaft=el(line,'path',{stroke:'currentColor','stroke-linecap':'round',fill:'none'});
+ const head=el(line,'path',{fill:'currentColor'});
+ const center=el(line,'circle',{fill:'#0b2638',stroke:'currentColor'});
+ const sym=symbol(root,type);
+ const zero=el(root,'text',{x:0,y:0,fill:'currentColor','font-family':'Cambria,Georgia,serif','font-size':47});
+ zero.textContent='= 0';
+ return (x,y,length,s,zeroSpeed=false)=>{
+  const dir=length<0?-1:1, L=Math.abs(length), h=Math.min(32*s,L*.65), w=h*.38;
+  root.setAttribute('transform','translate('+x+' '+y+')');
+  line.setAttribute('transform','rotate('+(-angle+(dir<0?180:0))+')');
+  shaft.setAttribute('d','M0 0 H'+Math.max(0,L-h*.68));
+  shaft.setAttribute('stroke-width',Math.min(5.6*s,L*.22));
+  head.setAttribute('d','M'+L+' 0 l'+(-h)+' '+w+' l'+(h*.26)+' '+(-w)+' l'+(-h*.26)+' '+(-w)+' Z');
+  center.setAttribute('r',6*s);center.setAttribute('stroke-width',3.8*s);
+  const scale=s*1.12, offset=zeroSpeed?0:dir*L*.68;
+  const tx=offset*co-7*s, ty=-offset*si-38*s;
+  sym.setAttribute('transform','translate('+(tx-(zeroSpeed?32*scale:0))+' '+ty+') scale('+scale+')');
+  zero.style.display=zeroSpeed?'':'none';
+  if(zeroSpeed)zero.setAttribute('transform','translate('+tx+' '+(ty+16*scale)+') scale('+scale+')');
+  line.style.display=zeroSpeed?'none':'';
+ };
+}
+const fieldV=makeVector($('#two'),'v'),fieldA=makeVector($('#two'),'a');
+const animV=makeVector($('#three'),'v'),animA=makeVector($('#three'),'a');
+$('#incline').setAttribute('transform','translate(-60 '+(774+150*m)+') rotate('+(-angle)+')');
+$('#arc').setAttribute('d','M298 774 A208 208 0 0 0 '+(90+208*co)+' '+(774-208*si));
+const time=$('#time'), go=$('#go'),readout=$('#readout');
+let mode=2,tau=-1,run=false,raf=0,last=0,until=0,scale=1,project=false;
+function side(){
+ fieldA(706,483+(955-706)*m,-385,scale);
+ fieldV(955,483,470/co,scale);
+}
+function read(){
+ let s=mode===2?'The sled is still moving uphill. Acceleration already points downhill.':
+ tau===0?'Velocity is zero for an instant. Acceleration still points downhill.':
+ tau<0?'The sled slows down. Acceleration opposes velocity.':
+ 'The sled speeds up. Velocity and acceleration now point the same way.';
+ if(readout.textContent!==s)readout.textContent=s;
+}
+function draw(t){
+ tau=clamp(t,-1,1);
+ // Time relative to the turning point. Project motion onto the same angled track in both views.
+ // Position is quadratic in time, velocity linear, and acceleration constant.
+ const X=1110-435*tau*tau, Y=774-(X-90)*m;
+ $('#sled').setAttribute('transform','translate('+X+' '+Y+') rotate('+(-angle)+')');
+ animA(X-109*co-52*si,Y+109*si-52*co,-348,scale);
+ animV(X-294*si,Y-294*co,-tau*423,scale,tau===0);
+ const seek=Math.round(tau*500);
+ if(+time.value!==seek) time.value=seek;
+ const phase=tau===0?'Turnaround':tau<0?'Uphill':'Downhill';
+ if(time.getAttribute('aria-valuetext')!==phase){
+   time.setAttribute('aria-valuetext',phase);
+   $$('[data-t]').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===phase)));
+   read();
+ }
+}
+function size(){
+ const w=$('main').clientWidth;
+ scale=clamp(1.04*Math.pow(960/w,.69),.93,2.18);
+ side();draw(tau);
+}
+function updatePlay(){
+ go.setAttribute('aria-label',run?'Pause':tau===1?'Replay':'Play');
+ go.title=go.getAttribute('aria-label');
+ $('#playicon').setAttribute('d',run?'M5 4H9V18H5ZM13 4H17V18H13Z':'M6 3L19 11 6 19Z');
+}
+function stop(){cancelAnimationFrame(raf);run=false;updatePlay()}
+function frame(now){
+ if(!run)return;
+ const dt=clamp(now-last,0,80);last=now;
+ if(now>=until){
+   const next=tau+dt/3000;
+   if(tau<0 && next>=0){draw(0);until=now+1350}
+   else draw(next);
+   if(tau>=1){stop();return}
+ }
+ raf=requestAnimationFrame(frame)
+}
+go.onclick=()=>{
+ if(run){stop();return}
+ if(tau>=1)draw(-1);
+ run=true;updatePlay();last=performance.now();until=0;raf=requestAnimationFrame(frame)
+};
+time.oninput=()=>{draw(+time.value/500);stop()};
+$$('[data-t]').forEach(b=>b.onclick=()=>{draw(+b.dataset.t/500);stop()});
+function setProjection(on){
+ project=on;$('#more').setAttribute('aria-pressed',String(on));$('#resolved').style.display=on?'':'none';
+}
+$('#more').onclick=()=>setProjection(!project);
+function show(which){
+ mode=which;stop();
+ $('#field').hidden=!print&&mode!==2;
+ $('#drawing').hidden=!print&&mode!==3;
+ $('#more').hidden=mode!==2;
+ $('#math').hidden=mode!==3;
+ $('.replay').hidden=mode!==3;
+ $$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.view===mode)));
+ read();size()
+}
+$$('[data-view]').forEach(b=>b.onclick=()=>show(+b.dataset.view));
+if(print)document.body.classList.add('print');
+setProjection(opts.has('xy'));
+draw(opts.has('at')&&Number.isFinite(+opts.get('at'))?+opts.get('at')/500:-1);
+show(opts.get('view')==='3'?3:2);
+window.addEventListener('resize',size);
+</script>
+</body>
+</html>

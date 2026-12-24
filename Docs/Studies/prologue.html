@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>First trace · Prologue storyboards</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101412;color:#f5f4ec;font:16px/1.48 system-ui,sans-serif;--green:#cbed89;--hint:#a7b3ac}
+main{width:min(94%,1180px);margin:26px auto}header,nav,.tools,.navframe,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,3.3vw,44px);letter-spacing:-.04em;font-weight:560}small{color:var(--green);font-size:12px;letter-spacing:.15em;font-weight:700}
+button,a{cursor:pointer;background:none;color:inherit;font:inherit;text-decoration:none;border:1px solid #39453e;padding:8px 13px;border-radius:8px;white-space:nowrap}
+button:hover,a:hover{border-color:var(--green)}button[aria-pressed=true]{background:var(--green);color:#172310;border-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}button:disabled{opacity:.32;cursor:default}
+nav{gap:5px;font-size:14px}#stage{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(270px,1fr);gap:28px;align-items:center;margin:20px 0 14px}
+#stage.all{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:18px}
+.frame{aspect-ratio:1.5;position:relative;overflow:hidden;background:#232925;border-radius:9px}
+.frame img{position:absolute;display:block;width:202%;height:303%;max-width:none;left:var(--x);top:var(--y);pointer-events:none}
+#stage.all h2{font-size:21px;margin-top:10px}
+h2{font-size:clamp(24px,2.35vw,32px);line-height:1.12;letter-spacing:-.032em;margin:12px 0}
+p{color:#c5cdc8}article p+ p{margin-top:16px;border-top:1px solid #384339;padding-top:13px;color:var(--hint);font-size:15px}
+.tools{padding:6px 0 14px}.tools span{font-variant-numeric:tabular-nums}
+.navframe button{padding:5px 14px;font-size:18px}.navframe span{min-width:55px;text-align:center}
+#rail{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
+#rail button{border:2px solid transparent;position:relative;border-radius:8px;padding:2px;background:transparent;color:white;min-width:0}
+#rail button[aria-pressed=true]{border-color:var(--green)}#rail button:not([aria-pressed=true]){opacity:.68}
+#rail i{position:absolute;bottom:7px;left:7px;background:#0b1011c9;font:600 13px monospace;padding:4px;border-radius:4px}
+#rail .frame{border-radius:4px}
+footer{margin-top:20px;padding-top:14px;border-top:1px solid #384339;font-size:14px;color:var(--hint)}
+footer a{border:0;padding:4px 0;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:830px){main{margin:14px auto}header{display:grid}nav{justify-content:start;font-size:13px}nav button{padding:7px}#stage,#stage.all{grid-template-columns:1fr;gap:14px}#stage.all article{margin-bottom:18px}
+article p+p{margin-top:10px;padding-top:9px}#rail{grid-template-columns:repeat(3,1fr);gap:4px}.navframe{gap:5px}.tools{font-size:14px}}
+</style>
+<main><header><div><small>PROLOGUE　/　STORYBOARDS</small><h1>First trace</h1></div>
+<nav aria-label="Versions"><button data-id="0">A · Tracks</button><button data-id="1">B · Flash</button><button data-id="2">C · Wave</button></nav></header>
+<section id="stage" aria-live="polite"></section>
+<div class="tools"><div class="navframe"><button id="prev" aria-label="Previous">←</button><span id="count"></span><button id="next" aria-label="Next">→</button></div><button id="compare">Compare frame</button></div>
+<div id="rail" aria-label="Choose frame"></div>
+<footer><span>Use ← → to step through frames</span><a id="sheet" target="_blank">Full sheet ↗</a><a id="prompt" target="_blank">ImageGen prompt ↗</a></footer>
+</main>
+<script>
+const first=['White ball','Two figures and a ball stand on a black grid. Mountains barely show in the distance.','The player can move freely from the start. The ball stands out against the dark floor.'];
+const last=['Over the ridge','A dam spans the far bank. The trail winds downhill along the river.','Time to choose where to go. The camera settles when the player stops.'];
+const beats=[
+[first,
+['First step','A flower sprouts beneath a boot. The explorer leans down to look.','Step back and the flower stays. Try another step in any direction.'],
+['First kick','The ball turns yellow. A turquoise velocity arrow appears briefly.','The player chooses where and how hard to kick.'],
+['Your own trail','Grass marks the path where the ball touched the ground. The explorers run along it.','Try kicking across the slope. The grass traces each change of direction.'],
+['First pine','The ball reaches a tree. Color climbs from the roots into the branches. The grid remains visible beyond the pine.','The trunk could shake and drop a cone. One moving object could bring the next to life.'],
+last],
+[first,
+['Curiosity','The explorers lean over the ball. A pale arc hangs above them.','The world stays silent.'],
+['Kick','The ball takes off, leaving a luminous line in the air.','Still no color.'],
+['Contact','For an instant the camera holds just above ground level.','The ball touches the grid.'],
+['Flash','The grid opens to reveal sky, river and dam.','One kick reveals the entire area.'],
+last],
+[first,
+['Sprout','The first steps leave grass on the gray grid.','Color appears before the player reaches the ball.'],
+['Liftoff','The kick brings the explorers and ball to life. The ground behind them stays gray.','The arrow shows velocity just after the kick.'],
+['A familiar arc','The glowing trail follows the parabola from the first frame.','During play, show only the part of the arc already traveled.'],
+['Wave','A ring forms where the ball lands. Water and mountains fill with color in seconds.','The last change happens on its own.'],
+last]];
+let id=0,n=0,all=false;
+const $=s=>document.querySelector(s), buttons=[...document.querySelectorAll('nav button')];
+const file=i=>'imagegen/prologue-'+['A','B','C'][i],fmt=n=>String(n).padStart(2,'0');
+const pic=(i,j)=>'<div class="frame" style="--x:'+ (j%2?-101.5:-.5)+'%;--y:'+(-.5-Math.floor(j/2)*101)+'%"><img alt="'+beats[i][j][0]+'" src="'+file(i)+'.png"></div>';
+function info(i,j){const [head,body,what]=beats[i][j];return '<small>'+buttons[i].textContent.toUpperCase()+'　 /　'+fmt(j+1)+'</small><h2>'+head+'</h2><p>'+body+'</p><p>'+what+'</p>'}
+const rail=beats[0].map((b,k)=>{const el=document.createElement('button');$('#rail').append(el);el.onclick=()=>{n=k;show()};return el});
+function show(){
+$('#stage').classList.toggle('all',all);
+$('#stage').innerHTML=all?beats.map((_,i)=>'<article>'+pic(i,n)+info(i,n)+'</article>').join(''):pic(id,n)+'<article>'+info(id,n)+'</article>';
+buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(id===i&&!all)));
+rail.forEach((b,j)=>{b.innerHTML=pic(id,j)+'<i>'+fmt(j+1)+'</i>';b.setAttribute('aria-pressed',String(j===n))});
+$('#prev').disabled=n===0;$('#next').disabled=n===5;$('#count').textContent=fmt(n+1)+' / 06';
+$('#sheet').href=file(id)+'.png';$('#sheet').textContent='Full sheet '+['A','B','C'][id]+' ↗';$('#prompt').href=file(id)+'-prompt.txt';
+$('#compare').textContent=all?'Go to version '+['A','B','C'][id]:'Compare frame';$('#compare').setAttribute('aria-pressed',String(all))
+}
+buttons.forEach((b,i)=>b.onclick=()=>{id=i;all=false;show()});
+$('#compare').onclick=()=>{all=!all;show()};
+$('#prev').onclick=()=>{if(n>0){n--;show()}};
+$('#next').onclick=()=>{if(n<5){n++;show()}};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')$('#prev').click();if(e.key==='ArrowRight')$('#next').click()});
+show();
+</script></html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sled on a slope · Three ways to see the physics</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c121b;color:#f2f6f8;font:16px/1.45 "Segoe UI",system-ui,sans-serif;--a:#ff8069;--v:#52f2df;--muted:#adbacb}main{width:min(94%,1280px);margin:auto;padding:25px 0 35px}
+header,nav,.controls,.flex,.labels,.headrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;gap:5px}h1{font-size:clamp(22px,2.6vw,36px);line-height:1.2;letter-spacing:-.04em;margin:0;font-weight:620}
+p{margin:6px 0;color:var(--muted)}.labels{gap:20px;margin:8px 0;font-weight:600;font-size:15px}
+.labels span{display:flex;align-items:center;gap:8px}.labels span:before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor}
+.teal{color:var(--v)}.coral{color:var(--a)}
+nav{margin:16px 0;gap:5px}
+button,a{border:1px solid #344354;background:#141e2a;color:#e5edf5;border-radius:8px;padding:9px 15px;cursor:pointer;font:inherit;font-size:15px;font-weight:550;line-height:1.3;text-decoration:none}
+button:hover,a:hover{background:#263345}button[aria-pressed=true]{background:#e0eaf0;color:#0c1621;border-color:#e0eaf0}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffe490;outline-offset:2px}nav button:last-child{margin-left:auto}
+.panel{display:none}body[data-mode="all"] .panel,.panel.active{display:block}
+.frame{width:100%;aspect-ratio:1672/941;position:relative;overflow:hidden;background:#0f1824;border-radius:11px;isolation:isolate}
+.frame img,.frame svg{width:100%;height:100%;position:absolute;inset:0;display:block}
+.frame svg text{font-family:"Segoe UI",Arial,sans-serif}svg .letter{font:italic 600 40px Georgia,serif}svg .label{font:600 28px "Segoe UI",sans-serif}
+svg .guide{stroke:#d6efef;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:6 10;fill:none}
+.headrow{display:none;margin:26px 0 10px;font-weight:600;font-size:20px}
+body[data-mode="all"] .headrow{display:flex}
+.headrow b{font:600 14px monospace;color:#9aabba;letter-spacing:.08em}
+.note{font-size:16px;margin-top:10px}.note strong{color:#edf6ff;font-weight:550}
+.controls{padding-top:14px;gap:9px}.controls button{white-space:nowrap}#go{min-width:124px;font-weight:650;background:#50f1de;color:#061e25;border-color:#50f1de}
+input{flex:1;min-width:135px;accent-color:#53eddf;cursor:pointer;height:34px;margin:0 5px}
+[hidden]{display:none!important}
+@media(min-width:801px){body:not([data-mode="all"]) main{max-width:max(770px,calc((100vh - 263px)*1.777))}}
+@media(max-width:800px){main{padding:15px 0}nav{display:grid;grid-template-columns:1fr 1fr}nav button:last-child{margin-left:0}button{padding:9px 6px;font-size:13px}nav{margin:10px 0}p,.note{font-size:14px}.labels{font-size:14px;margin:4px 0}#go{min-width:86px}.controls button[data-seek]{flex:auto}.controls{gap:5px;padding-top:10px}.headrow{font-size:18px}}
+@media(max-width:540px){.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.controls input{grid-column:span 2;min-width:0;width:94%}.controls button{padding:10px 5px;font-size:14px}nav button{padding:9px 2px}.frame{border-radius:6px}#phaseText{display:none}body:not(.print) .frame svg .label{font-size:36px}body:not(.print) .frame svg g:has(> .label) rect{transform:scale(1.24,1.25)}body:not(.print) #two .guide{stroke-width:5}}
+body.print main{padding:0;width:100%;max-width:none}body.print header,body.print nav,body.print .note,body.print .controls{display:none}body.print .headrow{display:flex;position:absolute;z-index:5;left:2.4%;top:4.6%;margin:0;background:#0d1729dc;border-radius:6px;color:white;padding:6px 11px;font-size:2.15vw;gap:10px}body.print .headrow b{font:600 1.9vw "Segoe UI",sans-serif;color:#a9c7df}
+body.print #phaseText{display:none}body.print .panel{position:relative;display:block;margin-bottom:0}body.print .frame{border-radius:0}
+</style>
+<main>
+<header><div><h1>Sled on a slope</h1><p>The push has ended. Ignore friction and air drag.</p></div>
+<div class="labels"><span class="teal">Velocity</span><span class="coral">Acceleration</span></div></header>
+<nav aria-label="View"><button data-mode="1">01　In game</button><button data-mode="2">02　Side view</button><button data-mode="3">03　Live diagram</button><button data-mode="all">All three</button></nav>
+<section class="panel" id="p1"><div class="headrow"><b>01</b> In game</div>
+<div class="frame"><img alt="After a push, the rider slides up the ramp by the dam" src="imagegen/slope-01.png"><svg viewBox="0 0 1672 941" id="one" role="img" aria-label="Velocity points uphill and acceleration points downhill."></svg></div>
+<p class="note"><strong>The sled is still moving uphill.</strong> Acceleration already points downhill.</p></section>
+<section class="panel" id="p2"><div class="headrow"><b>02</b> Side view</div>
+<div class="frame"><img src="imagegen/slope-02.png" alt="Side view of the sled against a muted blue landscape"><svg id="two" viewBox="0 0 1672 941" role="img" aria-label="Velocity and its horizontal and vertical components. Acceleration points downhill."></svg></div>
+<p class="note"><strong>Dashed lines show the velocity components.</strong> Both shrink to zero as the sled climbs.</p></section>
+<section class="panel" id="p3"><div class="headrow"><b>03</b> Live diagram</div>
+<div class="frame">
+<svg id="three" viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Replay the sled on a straight slope">
+<defs>
+<pattern id="mesh" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M0 48V0H48" fill="none" stroke="#9db6d2" stroke-width="1.2" opacity=".13"/></pattern>
+<pattern id="hatch" width="21" height="21" patternUnits="userSpaceOnUse" patternTransform="rotate(34)"><path d="M0 0V21" stroke="#758596" stroke-width="4" opacity=".45"/></pattern>
+<linearGradient id="board" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#101c2b"/><stop offset="1" stop-color="#080f19"/></linearGradient>
+</defs>
+<rect width="1672" height="941" fill="url(#board)"/><rect width="1672" height="941" fill="url(#mesh)"/>
+<g id="incline"><path d="M0 0H1930V33H0Z" fill="url(#hatch)"/><path d="M0 0H1930" stroke="#e7edf7" stroke-width="5"/></g>
+<g stroke="#8497b0" stroke-width="2.5" fill="none"><path d="M90 774H1577" stroke-dasharray="12 12"/><path id="arc"/></g>
+<text x="333" y="757" font-size="36" fill="#e6eaf2" font-family="Georgia" font-style="italic">α</text>
+<g id="sled" stroke="#e9eff6" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+<path d="M-144 -13 Q-138 -5 -123 -5 H128 Q151 -5 160 -27" fill="none" stroke-width="9"/>
+<path d="M-89 -71 Q-103 -113 -80 -146 L-74 -160 Q-88 -207 -45 -223 Q-4 -239 9 -187 L18 -184 Q28 -172 9 -168 L6 -156 L-1 -147 L35 -101 L48 -69 Z" fill="#152332"/>
+<circle cx="-4" cy="-186" r="4" stroke="none" fill="#eef4f9"/>
+<path d="M-86 -194 Q-90 -241 -44 -242 Q0 -244 5 -205 L13 -202 L11 -197 L-90 -184 Q-96 -188 -86 -194Z" fill="#fb6048" stroke="#ff9f80"/>
+<path d="M-64 -157 L-6 -143 M-93 -139Q-75 -107 -52 -102 M-91 -123Q-78 -98 -56 -89" fill="none" stroke="#e7e9e2"/>
+<path d="M-27 -128Q-8 -129 -3 -115 L52 -108 Q74 -115 73 -98 Q68 -86 53 -92 L-15 -92Q-34 -92 -27 -128" fill="#163447"/>
+<path d="M68 -100 L84 -76" fill="none" stroke-width="6"/>
+<path d="M-126 -86H125V-20H-126Z" fill="#ffbc32" stroke="#ffdb83"/>
+<path d="M-31 -30L-4 -76H12L-15 -30ZM6 -30L33 -76H49L22 -30Z" fill="#192433" stroke="none"/>
+<circle cx="-109" cy="-52" r="5" fill="#1a2735" stroke="none"/><circle cx="108" cy="-52" r="5" fill="#1a2735" stroke="none"/>
+</g>
+<g id="dynamic"></g>
+<g id="phaseText" transform="translate(64 95)">
+<text id="phase" font-size="36" font-weight="600" fill="#fff"></text><text id="summary" y="47" font-size="28" fill="#a9bbcf"></text>
+</g>
+<g transform="translate(1605 862)" style="text-anchor:end"><text font-size="33" fill="#ff907e">a = g sin α</text><text y="38" font-size="23" fill="#9baec3">Magnitude of acceleration along the slope</text></g>
+</svg></div>
+<div class="controls">
+<button id="go">▶ Replay</button><input type="range" min="0" max="1000" value="0" id="time" aria-label="Replay position"><button data-seek="0">Uphill</button><button data-seek="500">Turnaround</button><button data-seek="1000">Downhill</button>
+</div>
+<p class="note" aria-live="polite" id="explain"></p></section>
+</main>
+<script>
+const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q));
+const speed='#52f2df',acc='#ff8069',dark='#0c1b2b';
+function label(x,y,c,s,small=false){
+ const w=small?78:(s==='Acceleration'?209:179);
+ return '<g transform="translate('+x+' '+y+')"><rect x="'+(-w/2)+'" y="-28" rx="15" width="'+w+'" height="56" fill="#0b1929" fill-opacity=".94" stroke="'+c+'" stroke-opacity=".55" stroke-width="2"/><text fill="'+c+'" text-anchor="middle" y="10" class="'+(small?'letter':'label')+'">'+s+'</text></g>'
+}
+function vector(x,y,dx,dy,c,th=12){
+ const len=Math.hypot(dx,dy),head=Math.min(len*.72,th*3.4),h=head*.52,a=Math.atan2(dy,dx)*180/Math.PI;
+ if(len<1) return '';
+ return '<g transform="translate('+x+','+y+') rotate('+a+')"><path d="M0 '+(-th/2)+' H'+(len-head)+'V'+(-h)+'L'+len+' 0L'+(len-head)+' '+h+' V'+(th/2)+' H0Z" fill="'+c+'" stroke="'+dark+'" stroke-width="6" stroke-linejoin="round" paint-order="stroke"/><circle r="'+(th*.87)+'" stroke="'+dark+'" stroke-width="3.5" fill="'+c+'"/></g>'
+}
+let m1=.269;
+$('#one').innerHTML=vector(694,540,-408,m1*408,acc,13)+label(433,529,acc,'Acceleration')+vector(943,472,441,-m1*441,speed,13)+label(1215,329,speed,'Velocity');
+const m=305/1672, rad=Math.atan(m),deg=180*rad/Math.PI;
+let x=915,y=453,dx=496,Y=y-m*dx;
+$('#two').innerHTML='<path class="guide" d="M'+x+' '+y+'H'+(x+dx)+' V'+Y+'M'+(x+dx-17)+' '+y+'v-17h17"/>'+
+'<g fill="#e0f8ff" stroke="#18283b" stroke-width="5" paint-order="stroke" font-size="35" font-style="italic" font-weight="600"><text x="1173" y="498">vₓ</text><text x="1430" y="421">vᵧ</text></g>'+
+vector(x,y,dx,-m*dx,speed,12)+label(1166,346,speed,'Velocity')+
+vector(700,570,-408,m*408,acc,12)+label(443,554,acc,'Acceleration');
+$('#incline').setAttribute('transform','translate(-60 '+(774+150*m)+') rotate('+(-deg)+')');
+$('#arc').setAttribute('d','M298 774 A208 208 0 0 0 '+(90+208*Math.cos(rad))+' '+(774-208*Math.sin(rad)));
+const time=$('#time'),go=$('#go');let running=false,raf=0,last=0,p=0,held=false,until=0;
+function draw(n){
+ p=Math.max(0,Math.min(1000,n));time.value=Math.round(p);
+ // τ is linear in time. Constant downhill acceleration gives a parabola in position and a linear velocity.
+ let tau=(p-500)/500,top=p===500,up=p<500;
+ let cx=1110-435*tau*tau,cy=774-(cx-90)*m;
+ $('#sled').setAttribute('transform','translate('+cx+' '+cy+') rotate('+(-deg)+')');
+ function pos(u,v){return[cx+u*Math.cos(rad)+v*Math.sin(rad),cy-u*Math.sin(rad)+v*Math.cos(rad)]}
+ let [ax,ay]=pos(-108,-52),[vx,vy]=pos(0,-289);
+ let ds=-tau*414,delta=ds*Math.cos(rad);
+ let a=vector(ax,ay,-323,m*323,acc,12)+label(ax-204,ay-26,acc,'Acceleration');
+ let sv=top?label(vx,vy-8,speed,'v = 0'):vector(vx,vy,delta,-m*delta,speed,12)+label(vx+delta*.5,vy-m*delta*.5-60,speed,'Velocity');
+ $('#dynamic').innerHTML=a+sv;
+ $('#phase').textContent=top?'Highest point':up?'Uphill':'Downhill';
+ $('#summary').textContent=top?'Acceleration still points downhill':up?'Speed falls':'Speed rises';
+ $('#explain').textContent=top?'Velocity is zero for an instant. Acceleration still points downhill.':up?'Acceleration opposes velocity. The sled slows down.':'Velocity and acceleration now point the same way. The sled speeds up.';
+ $$('[data-seek]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.seek===Math.round(p))));
+}
+function stop(){running=false;cancelAnimationFrame(raf);go.textContent=p>0&&p<1000?'▶ Resume':'▶ Replay'}
+function tick(t){
+ if(!running)return;
+ let step=Math.min(80,t-last);last=t;
+ if(t>=until){let next=p+step/6;
+ if(!held&&p<500&&next>=500){held=true;until=t+1400;draw(500)}else draw(next);
+ if(p>=1000){stop();return}}
+ raf=requestAnimationFrame(tick)
+}
+go.onclick=()=>{if(running){stop();return}if(p>=1000)draw(0);held=p>=500;until=0;running=true;go.textContent='Ⅱ Pause';last=performance.now();raf=requestAnimationFrame(tick)};
+time.oninput=()=>{draw(+time.value);stop()};
+$$('[data-seek]').forEach(b=>b.onclick=()=>{draw(+b.dataset.seek);stop()});
+function switchMode(id){
+ stop();document.body.dataset.mode=id;$$('.panel').forEach(s=>s.classList.toggle('active',s.id==='p'+id));$$('[data-mode]').filter(b=>b.tagName==='BUTTON').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===id)));
+}
+$$('nav button').forEach(b=>b.onclick=()=>switchMode(b.dataset.mode));
+const opts=new URLSearchParams(location.search);
+if(opts.has('print'))document.body.classList.add('print');
+draw(Number(opts.get('at'))||0);switchMode(opts.get('mode')||'1');
+</script>
+</html>
