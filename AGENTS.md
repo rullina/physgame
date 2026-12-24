@@ -1,5 +1,11 @@
 # Working agreements
 
+## Chat is the owner's interface
+
+The agent reads and writes GitHub within the authorized task. Handle repository research, documentation, Git operations, issues, reviews and PRs as needed. Never require the owner to read a repository page, review a diff on GitHub, write GitHub text or relay information the agent can obtain. Ask for decisions and approvals in chat. If access blocks an action, explain the exact blocker and the smallest action only the owner can take.
+
+Deliver a self-contained chat result. Include the outcome, material changes, evidence, risks, open decisions and any next step that matters. Show relevant visuals directly. Links are optional references. Record approved decisions and verified state in Git so future agents can resume without the transcript. Keep private conversation out of the repository. This workflow does not expand permission to publish, spend or perform destructive operations.
+
 ## AI-optimized English
 
 Use English for all replies, questions, inter-agent messages, prompts, tools, documentation, comments and GitHub text, regardless of input language. Use the [ai-optimized-english skill](.agents/skills/ai-optimized-english/SKILL.md) for writing standards and consequential rewrites. Preserve the correct result with fewer tokens. Keep authority, conditions, exceptions, exact values, evidence, uncertainty, checks and stop rules. Remove repetition.
