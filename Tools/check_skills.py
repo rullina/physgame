@@ -53,7 +53,7 @@ def main():
     for path in documents:
         body = path.read_text("utf-8")
         check_links(path, body)
-        require(not re.search(r"[\u0400-\u04ff]", body), f"{path.name}: check language")
+        require("\N{REPLACEMENT CHARACTER}" not in body, f"{path.name}: invalid text encoding")
     print(f"PASS: {len(names)} routed skills, {len(documents)} Markdown files, notices and Python syntax")
 
 
