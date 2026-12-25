@@ -12,7 +12,7 @@ Start simply. Give the player room to move and experiment. Humor comes from the 
 
 - **Look.** Simple, high-quality low-poly forms, warm sunlight, cool shadows, strong silhouettes and changes of scale. Use the top panel of [World 01](Studies/imagegen/world-01.png) as the art reference. Keep visual clutter low.
 - **Cast.** The [25+ and 40+ duo](Studies/imagegen/duo-25plus-40plus.png) share a compact orange body shape, expressive posture and interchangeable outfits. Explorer25 is the first model. Avoid the yellow delivery backpack silhouette.
-- **Movement.** Responsive, nimble and slightly clumsy under load. Let the explorer lean, brace, stumble and recover. Compare a heavier variant during playtesting. Movement should remain readable through sudden reversals.
+- **Movement.** A full floppy ragdoll (chosen 2026-12-25). Aim to keep it responsive, nimble and slightly clumsy under load. Let the explorer lean, brace, stumble and recover. Compare a heavier variant during playtesting. Movement should remain readable through sudden reversals.
 - **Facing and camera.** In free movement, turn toward travel. While interacting, face the object even when backing away. Use a freely orbiting third-person camera. Gentle framing can reveal scale or follow action. Manual camera input always takes priority.
 - **Hands and force.** Passive contact plus deliberate actions. Use automatic grips with optional independent hand control. Combine wind-up and movement. Allow exaggerated strength while retaining inertia, recoil, balance and mass differences.
 - **First prop.** Try one elastic ball roughly belly-high. Let players kick it, bounce off it or attempt to stand on it. Keep the initial experiment free of compulsory objectives and formulas.
