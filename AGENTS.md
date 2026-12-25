@@ -8,7 +8,7 @@ Deliver a self-contained chat result. Include the outcome, material changes, evi
 
 ## AI-optimized English
 
-Use English for all replies, questions, inter-agent messages, prompts, tools, documentation, comments and GitHub text, regardless of input language. Use the [ai-optimized-english skill](.agents/skills/ai-optimized-english/SKILL.md) for writing standards and consequential rewrites. Preserve the correct result with fewer tokens. Keep authority, conditions, exceptions, exact values, evidence, uncertainty, checks and stop rules. Remove repetition.
+Applies by default to every agent and tool working here. Agents read Git text and the owner does not, so write it for agents. Use English for all replies, questions, inter-agent messages, prompts, tools, documentation, rules, skills, comments, branch names, commits, PRs, reviews, issues and release notes, regardless of input language. Write messages to the owner in plain, clear English. Leave game dialogue, subtitles, player-facing text, quotes, third-party text, and machine-read values unchanged unless the task targets them. Use the [ai-optimized-english skill](.agents/skills/ai-optimized-english/SKILL.md) for writing standards and consequential rewrites. Preserve the correct result with fewer tokens. Keep authority, conditions, exceptions, exact values, evidence, uncertainty, checks and stop rules. Remove repetition.
 
 ## Scope and decisions
 
