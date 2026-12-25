@@ -105,7 +105,7 @@ def build_head():
         radii = [.0045 + .0026 * math.sin(math.pi * (i / 8 * .8 + .1)) for i in range(9)]
         add("Skin", *tube(pts, radii, 8), HAIR_DARK, rigid("LeftBrow" if s > 0 else "RightBrow"), alpha=MATTE, jitter=0)
     add("Skin", *ellipsoid((0, front_y(0, 1.140) - .022, 1.140), (.045, .044, .040), 22, 14), NOSE, head, facet=.2)
-    base.build_mouth(front_y, top=1.064, width=.052, depth=.038)
+    base.build_mouth(front_y, z=1.050, size=.95)
 
 
 def build_hair():

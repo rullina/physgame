@@ -422,41 +422,64 @@ def build_head():
         add("Skin", *tube(pts, radii, 8), BROW, rigid("LeftBrow" if s > 0 else "RightBrow"), alpha=MATTE, jitter=0)
     nose = [(x, -.270 + abs(x) * .06, 1.142) for x in (-.058, -.028, 0, .028, .058)]
     add("Skin", *tube(nose, [.041, .040, .039, .040, .041], 20), NOSE, head, facet=.25)
-    build_mouth(face_y, top=1.070, width=.066, depth=.046)
+    build_mouth(face_y, z=1.050, size=1.15)
 
 
-def build_mouth(front, top, width, depth):
-    """An open smile with teeth and tongue, clear of the nose so it never reads as a moustache.
+MOUTH_STYLES = ("small closed smile", "wide closed smile", "closed smile with a lower lip", "open smile")
+MOUTH = 0  # Index into MOUTH_STYLES, for both explorers.
 
-    front(x, z) gives the depth of the face, top is the upper lip at the centre.
+
+def build_mouth(front, z, size):
+    """A simple mouth without teeth, well below the nose so it never reads as a moustache.
+
+    front(x, z) gives the depth of the face, z is the middle of the mouth and size scales its width.
     """
     head = rigid("Head")
+    line, inside, coral = lin(0x6E2416), lin(0x4A1610), lin(0xD6584C)
 
-    def edges(u):
-        lift = .016 * u * u  # Corners up.
-        return top + lift, top + lift - depth * (1 - u * u)
+    def at(x, height, out=.005):
+        return Vector((x, front(x, height) - out, height))
 
-    def at(u, z, out):
-        x = u * width
-        return Vector((x, front(x, z) - out, z))
+    def stroke(width, curve, thick, color=line, lift=0.0):
+        pts, radii = [], []
+        for i in range(15):
+            u = i / 7 - 1
+            pts.append(at(u * width, z + lift + curve * (u * u - .3)))
+            radii.append(thick * (.45 + .55 * math.sqrt(max(0.0, 1 - u * u))))
+        add("Skin", *tube(pts, radii, 8), color, head, alpha=MATTE, jitter=0)
 
-    plain = dict(alpha=MATTE, facet=0, jitter=0)
-    rings, teeth = [], []
-    for i in range(17):
-        u = (i / 8 - 1) * .98
-        high, low = edges(u)
-        rings.append([at(u, high, .004), at(u, low, .004), at(u, low, -.008), at(u, high, -.008)])
-        if abs(u) < .75:
-            edge = max(low + .002, high - .016)
-            teeth.append([at(u, high - .002, .0065), at(u, edge, .0065), at(u, edge, -.004), at(u, high - .002, -.004)])
-    add("Skin", *bridge(rings), lin(0x4A1610), head, **plain)
-    add("Skin", *bridge(teeth), lin(0xFFF1DC), head, **plain)
-    tongue = edges(0)[1] + .012
-    add("Skin", *ellipsoid((0, front(0, tongue) - .004, tongue), (width * .48, .006, .0105), 16, 8), lin(0xD6584C), head,
-        **plain)
-    lips = [at(i / 8 - 1, edges(i / 8 - 1)[0], .006) for i in range(17)]
-    lips += [at(i / 8 - 1, edges(i / 8 - 1)[1], .006) for i in range(15, 0, -1)]
-    add("Skin", *tube(lips, .0056, 8, loop=True), lin(0x8E3320), head, alpha=MATTE, jitter=0)
+    if MOUTH == 0:
+        stroke(.042 * size, .020, .0090)
+    elif MOUTH == 1:
+        stroke(.070 * size, .032, .0085)
+        for s in (-1, 1):  # A small crease at each corner.
+            x, high = s * .070 * size, z + .032 * .7
+            add("Skin", *tube([at(x - s * .006, high + .011), at(x + s * .002, high), at(x + s * .004, high - .012)],
+                              [.0035, .0062, .0035], 8), line, head, alpha=MATTE, jitter=0)
+    elif MOUTH == 2:
+        stroke(.052 * size, .022, .0080)
+        add("Skin", *ellipsoid(at(0, z - .019, .002), (.027 * size, .007, .0095), 16, 8), coral, head, alpha=MATTE,
+            jitter=0)
+    else:
+        width, depth, top = .048 * size, .032 * size, z + .010
+
+        def edges(u):
+            lift = .014 * u * u  # Corners up.
+            return top + lift, top + lift - depth * (1 - u * u)
+
+        rings = []
+        for i in range(17):
+            u = (i / 8 - 1) * .98
+            high, low = edges(u)
+            rings.append([at(u * width, high, .004), at(u * width, low, .004), at(u * width, low, -.008),
+                          at(u * width, high, -.008)])
+        add("Skin", *bridge(rings), inside, head, alpha=MATTE, facet=0, jitter=0)
+        tongue = edges(0)[1] + .009
+        add("Skin", *ellipsoid(at(0, tongue, .004), (width * .50, .006, .0080), 16, 8), coral, head, alpha=MATTE,
+            facet=0, jitter=0)
+        lips = [at((i / 8 - 1) * width, edges(i / 8 - 1)[0], .006) for i in range(17)]
+        lips += [at((i / 8 - 1) * width, edges(i / 8 - 1)[1], .006) for i in range(15, 0, -1)]
+        add("Skin", *tube(lips, .0056, 8, loop=True), line, head, alpha=MATTE, jitter=0)
 
 
 def dipped(v):
