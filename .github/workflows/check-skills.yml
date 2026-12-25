@@ -1,0 +1,17 @@
+name: Check skills
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check-skills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: python3 Tools/check_skills.py
