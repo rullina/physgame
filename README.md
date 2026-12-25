@@ -21,6 +21,8 @@ A low-poly physics adventure for students. Run, lose your balance, build somethi
 
 Current scope is desktop only. Stable 60 FPS is the desktop target and remains unverified. Mobile browser support is a future option.
 
+To measure frame times on Windows, close the Unity editor and run `powershell -ExecutionPolicy Bypass -File Tools\measure.ps1` from the repository root. It builds a release player, samples the three review cameras at 1920 × 1080 and native resolution, and writes `Builds/Benchmark/report.txt`. The capture code is excluded from normal builds.
+
 ## Project map
 
 - [Explorer25](Assets/MeadowArt/Explorer25.prefab) and [scene art](Assets/MeadowArt) are editable Unity assets.
