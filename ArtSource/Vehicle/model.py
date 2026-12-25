@@ -15,7 +15,7 @@ TRACK = 0.88
 AXLE = 1.35
 TRAVEL = 0.20
 BED_TOP, BED_Z0, BED_Z1, BED_HALF, SLAT_TOP = 1.10, -2.15, -0.40, 0.85, 1.65
-FRONT_ARCH, REAR_ARCH = 0.575, 0.548  # fender underside radius about (axle z, WHEEL_R + TRAVEL)
+FRONT_ARCH, REAR_ARCH = 0.575, 0.532  # fender underside radius about (axle z, WHEEL_R + TRAVEL)
 
 WHEELS = {
     "Wheel_FL": (-TRACK, WHEEL_R, AXLE),
@@ -95,7 +95,7 @@ def chassis(b):
     b.use("Truck_Rust", "rust")
     for s in (-1, 1):
         x = 0.30 * s
-        b.tube([(x, 0.74, 2.13), (x, 0.73, 2.19), (x, 0.70, 2.205), (x, 0.67, 2.19), (x, 0.665, 2.16)], 0.02, sides=8)
+        b.tube([(x, 0.74, 2.08), (x, 0.73, 2.13), (x, 0.70, 2.148), (x, 0.67, 2.13), (x, 0.665, 2.10)], 0.02, sides=8)
 
     # Rear beam, lamps and tow ball.
     b.use("Truck_DarkMetal", "dark")
@@ -116,7 +116,7 @@ def chassis(b):
 def fenders(b):
     yc = WHEEL_R + TRAVEL
     front = arc(AXLE, yc, FRONT_ARCH + 0.024, 14, 158, 11) + [(0.755, 0.775), (0.66, 0.695)]
-    back = arc(-AXLE, yc, REAR_ARCH + 0.022, 165, 22, 11) + [(-0.745, 0.775), (-0.65, 0.695)]
+    back = arc(-AXLE, yc, REAR_ARCH + 0.016, 165, 22, 11) + [(-0.745, 0.775), (-0.65, 0.695)]
     for s in (-1, 1):
         b.use("Truck_Paint", "paint")
         xs = sorted((0.425 * s, 1.115 * s))
@@ -125,7 +125,7 @@ def fenders(b):
         xs = sorted((1.085 * s, 1.135 * s))
         b.prism(thicken(front, 0.036), xs[0], xs[1], bevel=0.016)
         xs = sorted((0.66 * s, 1.10 * s))
-        b.prism(thicken(back, 0.022), xs[0], xs[1], bevel=0.016)
+        b.prism(thicken(back, 0.016), xs[0], xs[1], bevel=0.012)
         xs = sorted((1.072 * s, 1.122 * s))
         b.prism(thicken(back, 0.034), xs[0], xs[1], bevel=0.015)
         # Closes the wheel tub inside the bed.
@@ -171,10 +171,10 @@ def hood(b):
         for z in (0.98, 1.88):
             b.box((0.69 * s - 0.018, 1.36, z - 0.02), (0.69 * s + 0.018, 1.45, z + 0.02), bevel=0.006, segments=1)
         b.use("Truck_DarkMetal", "dark")
-        for i in range(6):
-            z = 1.17 + i * 0.105
-            xs = sorted((0.692 * s, 0.709 * s))
-            b.box((xs[0], 1.375, z), (xs[1], 1.445, z + 0.035), bevel=0.007, segments=1)
+        for i in range(4):
+            z = 1.24 + i * 0.14
+            xs = sorted((0.690 * s, 0.704 * s))
+            b.box((xs[0], 1.392, z), (xs[1], 1.428, z + 0.085), bevel=0.006, segments=1)
         b.use("Truck_Chrome", "chrome")
 
     # Grille: dark core, chrome surround and upright bars.

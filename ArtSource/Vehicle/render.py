@@ -234,13 +234,14 @@ def pine(pos, h, snowy=False, seed=0, gold=False):
 
 def cargo(tx, ty):
     """A few parcels in the bed (truck heading +X, so forward is +X and the bed floor is at 1.10)."""
-    for dx, dy, s, mat, yaw in ((-0.82, .30, .46, "parcel", 14), (-1.35, -.26, .54, "parcel2", -11),
-                                (-1.80, .38, .34, "parcel", 31)):
-        z = 1.10 + s / 2
+    for dx, dy, z0, s, mat, yaw in ((-0.82, .30, 0, .50, "parcel", 14), (-1.38, -.22, 0, .56, "parcel2", -11),
+                                    (-1.88, .40, 0, .40, "parcel", 31), (-1.40, -.20, .56, .42, "parcel", 17),
+                                    (-0.80, .34, .50, .34, "parcel2", -24)):
+        z = 1.10 + z0 + s / 2
         L.box((tx + dx, ty + dy, z), (s * 1.12, s, s), M[mat], yaw=yaw, bevel=.025)
         L.box((tx + dx, ty + dy, z), (.035, s * 1.02, s * 1.02), M["string"], yaw=yaw, bevel=.004)
         L.box((tx + dx, ty + dy, z), (s * 1.14, .035, s * 1.02), M["string"], yaw=yaw, bevel=.004)
-    lump((tx - .78, ty - .42, 1.30), (.24, .22, .24), M["sack"], 5, .12, 3)
+    lump((tx - .72, ty - .40, 1.42), (.26, .24, .34), M["sack"], 5, .12, 3)
 
 
 def hero(out, small):
@@ -251,7 +252,7 @@ def hero(out, small):
 
     def h(x, y):
         road = np.clip((np.abs(y - 1.0) - 3.2) / 3.0, 0, 1)
-        up = np.clip((y - 9) / 26, 0, 1) ** 1.2 * (4 + 6 * L.ridged(x * .05, y * .05, 5, 3))
+        up = np.clip((y - 9) / 40, 0, 1) ** 1.3 * (1.2 + 2.4 * L.ridged(x * .05, y * .05, 5, 3))
         down = np.clip((-y - 13) / 10, 0, 1) * 6
         return roll(x, y, .9, .1) * road + up - down
 
@@ -261,25 +262,28 @@ def hero(out, small):
         ground(-55, 55, ty + dy - .2, ty + dy + .2, .2, lambda x, y: h(x, y) + .02, M["track"], jitter=.12)
 
     def peaks(x, y):
-        return np.clip((y - 60) / 110, 0, 1) * (L.ridged(x * .012, y * .012, 6, 8) * 85 + 5) - 4
+        return np.clip((y - 60) / 90, 0, 1) * (L.ridged(x * .013, y * .013, 6, 8) * 46 + 3) - 4
 
     ground(-300, 300, 60, 300, 4.5, peaks, M["snowfar"], seed=4)
     r = random.Random(12)
-    for _ in range(110):
-        x, y = r.uniform(-55, 40), r.uniform(10, 45)
+    for _ in range(95):
+        x, y = r.uniform(-58, 40), r.uniform(10, 46)
         gold = r.random() < .28
-        pine((x, y, at(x, y) - .4), r.uniform(3, 6), snowy=not gold, seed=r.randrange(9), gold=gold)
-    for x, y, s, gold in ((-7.2, 7.6, 4.4, True), (-9.4, 9.6, 5.6, False), (4.6, 9.0, 5.2, False), (7.4, 8.2, 3.8, True)):
+        pine((x, y, at(x, y) - .4), r.uniform(1.9, 4.2), snowy=not gold, seed=r.randrange(9), gold=gold)
+    for x, y, s, gold in ((-7.6, 7.6, 3.4, True), (-9.6, 9.6, 4.4, False), (4.8, 9.0, 3.8, False), (7.2, 8.2, 2.8, True),
+                           (-4.6, 11.5, 3.2, False), (1.4, 12.5, 2.6, True), (9.6, 10.5, 4.0, False)):
         pine((x, y, at(x, y) - .3), s, snowy=not gold, seed=int(abs(x * 3)), gold=gold)
     for _ in range(18):
         x, y = r.uniform(-25, 25), r.uniform(5.5, 9)
+        if -11 < x < 1 or x > 6:
+            continue  # brown lumps behind the bed read as loose boards
         lump((x, y, at(x, y)), (r.uniform(.3, .9), r.uniform(.3, .7), r.uniform(.2, .55)), M["rock"], r.randrange(99))
 
     tx = -0.25
     place(load_truck(), (tx, ty, 0.0), 0)
     cargo(tx, ty)
 
-    bx, by = 3.45, -0.9
+    bx, by = 3.55, -0.15
     L.cyl((bx, by, -.1), (bx, by, .75), .06, M["oldwood"], 8)
     L.box((bx, by, .93), (.66, .5, .38), M["paint2"], bevel=.04)
     L.box((bx, by, 1.14), (.72, .56, .07), M["snow"], bevel=.03)
@@ -301,10 +305,10 @@ def hero(out, small):
           cloud_colour=(1.0, .80, .66), cloud_scale=1.7)
     L.sun((.02, -.82, .42), 4.6, (1.0, .70, .40), 1.2)
     L.area((7.0, -2.5, 2.2), (tx, ty, 1.2), 4.0, 90, (1.0, .82, .62))  # warm bounce on the nose
-    target = Vector((tx + .55, ty, 1.18))
-    az, dist = math.radians(37), 9.6
-    eye = target + Vector((math.sin(az) * dist, -math.cos(az) * dist, 1.85))
-    L.camera(eye, target, 58, dof=(Vector((tx + .6, ty - .9, 1.3)) - eye).length, fstop=3.2)
+    target = Vector((tx + .35, ty, 1.72))
+    az, dist = math.radians(34), 10.6
+    eye = target + Vector((math.sin(az) * dist, -math.cos(az) * dist, 1.30))
+    L.camera(eye, target, 47, dof=(Vector((tx + .6, ty - .9, 1.3)) - eye).length, fstop=3.5)
     L.render(str(out / "truck-hero.png"), small, 96, exposure=-.25)
 
 
@@ -314,12 +318,16 @@ def turnaround(out, small):
     from PIL import Image, ImageDraw
     tiles = []
     views = (("front", 38, 1.9), ("side", 90, .5), ("rear", 218, 2.4), ("nose", 0, .9))
+    back = np.linspace(np.array((203, 213, 229.)), np.array((163, 175, 196.)), 540)
+    back = Image.fromarray(np.repeat(back[:, None], 960, axis=1).round().astype(np.uint8), "RGB")
     for name, az, lift in views:
         L.reset()
         place(load_truck(), (0, 0, 0), 0)
-        floor = L.material("backdrop", srgb(0xAFB8C6), .95)
-        L.mesh("floor", [(-60, -60, 0), (60, -60, 0), (60, 60, 0), (-60, 60, 0)], [(0, 1, 2, 3)], floor)
-        L.sky([(0.0, srgb(0xB4BDCB)), (.2, srgb(0xC9D3E2)), (.8, srgb(0x8FA9D0))], .75)
+        floor = L.material("backdrop", srgb(0xB4BDCC), 1.0)
+        L.mesh("floor", [(-60, -60, 0), (60, -60, 0), (60, 60, 0), (-60, 60, 0)], [(0, 1, 2, 3)],
+               floor).is_shadow_catcher = True
+        bpy.context.scene.render.film_transparent = True
+        L.sky([(0.0, srgb(0xB9C2D1)), (.2, srgb(0xBFC9DA)), (.8, srgb(0x8FA9D0))], .9)
         a = math.radians(az)
         # Azimuth 0 looks at the nose, 90 at the right side. The key light follows the camera.
         def around(angle, r, z):
@@ -330,11 +338,14 @@ def turnaround(out, small):
         eye = target + around(a, 11.0, lift)
         L.camera(eye, target, 68 if name != "nose" else 76)
         path = out / f"_turn_{name}.png"
-        L.render(str(path), False, 24 if small else 64, exposure=-.1)
+        L.render(str(path), False, 24 if small else 160, exposure=-.1)
         tiles.append(path)
     sheet = Image.new("RGB", (1920, 1080))
     for i, path in enumerate(tiles):
-        sheet.paste(Image.open(path).convert("RGB").resize((960, 540), Image.LANCZOS), ((i % 2) * 960, (i // 2) * 540))
+        tile = Image.open(path).convert("RGBA").resize((960, 540), Image.LANCZOS)
+        under = back.convert("RGBA")
+        under.alpha_composite(tile)
+        sheet.paste(under.convert("RGB"), ((i % 2) * 960, (i // 2) * 540))
         path.unlink()
     d = ImageDraw.Draw(sheet)
     d.line([(960, 0), (960, 1080)], fill=(236, 238, 242), width=3)

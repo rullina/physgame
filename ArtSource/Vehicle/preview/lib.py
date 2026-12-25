@@ -370,11 +370,12 @@ def render(path_, small, samples=96, exposure=0.0, look=None):
     s.cycles.max_bounces = 6
     s.cycles.volume_bounces = 3
     s.cycles.transparent_max_bounces = 16
-    s.render.resolution_x, s.render.resolution_y = (960, 540) if small or "_turn_" in path_ else (1920, 1080)
+    s.render.resolution_x, s.render.resolution_y = (960, 540) if small else (1920, 1080)
     s.view_settings.view_transform = VIEW
     s.view_settings.exposure = exposure
     if look and VIEW == "AgX":
         s.view_settings.look = look
     s.render.image_settings.file_format = "PNG"
+    s.render.image_settings.color_mode = "RGBA" if s.render.film_transparent else "RGB"
     s.render.filepath = path_
     bpy.ops.render.render(write_still=True)

@@ -236,7 +236,7 @@ def body_paint(P, N, worn, base, light, grime_top, seed, chips=1.0):
     broad = fbm(P * 3.4, seed + 5)
     edge = worn * smooth(0.48, 0.66, speck * 0.55 + broad * 0.6)
     colour = blend(colour, (238, 196, 172), worn * 0.20 * chips)
-    chip = np.clip(edge * chips + smooth(0.735, 0.76, speck * 0.7 + broad * 0.45) * 0.8 * chips, 0, 1)
+    chip = np.clip(edge * chips + smooth(0.745, 0.775, speck * 0.7 + broad * 0.45) * 0.8 * chips ** 2, 0, 1)
     ring = np.clip(worn * smooth(0.43, 0.55, speck * 0.55 + broad * 0.6) * chips, 0, 1)
     colour = blend(colour, (214, 176, 142), ring * (1 - chip) * 0.6)
     rust = blend(fill(n, (116, 58, 36)), (164, 94, 48), smooth(0.4, 0.7, noise(P * 40, seed + 6)))
@@ -247,8 +247,8 @@ def body_paint(P, N, worn, base, light, grime_top, seed, chips=1.0):
     low = smooth(grime_top, grime_top - 0.55, P[:, 1])
     grime = low * smooth(0.36, 0.72, fbm(P * 6.5, seed + 7))
     colour = blend(colour, (126, 96, 82), grime * 0.55)
-    frost = smooth(grime_top - 0.15, grime_top - 0.65, P[:, 1]) * smooth(0.66, 0.74, fbm(P * 24, seed + 8))
-    colour = blend(colour, (226, 232, 242), frost * 0.75)
+    frost = smooth(grime_top - 0.25, grime_top - 0.70, P[:, 1]) * smooth(0.68, 0.76, fbm(P * 24, seed + 8))
+    colour = blend(colour, (226, 232, 242), frost * 0.55)
     smoothness = smoothness - grime * 0.3
     return colour, smoothness, height
 
@@ -298,7 +298,7 @@ def surface(part, P, N, worn, seed):
     if kind == "paint":
         return body_paint(P, N, worn, (200, 52, 38), (229, 84, 52), 1.55, 11)
     if kind == "cream":
-        return body_paint(P, N, worn, (238, 211, 150), (250, 232, 184), 1.40, 23)
+        return body_paint(P, N, worn, (240, 213, 152), (251, 234, 188), 1.30, 23, 0.55)
     if kind == "rustpaint":
         return body_paint(P, N, worn, (44, 118, 122), (78, 150, 146), 1.05, 31, 1.3)
     if kind in ("wood", "wooddark"):
@@ -322,10 +322,10 @@ def surface(part, P, N, worn, seed):
         return colour, np.full(n, 0.20, np.float32), height
     if kind in ("rust", "rim"):
         a = fbm(P * 13, 61, 4)
-        colour = fill(n, (142, 74, 40))
-        colour = blend(colour, (192, 112, 50), smooth(0.48, 0.66, a))
-        colour = blend(colour, (84, 48, 40), smooth(0.50, 0.30, a))
-        colour = blend(colour, (224, 176, 128), worn * 0.45)
+        colour = fill(n, (128, 72, 46))
+        colour = blend(colour, (170, 100, 54), smooth(0.48, 0.66, a))
+        colour = blend(colour, (80, 48, 42), smooth(0.52, 0.32, a))
+        colour = blend(colour, (206, 164, 130), worn * 0.4)
         smoothness = np.full(n, 0.28, np.float32)
         if kind == "rim":
             paint = smooth(0.52, 0.60, fbm(P * 8, 67, 4))
