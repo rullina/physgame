@@ -81,6 +81,7 @@ namespace Meadow.Catapult
             explorer = movement.Explorer;
             orbit = movement.Orbit;
             movement.Guided = true;
+            LessonBase.ListedElsewhere = true;
 
             set = new CatapultSet(transform, paint, (x, z) =>
                 terrain.Raycast(new Ray(new Vector3(x, 20, z), Vector3.down), out var hit, 40) ? hit.point.y : 0);
@@ -338,6 +339,9 @@ namespace Meadow.Catapult
             {
                 hidden = LessonBase.AnyOpen;
                 foreach (var renderer in GetComponentsInChildren<Renderer>()) renderer.enabled = !hidden;
+                // A goal's slow motion must not carry into the lesson: nothing here would end it.
+                slow = 0;
+                Time.timeScale = 1;
             }
             if (hidden) return;
 
@@ -632,7 +636,8 @@ namespace Meadow.Catapult
         void OnDisable()
         {
             Time.timeScale = 1;
-            LessonBase.Blocked = false;
+            // Statics outlive Play Mode here, because domain reload is off.
+            LessonBase.Blocked = LessonBase.ListedElsewhere = false;
         }
 
         // ---- Screen -----------------------------------------------------------------------
@@ -714,8 +719,10 @@ namespace Meadow.Catapult
             Dial(2, "AIM", heading == 0 ? "0°" : $"{Mathf.Abs(heading):0}° {(heading < 0 ? "left" : "right")}", "A  D");
             Dial(3, "EXPLORER", $"{explorer.Profile.Mass:0} kg", "Tab");
             bool heavy = warn > 0;
+            bool winding = mode == Mode.Seated && armAngle != CatapultCore.RestAngle;
             MeadowUi.Text(new Rect(left, top + 118, 780, 24),
                 heavy ? "Too light: the arm cannot lift you. Climb out and load more stones."
+                    : winding ? "Winding the arm back down..."
                     : "Space fires the catapult.     E climbs out.",
                 17, heavy ? MeadowUi.Amber : MeadowUi.Paper, TextAnchor.MiddleCenter);
         }
