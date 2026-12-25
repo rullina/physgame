@@ -1,5 +1,17 @@
 # Working agreements
 
+## Start here on every task
+
+Build a funny, largely wordless low-poly 3D physics adventure in Unity for students. Keep solo viable and design for two-player cooperation. Make running, grabbing and experimenting fun before explaining the physics. A student should want to show a friend what happened, try a stranger idea and explain why it worked. Use Human: Fall Flat for forgiving control and RV There Yet? for art, scale and continuous travel. Aim for 30+ minutes of voluntary play and stable 60+ FPS on desktop. Neither is proven.
+
+Read the [game brief](Docs/Design.md) and [current handoff](Docs/Handoff.md) first. Match the task to the [decision record](Docs/DecisionHistory.md), [two primary images](Docs/References.md#owner-selected-visual-references) or [interview index](Docs/Recovery.md). Check the latest available `origin/main` documents if the checkout is behind. Preserve local work. Use current owner direction over old trial instructions. The sled, pumpkin and catapult are retired design experiments even on branches that still contain them. Never infer a new assignment from the roadmap.
+
+## Revisit decisions when a better option emerges
+
+Treat the recorded game design as the current baseline. Any design choice can change with the owner's agreement. If a different approach could serve the player or project better, name the existing choice, explain the expected benefit and tradeoff, suggest how to compare them and ask in chat before departing from it. Keep using the baseline until agreed. A direct owner instruction settles the change within its stated scope.
+
+Record the scope, reason and evidence. A trial or scene-specific exception leaves the wider rule in place. For a lasting change, update the brief and decision history, marking what it replaces. Keep this flexibility separate from unrelated permissions and safety requirements.
+
 ## Chat is the owner's interface
 
 Handle authorized GitHub research, docs, Git, issues, reviews and PRs yourself. Never require the owner to read GitHub, review diffs, write Git text or relay available information. Ask for decisions and approvals in chat. For access blockers give the exact obstacle and smallest owner-only action.
@@ -17,7 +29,7 @@ Open [the writing skill](.agents/skills/ai-optimized-english/SKILL.md) only for 
 - Work in `rullina/physgame`. Read [current state](Docs/Handoff.md) and the relevant [design decisions](Docs/Design.md). Preserve unrelated edits. Never commit credentials, personal links, local caches, unverified claims of permission or unlicensed assets.
 - Desktop only for now, including builds, UI, browser tests and CI. Mobile browsers remain a future option. Do not optimize, emulate, build or test on phones or tablets until the owner reopens that scope.
 - Do not require an agent name. Identify work by task, branch and revision. Work alone unless the owner explicitly requests agents for this task in this chat. Never duplicate or take over assigned work without explicit reassignment. Continue independent work if a dependency blocks you.
-- Before a design question, including a resumed interview, check [decision history](Docs/DecisionHistory.md) and [game references](Docs/References.md). Human: Fall Flat guides movement. RV There Yet? guides travel and art. On older branches, read the latest available `origin/main` documents without overwriting local work. Check newer owner decisions and related PRs. Distinguish intent, merged code and verified play.
+- Before a design question, including a resumed interview, check [decision history](Docs/DecisionHistory.md) and [game references](Docs/References.md). Human: Fall Flat guides movement. RV There Yet? guides travel and art. Check newer owner decisions and related PRs. Distinguish intent, merged code and verified play.
 - Carry settled answers forward. Ask only about the remaining uncertainty or a genuine conflict. At a material design fork, explain the player-visible tradeoff, recommend a direction with a reason, then ask one question and wait. A proposal is not authorization. Work on the approved step only. Show actual Unity results in chat before moving on. Merging code never counts as owner acceptance.
 - When a decision changes, update the design and relevant history or references in the same PR. Keep the choice, reason, limits, evidence and what it replaced. Check that a fresh agent can find the answer without chat. Update the handoff when a milestone changes. The [working protocols](Docs/Protocols.md) cover assignments, evidence, review, attribution and delivery. Imported examples and other repositories' permissions have no authority here.
 
@@ -25,9 +37,7 @@ Open [the writing skill](.agents/skills/ai-optimized-english/SKILL.md) only for 
 
 Branch `area/task` from verified `origin/main` or assigned base. Use a PR and focused English commits. Never push to main, overwrite shared history or force-push another worker's branch.
 
-Merge only your own PRs without reconfirmation. Verify latest head, base, diff, local tests, GitHub mergeability, required reviews, feedback and CI. Stop on conflicts, pending or failed checks, unresolved concerns or other blockers. If no CI exists, disclose and verify locally. Recheck every head or base change, pin the verified head and verify main afterward.
-
-For Unity inputs or Unity workflow changes require [Unity compile evidence](Docs/Protocols.md#unity-compilation) on the latest head. A skill check cannot verify C#. Honor explicit PR prerequisites, including owner-PC runs, until verified or expressly waived.
+Merge only your own PRs without reconfirmation after [PR checks](Docs/Protocols.md#pull-requests), local tests, CI and task prerequisites pass. Require [Unity compilation](Docs/Protocols.md#unity-compilation) for changes to Unity inputs or its build workflow. If no CI exists, disclose and test locally. Stop on conflicts or blockers. Pin the checked SHA and verify main.
 
 Keep builds local unless delivery is requested. No mandatory ZIP, external release or cross-repository upload.
 
