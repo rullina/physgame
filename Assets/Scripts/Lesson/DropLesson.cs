@@ -155,7 +155,8 @@ namespace Meadow.Lesson
 
             var explorer = Object.FindAnyObjectByType<Meadow.Movement.ExplorerRagdoll>();
             var source = explorer ? explorer.gameObject : GameObject.Find(HeroName);
-            if (!source) Debug.LogError("The pumpkin drop found no explorer to hang from the trolley.");
+            if (explorer && explorer.Rigged) explorer.HangingFigure(root);
+            else if (!source) Debug.LogError("The pumpkin drop found no explorer to hang from the trolley.");
             else
                 foreach (var filter in source.GetComponentsInChildren<MeshFilter>(true))
                 {

@@ -4,11 +4,11 @@ using UnityEngine;
 namespace Meadow.Movement
 {
     /// <summary>
-    /// The explorer as a floppy active ragdoll: torso, head, two arms and two legs, each a rigid body.
-    /// Joint drives move the limbs. A hidden hip spring carries the weight and a torque keeps balance.
-    /// The legs swing and collide but do not balance the body on their own.
+    /// The explorer as a floppy active ragdoll of rigid bodies: torso, head, arms and legs, and with the
+    /// rigged model also forearms and shins. Joint drives move the limbs. A hidden hip spring carries the
+    /// weight and a torque keeps balance. The legs swing and collide but do not balance the body on their own.
     /// </summary>
-    public sealed class ExplorerRagdoll : MonoBehaviour
+    public sealed partial class ExplorerRagdoll : MonoBehaviour
     {
         const float HipHeight = .45f, ProbeAboveHips = .43f;
         const float CoyoteTime = .1f, JumpBuffer = .12f, GripRecovery = .35f;
@@ -58,6 +58,8 @@ namespace Meadow.Movement
             public float Mass, Spring, Damper;
             public int Side;               // -1 left, 1 right, 0 middle.
             public bool Leg;
+            public bool Lower;             // Forearm or shin.
+            public Part Parent;            // The part this one hangs from.
             public ConfigurableJoint Joint;
         }
 
@@ -75,7 +77,10 @@ namespace Meadow.Movement
         float jumpRequest, coyote, jumpLock, limp, strength = 1, grip = 1, step, stuck, hop;
         bool recovering;
 
-        /// <summary>Splits the saved explorer meshes onto rigid bodies. The hero must stand unrotated at feet.</summary>
+        /// <summary>
+        /// Builds the bodies for the rigged model, which takes the hero's place. Without that model the
+        /// saved explorer meshes are split onto rigid bodies. The hero must stand unrotated at feet.
+        /// </summary>
         public void Build(Transform hero, Vector3 feet)
         {
             skin = new PhysicsMaterial("Explorer")
@@ -85,16 +90,34 @@ namespace Meadow.Movement
                 bounceCombine = PhysicsMaterialCombine.Minimum
             };
 
-            torso = Add(hero, feet, "Torso", new Vector3(0, HipHeight, 0), 28, 0, "Parka", "Climbing rope");
+            if (!BuildRigged(hero, feet)) BuildPieces(hero, feet);
+
+            // The parts overlap by design and must not push each other apart.
+            for (int i = 0; i < shapes.Count; i++)
+                for (int j = i + 1; j < shapes.Count; j++)
+                    Physics.IgnoreCollision(shapes[i], shapes[j]);
+            torso.Body.gameObject.AddComponent<HardHit>().Owner = this;
+            head.Body.gameObject.AddComponent<HardHit>().Owner = this;
+            Use(Profile);
+        }
+
+        // Torso and head are the same for both models.
+        void BuildTrunk(Transform hero, Vector3 feet, string[] torsoMeshes, string[] headMeshes)
+        {
+            torso = Add(hero, feet, "Torso", new Vector3(0, HipHeight, 0), 28, 0, torsoMeshes);
             Capsule(torso, new Vector3(0, .27f, 0), Quaternion.identity, .28f, .62f);
 
-            head = Add(hero, feet, "Head", new Vector3(0, .97f, 0), 5, 0, "Face", "Buff", "Helmet");
+            head = Add(hero, feet, "Head", new Vector3(0, .97f, 0), 5, 0, headMeshes);
             var skull = head.Body.gameObject.AddComponent<SphereCollider>();
             skull.center = new Vector3(0, .23f, 0);
             skull.radius = .27f;
             Register(skull);
             Join(head, 90, 9, 35, 40, 30);
+        }
 
+        void BuildPieces(Transform hero, Vector3 feet)
+        {
+            BuildTrunk(hero, feet, new[] { "Parka", "Climbing rope" }, new[] { "Face", "Buff", "Helmet" });
             for (int side = -1; side <= 1; side += 2)
             {
                 string letter = side < 0 ? "L" : "R";
@@ -110,14 +133,6 @@ namespace Meadow.Movement
                 Capsule(leg, new Vector3(.015f * side, -.23f, .02f), Quaternion.identity, .12f, .4f);
                 Join(leg, 600, 28, 70, 20, 30);
             }
-
-            // The parts overlap by design and must not push each other apart.
-            for (int i = 0; i < shapes.Count; i++)
-                for (int j = i + 1; j < shapes.Count; j++)
-                    Physics.IgnoreCollision(shapes[i], shapes[j]);
-            torso.Body.gameObject.AddComponent<HardHit>().Owner = this;
-            head.Body.gameObject.AddComponent<HardHit>().Owner = this;
-            Use(Profile);
         }
 
         Part Add(Transform hero, Vector3 feet, string label, Vector3 rest, float mass, int side,
@@ -163,24 +178,29 @@ namespace Meadow.Movement
             shapes.Add(shape);
         }
 
-        // All parts are unrotated here, so joint space equals local space.
-        void Join(Part part, float spring, float damper, float swing, float twist, float side)
+        void Join(Part part, float spring, float damper, float swing, float twist, float side) =>
+            Join(part, torso, spring, damper, -swing, swing, twist, side);
+
+        // All parts are unrotated here, so joint space equals local space. Unity measures the X limits
+        // opposite to the part's own rotation: rotating the part by +a about X reads as -a here.
+        void Join(Part part, Part parent, float spring, float damper, float low, float high, float twist, float side)
         {
             var joint = part.Body.gameObject.AddComponent<ConfigurableJoint>();
-            joint.connectedBody = torso.Body;
+            joint.connectedBody = parent.Body;
             joint.anchor = Vector3.zero;
             joint.axis = Vector3.right;
             joint.secondaryAxis = Vector3.up;
             joint.xMotion = joint.yMotion = joint.zMotion = ConfigurableJointMotion.Locked;
             joint.angularXMotion = joint.angularYMotion = joint.angularZMotion = ConfigurableJointMotion.Limited;
-            joint.lowAngularXLimit = new SoftJointLimit { limit = -swing };
-            joint.highAngularXLimit = new SoftJointLimit { limit = swing };
+            joint.lowAngularXLimit = new SoftJointLimit { limit = low };
+            joint.highAngularXLimit = new SoftJointLimit { limit = high };
             joint.angularYLimit = new SoftJointLimit { limit = twist };
             joint.angularZLimit = new SoftJointLimit { limit = side };
             joint.rotationDriveMode = RotationDriveMode.Slerp;
             joint.enablePreprocessing = false;
             joint.projectionMode = JointProjectionMode.PositionAndRotation;
             part.Joint = joint;
+            part.Parent = parent;
             part.Spring = spring;
             part.Damper = damper;
         }
@@ -295,6 +315,7 @@ namespace Meadow.Movement
         {
             if (torso == null || Held) return;
             float dt = Time.fixedDeltaTime, gravity = -Physics.gravity.y;
+            if (Rigged) Reattach();
             float mass = 0;
             var momentum = Vector3.zero;
             foreach (var part in parts)
@@ -438,7 +459,17 @@ namespace Meadow.Movement
             {
                 if (!part.Joint) continue;
                 var pose = Quaternion.identity;
-                if (part.Side != 0 && !Limp)
+                if (part.Lower && !Limp)
+                {
+                    // Knees fold while their leg swings forward, elbows fold with speed. Both fold in the air.
+                    float bend;
+                    if (!Grounded) bend = part.Leg ? 45 : 35;
+                    else if (!part.Leg) bend = Mathf.Clamp(speed * 10, 12, 65); // Never stiff-armed.
+                    else bend = swing > 0 ? 6 + Mathf.Max(0, -part.Side * Mathf.Cos(step)) * swing * 1.4f : 0;
+                    // Positive X folds a shin backward, negative X folds a forearm forward.
+                    pose = Quaternion.AngleAxis(part.Leg ? bend : -bend, Vector3.right);
+                }
+                else if (part.Side != 0 && !Limp)
                 {
                     float forward, outward = 0;
                     if (!Grounded)
