@@ -1,5 +1,7 @@
 # physgame
 
+[Owner decisions and changes](Docs/DecisionHistory.md) · [Game references and 21 shots](Docs/References.md) · [Current handoff](Docs/Handoff.md)
+
 A low-poly physics adventure for students. Run, lose your balance, build something ridiculous and discover why it worked. The game title is open.
 
 ![Meadow scene viewed from behind the explorer](Frames/01-Meadow.png)

@@ -1,5 +1,9 @@
 # Game direction
 
+**Before proposing a change**, read [why these decisions were made](DecisionHistory.md) and [the reference guide](References.md). Human: Fall Flat sets the target for forgiving physical control. RV There Yet? guides the journey, light and scale.
+
+**Level direction supersedes earlier experiments.** The owner requested retirement of the sled, pumpkin and catapult. Start with a connected story, kinematics and basic projectile motion. Treat any surviving prototype descriptions below as history. Check [the level revision](https://github.com/rullina/physgame/pull/16) for implementation status.
+
 ## Player experience
 
 Build a funny physical adventure that students want to show a friend. Aim for at least 30 minutes of voluntary play. A memorable success is a student predicting what happens in a new situation and explaining why. Neither retention nor learning has been tested.

@@ -1,10 +1,10 @@
 ## Change
 
-<!-- Player or workflow effect, task, scope and shared files. -->
+<!-- Player or workflow effect, task, scope and shared files. For design changes, link the decision, rationale, reference and any superseded choice. -->
 
 ## Verification
 
-<!-- Tested head, environment, commands and results. Separate import, Play Mode, desktop player, performance and owner feedback where applicable. -->
+<!-- Tested head, environment, commands and results. Separate import, Play Mode, desktop player, performance and owner feedback where applicable. Can a new agent find the answer without repeating the interview? -->
 
 ## Remaining risk
 
