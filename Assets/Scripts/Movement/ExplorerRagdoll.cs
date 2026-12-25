@@ -13,6 +13,7 @@ namespace Meadow.Movement
         const float HipHeight = .45f, ProbeAboveHips = .43f;
         const float CoyoteTime = .1f, JumpBuffer = .12f, GripRecovery = .35f;
         const float LimpTime = 1.2f, RiseTime = .7f;
+        const float StuckTime = 2.5f, HopUp = 3.5f, HopAcross = 2, HopTurn = 137;
 
         public MovementProfile Profile { get; private set; } = MovementProfile.Nimble();
         /// <summary>Velocity of the whole body's center of mass.</summary>
@@ -71,7 +72,7 @@ namespace Meadow.Movement
         readonly RaycastHit[] hits = new RaycastHit[16];
         Part torso, head;
         PhysicsMaterial skin;
-        float jumpRequest, coyote, jumpLock, limp, strength = 1, grip = 1, step;
+        float jumpRequest, coyote, jumpLock, limp, strength = 1, grip = 1, step, stuck, hop;
         bool recovering;
 
         /// <summary>Splits the saved explorer meshes onto rigid bodies. The hero must stand unrotated at feet.</summary>
@@ -200,7 +201,7 @@ namespace Meadow.Movement
             limp = LimpTime;
             strength = 0;
             recovering = true;
-            jumpRequest = coyote = 0;
+            jumpRequest = coyote = stuck = 0;
             Friction(.6f);
         }
 
@@ -235,7 +236,7 @@ namespace Meadow.Movement
             Grounded = recovering = false;
             Facing = turn.eulerAngles.y;
             Velocity = Vector3.zero;
-            jumpRequest = coyote = limp = step = 0;
+            jumpRequest = coyote = limp = step = stuck = 0;
             strength = grip = 1;
             Friction(0);
         }
@@ -285,7 +286,7 @@ namespace Meadow.Movement
             Velocity = Vector3.zero;
             Grounded = false;
             recovering = false;
-            jumpRequest = coyote = jumpLock = limp = LastImpact = step = 0;
+            jumpRequest = coyote = jumpLock = limp = LastImpact = step = stuck = 0;
             strength = grip = 1;
             Friction(0);
         }
@@ -346,6 +347,7 @@ namespace Meadow.Movement
                     recovering = false;
                     Friction(0);
                 }
+                Unstick(velocity, dt);
                 coyote = walkable && !recovering ? CoyoteTime : coyote - dt;
                 if (jumpRequest > 0 && coyote > 0)
                 {
@@ -373,6 +375,20 @@ namespace Meadow.Movement
                 Balance(push);
             }
             MoveLimbs(velocity, dt);
+        }
+
+        // Draped over a rock or wedged under branches, the legs find no ground to push up from.
+        // After lying still for a while, hop free. Each try goes a different way unless the player steers.
+        void Unstick(Vector3 velocity, float dt)
+        {
+            stuck = recovering && velocity.sqrMagnitude < .25f ? stuck + dt : 0;
+            if (stuck < StuckTime) return;
+            stuck = 0;
+            hop += HopTurn;
+            var across = Wish.sqrMagnitude > .01f ? Wish.normalized : Quaternion.Euler(0, hop, 0) * Vector3.forward;
+            var kick = Vector3.up * HopUp + across * HopAcross;
+            foreach (var part in parts) part.Body.AddForce(kick, ForceMode.VelocityChange);
+            jumpLock = .3f;
         }
 
         void Turn(Vector3 velocity, float dt)

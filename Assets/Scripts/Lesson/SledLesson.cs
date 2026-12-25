@@ -313,7 +313,7 @@ namespace Meadow.Lesson
             if (!IsOpen)
             {
                 // A label, not a button: the movement camera locks the mouse on the same click.
-                if (!AnyOpen) GUI.Box(new Rect(width - 272, 12, 260, 32), "Press G for the sled lesson");
+                if (!AnyOpen && !ListedElsewhere) GUI.Box(new Rect(width - 272, 12, 260, 32), "Press G for the sled lesson");
                 return;
             }
 
