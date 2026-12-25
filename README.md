@@ -13,9 +13,11 @@ A low-poly physics adventure for students. Run, lose your balance, build somethi
 1. Clone this repository. In Unity Hub, add the repository root as an existing project.
 2. Open it with Unity **6000.7.0f1**. Let Unity restore packages, including URP **17.7.0**, on first import.
 3. Open [Assets/Scenes/Meadow.unity](Assets/Scenes/Meadow.unity). Select the Game tab at 16:9. The template SampleScene is empty.
-4. Press Play. Click the Game view to look with the mouse. WASD moves, Shift sprints, Space jumps, Q flops, Tab switches nimble and heavy, 1 to 3 pick a starting spot, R restarts, F toggles camera follow, L toggles lean, H hides the on-screen help. A gamepad also works.
+4. Press Play. Click the Game view to look with the mouse. WASD moves, Shift sprints, Space jumps, Q flops, Tab switches nimble and heavy, 1 to 3 pick a starting spot, R restarts, C switches explorer, X switches outfit, F toggles camera follow, L toggles lean, H hides the on-screen help. A gamepad also works (d-pad left and right switch explorer and outfit).
 
 Current scope is desktop only. Stable 60 FPS is the desktop target and remains unverified. Mobile browser support is a future option.
+
+To measure frame times on Windows, close the Unity editor and run `powershell -ExecutionPolicy Bypass -File Tools\measure.ps1` from the repository root. It builds a release player, samples the three review cameras at 1920 × 1080 and native resolution, and writes `Builds/Benchmark/report.txt`. The capture code is excluded from normal builds.
 
 ## Project map
 
