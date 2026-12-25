@@ -4,6 +4,28 @@
 
 [Decisions and changes](DecisionHistory.md) · [Current design](Design.md) · [Original studies](Studies/README.md)
 
+## Owner-selected visual references
+
+Open both images before changing the opening or physics presentation. The owner highlighted these exact frames again after the design interview. They show the intended experience. They do not establish a final plot, mandatory co-op, implemented controls or a playable sled level.
+
+### A · Tracks
+
+![Six frames progress from two explorers on a grey grid to a sunny valley with a distant dam](Studies/imagegen/prologue-A.png)
+
+Read across each row. Start with a cold grid, distant wireframe mountains and spare diagrams. The first patch of grass and a single flower belong under the boot. The kick colors the ball yellow and reveals its direction. The rolling ball leaves a narrow living trail. A half-colored pine shows the boundary moving through space. Pull back only after the small discoveries to reveal the river, path and dam.
+
+**Keep the causal sequence.** Contact precedes change. The trail persists and shows where the ball went. Let the player notice and repeat the discovery before widening the view. Avoid an instant global color switch or a requirement to paint the whole map. The green Meadow prototype and a possible green-first story remain compatible with this pacing. [Compare the alternatives](Studies/prologue.html).
+
+### 02 and 03 · The same motion at two levels of detail
+
+![An explorer travels uphill. A mint velocity arrow points uphill and a coral acceleration arrow points downhill in both the landscape and the schematic](Studies/physics-vectors.png)
+
+- **02 · Scene analysis.** Keep the warm explorer and object legible against the muted blue landscape. A side view reveals the incline. Use thin arrows, small open origins and italic vector labels with overhead arrows. Avoid boxed labels and clusters of numbers.
+- **03 · Schematic replay.** Keep the same direction of travel, slope and color meanings. Reduce the scene to an outlined explorer, sparse grid, slope, horizontal guide and angle. Preserve enough of the character and vehicle to recognize the event. Make projections optional.
+- **Check motion.** Mint **v** (`#65ffeb`) shrinks as the rider travels uphill. At rest show **v = 0** without a direction, then grow **v** downhill. On this fixed frictionless slope after release, coral **a** (`#ff8b71`) stays downhill with constant magnitude throughout. Never infer acceleration from facing. Any offset arrow is a graphic aid, not a point of force application.
+
+[Open the vector study locally](Studies/physics-vectors.html) to inspect the turnaround. The upper panel is a still. The lower panel animates the model. Use this visual language to explain an actual event after it happens. Keep the first attempt free of predicted paths.
+
 ## What to borrow
 
 These are design comparisons from the owner interview. The checks are ways to evaluate a prototype, not new tasks or approved levels.
@@ -20,7 +42,7 @@ These are design comparisons from the owner interview. The checks are ways to ev
 | Animation vs. Physics | Let mathematics appear inside the world, sometimes as something tangible or funny. | Did an action make the symbol meaningful before it appeared? The earlier film recreation ended. |
 | Love, Death & Robots | Optional tonal reference for absurdity alongside genuine emotion. | Can surprise give way to concern or relief without a speech? No episode or plot was selected. |
 
-**Boundaries.** The owner explicitly removed The Legend of Zelda: Tears of the Kingdom from the reference set. Gang Beasts was a suggestion, never a selected pillar. Keep other memories as ideas with uncertain titles — dropping a crane onto a building, diverting water to help people and caring about a yarn-like figure. None defines a required mechanic, character or story.
+**Boundaries.** The owner explicitly removed The Legend of Zelda: Tears of the Kingdom from the reference set. Gang Beasts was a suggestion, never a selected pillar. From Dust and Unravel Two were possible matches proposed by the agent. Keep the memories as ideas with uncertain titles — dropping a crane onto a building, diverting water to help people and caring about a yarn-like figure. None defines a required mechanic, character or story.
 
 ## Original numbered boards
 
