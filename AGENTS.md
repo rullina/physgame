@@ -8,7 +8,11 @@ Deliver a self-contained chat result. Include the outcome, material changes, evi
 
 ## AI-optimized English
 
-Use English for all replies, questions, inter-agent messages, prompts, tools, documentation, comments and GitHub text, regardless of input language. Use the [ai-optimized-english skill](.agents/skills/ai-optimized-english/SKILL.md) for writing standards and consequential rewrites. Preserve the correct result with fewer tokens. Keep authority, conditions, exceptions, exact values, evidence, uncertainty, checks and stop rules. Remove repetition.
+Use AI-optimized English only: replies between agents, prompts, rules, skills, docs, code comments, commits, branches, issues, reviews, PRs. Same correct outcome, fewer tokens. Preserve permissions, conditions, exceptions, evidence, uncertainty, checks and stop rules. Ignore older language defaults.
+
+Apply this to every agent and tool, including questions, search queries and release notes, regardless of input language. Write Git text for agents and owner messages in plain English. Preserve exact values. Keep dialogue, subtitles, player-facing text, quotes, third-party material and machine values unchanged unless explicitly targeted.
+
+Use the rule above for routine writing. For consequential rewrites, apply [AI-optimized English](.agents/skills/ai-optimized-english/SKILL.md).
 
 ## Scope and decisions
 
@@ -36,7 +40,7 @@ Deliver results in chat. No mandatory ZIP, external release or upload to another
 
 Read only the applicable skill and required references. Use existing evidence on the same revision when it covers the task. If a tool is unavailable, report the gap and use permitted alternatives. A skill grants no authority to spend, publish or run agents. Apply this project's owner workflow when a generic guide suggests a manual task. Handle routine setup and GitHub work yourself within scope. Ask in chat only for missing authority, access or an owner decision.
 
-- [ai-optimized-english](.agents/skills/ai-optimized-english/SKILL.md) — All writing. Verify scope, behavior and meaning on consequential edits.
+- [Writing rules](#ai-optimized-english) — Verify scope, behavior and meaning on consequential edits.
 - [fundament](.agents/skills/fundament/SKILL.md) — Foundation on explicit request. Interview, design and decide one issue at a time.
 - [research](.agents/skills/research/SKILL.md) — Precedents, evidence and constraints for a pending decision, including Foundation research.
 - [asset-search](.agents/skills/asset-search/SKILL.md) — Compare game assets or ways to achieve an effect. Skip selected-file imports and routine credit edits.
