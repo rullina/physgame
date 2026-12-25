@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Meadow.Ui;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -33,6 +34,14 @@ namespace Meadow.Movement
         int spot;
         bool help = true;
 
+        /// <summary>Set by a level that handles restarts and draws its own screen. Movement input stays here.</summary>
+        public bool Guided { get; set; }
+        public ExplorerRagdoll Explorer => explorer;
+        public OrbitCamera Orbit => orbit;
+        /// <summary>Colliders that the camera does not pass through.</summary>
+        public HashSet<Collider> Solid => blockers;
+        HashSet<Collider> blockers;
+
 #if !MEADOW_BENCH // The frame-time capture measures the static scene with its own camera.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -54,16 +63,16 @@ namespace Meadow.Movement
                 return;
             }
 
-            terrain = Solid(pasture);
-            var solid = new HashSet<Collider> { terrain };
+            terrain = MakeSolid(pasture);
+            var solid = blockers = new HashSet<Collider> { terrain };
             foreach (var name in new[] { "Granite", "Valley walls" })
             {
                 var rocks = GameObject.Find(name);
-                if (rocks) solid.Add(Solid(rocks));
+                if (rocks) solid.Add(MakeSolid(rocks));
             }
             // Trees stop the explorer but not the camera, so foliage does not make it jump.
             var trees = GameObject.Find("Norway spruce");
-            if (trees) Solid(trees);
+            if (trees) MakeSolid(trees);
             RemoveStartingShade(pasture.GetComponent<MeshFilter>());
 
             Physics.SyncTransforms();
@@ -77,7 +86,7 @@ namespace Meadow.Movement
             orbit.Snap(Spots[0].CameraYaw, Spots[0].CameraPitch);
         }
 
-        static Collider Solid(GameObject item)
+        static Collider MakeSolid(GameObject item)
         {
             var collider = item.AddComponent<MeshCollider>();
             collider.sharedMesh = item.GetComponent<MeshFilter>().sharedMesh;
@@ -145,9 +154,9 @@ namespace Meadow.Movement
                 flop = keys.qKey.wasPressedThisFrame;
                 swap = keys.tabKey.wasPressedThisFrame;
                 reset = keys.rKey.wasPressedThisFrame;
-                if (keys.digit1Key.wasPressedThisFrame) Go(0);
-                if (keys.digit2Key.wasPressedThisFrame) Go(1);
-                if (keys.digit3Key.wasPressedThisFrame) Go(2);
+                if (!Guided && keys.digit1Key.wasPressedThisFrame) Go(0);
+                if (!Guided && keys.digit2Key.wasPressedThisFrame) Go(1);
+                if (!Guided && keys.digit3Key.wasPressedThisFrame) Go(2);
                 if (keys.fKey.wasPressedThisFrame) orbit.AutoFollow = !orbit.AutoFollow;
                 if (keys.lKey.wasPressedThisFrame) explorer.Lean = !explorer.Lean;
                 if (keys.hKey.wasPressedThisFrame) help = !help;
@@ -172,12 +181,13 @@ namespace Meadow.Movement
 
             // Water below, or past the edge of the terrain.
             var at = explorer.Feet;
-            if (reset || at.y < -2.8f || Mathf.Abs(at.x) > 18.5f || at.z < -13.5f || at.z > 17) Go(spot);
+            if (!Guided && (reset || at.y < -2.8f || Mathf.Abs(at.x) > 18.5f || at.z < -13.5f || at.z > 17)) Go(spot);
         }
 
         void OnGUI()
         {
-            if (!explorer) return;
+            if (!explorer || Guided) return;
+            GUI.skin.font = MeadowUi.Body;
             var velocity = explorer.Velocity;
             velocity.y = 0;
             string state = explorer.Limp ? "flopped"

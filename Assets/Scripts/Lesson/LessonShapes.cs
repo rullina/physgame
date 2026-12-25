@@ -58,7 +58,11 @@ namespace Meadow.Lesson
 
         public Mesh Build(string name)
         {
-            var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt16 };
+            var mesh = new Mesh
+            {
+                name = name,
+                indexFormat = points.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16
+            };
             mesh.SetVertices(points);
             mesh.SetNormals(normals);
             mesh.SetColors(colors);
