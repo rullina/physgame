@@ -18,16 +18,17 @@ Start simply. Give the player room to move and experiment. Humor comes from the 
 - **First prop.** Try one elastic ball roughly belly-high. Let players kick it, bounce off it or attempt to stand on it. Keep the initial experiment free of compulsory objectives and formulas.
 - **Physics.** Let players act before seeing an explanation. Use brief replays with sparse, labeled velocity and acceleration vectors, optional projections and a 2D analysis view. On a frictionless incline after a push, acceleration points downhill even when uphill velocity reaches zero. Reinforce vector addition across different episodes. Avoid giving away outcomes in advance.
 
-## First puzzle level: Gorge Crossing
+## Levels
 
-The owner asked on 2026-12-25 for richer, more complex scenes with complex physics, a third-person view instead of a flat side view, better fonts, and a puzzle about jumping with a catapult. The goal the owner gave: one MVP scene of the highest quality we can make.
+There are none. On 2026-12-25 the owner asked to remove the sled lesson, the pumpkin drop and the Gorge Crossing catapult puzzle. The owner's reasons: they were disconnected gimmicks, too complicated for this stage, and did not feel native to the game.
 
-The agent's choices, not yet accepted by the owner:
+The owner's direction for what replaces them:
 
-- The player is the ammunition. Stones change the counterweight, the release angle changes the arc, the aim picks the target. No trajectory is shown before a shot.
-- The arm and the launch speed come from energy conservation in code, so a setting always gives the same shot. Flight and impacts are PhysX: ragdoll, crates, bell, swinging drum and rope bridge. There is no air steering after a launch.
-- After a shot, a trail and velocity arrows show the sideways speed staying the same and the up and down speed changing.
-- Text uses Barlow and Barlow Condensed on dark panels.
+- A story that develops gradually and introduces mechanics and physics progressively, without contraptions before the basics.
+- Start with kinematics and basic projectile motion, for a school student. Examples the owner gave: at the top of an arc the vertical velocity is zero while the horizontal velocity is not; projectile motion combines horizontal and vertical motion; acceleration sets how velocity changes, and its direction sets how the velocity vector turns.
+- Agree each design step with the owner before implementing it: vision and learning goals, story, concepts, mechanics, level order.
+
+Earlier the same day the owner also asked for a third-person view instead of a flat side view, and better fonts.
 
 ## Longer-term proposals
 

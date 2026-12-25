@@ -20,7 +20,7 @@ ALPHA = 0.55
 WOOD, STONE, METAL, FIBRE = 0, 1, 2, 3
 UP = Vector((0, 0, 1))
 
-# sRGB hex. Shared with the meadow generator and the Gorge Crossing level where a role matches.
+# sRGB hex. Shared with the meadow generator where a role matches.
 PALETTE = {
     "rock": 0x928F90, "rock_dark": 0x6C707C, "rock_warm": 0xA49A8C, "strata": 0x7D6F68,
     "cliff": 0x72788A, "cliff_light": 0x9B9A9C, "ruin": 0xAAA08C, "ruin_dark": 0x827A6C,

@@ -34,14 +34,6 @@ namespace Meadow.Movement
         int spot;
         bool help = true;
 
-        /// <summary>Set by a level that handles restarts and draws its own screen. Movement input stays here.</summary>
-        public bool Guided { get; set; }
-        public ExplorerRagdoll Explorer => explorer;
-        public OrbitCamera Orbit => orbit;
-        /// <summary>Colliders that the camera does not pass through.</summary>
-        public HashSet<Collider> Solid => blockers;
-        HashSet<Collider> blockers;
-
 #if !MEADOW_BENCH // The frame-time capture measures the static scene with its own camera.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -64,7 +56,7 @@ namespace Meadow.Movement
             }
 
             terrain = MakeSolid(pasture);
-            var solid = blockers = new HashSet<Collider> { terrain };
+            var solid = new HashSet<Collider> { terrain };
             foreach (var name in new[] { "Granite", "Valley walls" })
             {
                 var rocks = GameObject.Find(name);
@@ -154,9 +146,9 @@ namespace Meadow.Movement
                 flop = keys.qKey.wasPressedThisFrame;
                 swap = keys.tabKey.wasPressedThisFrame;
                 reset = keys.rKey.wasPressedThisFrame;
-                if (!Guided && keys.digit1Key.wasPressedThisFrame) Go(0);
-                if (!Guided && keys.digit2Key.wasPressedThisFrame) Go(1);
-                if (!Guided && keys.digit3Key.wasPressedThisFrame) Go(2);
+                if (keys.digit1Key.wasPressedThisFrame) Go(0);
+                if (keys.digit2Key.wasPressedThisFrame) Go(1);
+                if (keys.digit3Key.wasPressedThisFrame) Go(2);
                 if (keys.fKey.wasPressedThisFrame) orbit.AutoFollow = !orbit.AutoFollow;
                 if (keys.lKey.wasPressedThisFrame) explorer.Lean = !explorer.Lean;
                 if (keys.hKey.wasPressedThisFrame) help = !help;
@@ -181,12 +173,12 @@ namespace Meadow.Movement
 
             // Water below, or past the edge of the terrain.
             var at = explorer.Feet;
-            if (!Guided && (reset || at.y < -2.8f || Mathf.Abs(at.x) > 18.5f || at.z < -13.5f || at.z > 17)) Go(spot);
+            if (reset || at.y < -2.8f || Mathf.Abs(at.x) > 18.5f || at.z < -13.5f || at.z > 17) Go(spot);
         }
 
         void OnGUI()
         {
-            if (!explorer || Guided) return;
+            if (!explorer) return;
             GUI.skin.font = MeadowUi.Body;
             var velocity = explorer.Velocity;
             velocity.y = 0;
