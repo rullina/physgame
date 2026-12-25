@@ -1,0 +1,109 @@
+fileFormatVersion: 2
+guid: f2c952435cd154c6d04ec3f469e10144
+ModelImporter:
+  serializedVersion: 22200
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck_Paint
+    second: {fileID: 2100000, guid: d23d057fc1a478d89e559139aa1beabd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck_Cream
+    second: {fileID: 2100000, guid: cdee3ab870a5cc6d93edea76029a33f9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck_Wood
+    second: {fileID: 2100000, guid: 4462cd95d9142c254b1aa22a13ad3579, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck_Rubber
+    second: {fileID: 2100000, guid: 627b7afb8682129293c610fba93f1d78, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck_Rust
+    second: {fileID: 2100000, guid: 443d4ae02f4732cdc6e8e408b15f69ff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck_Chrome
+    second: {fileID: 2100000, guid: 6f10bee6eb29ea516fd16c55e091f2e5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck_DarkMetal
+    second: {fileID: 2100000, guid: 08510f2bf0fe83105aae03c3f3e42725, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck_Leather
+    second: {fileID: 2100000, guid: 8a241a5054086aea7b041f8a82f97e08, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck_Snow
+    second: {fileID: 2100000, guid: 78691c1569c7747285d39ac8aa240fd2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck_Glass
+    second: {fileID: 2100000, guid: bc6325c8ab14058bb232aa0c5c63061f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck_Lamp
+    second: {fileID: 2100000, guid: c5bef907fe27374f076cc6674ee883a9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck_BrakeLamp
+    second: {fileID: 2100000, guid: 4fca0d1de5549769bafa53042ef4a4b3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Truck_Amber
+    second: {fileID: 2100000, guid: e4f4cb676bf962fd1bcacf2b1d714e74, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    importConstraints: 0
+    importAnimatedCustomProperties: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 0
+    importVisibility: 1
+    importBlendShapes: 0
+    importCameras: 0
+    importLights: 0
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    useFileScale: 1
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+  importAnimation: 0
+  animationType: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:
