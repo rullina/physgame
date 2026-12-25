@@ -478,7 +478,7 @@ namespace Meadow.Lesson
             float scale = Interface(out float width, out float height);
             if (!IsOpen)
             {
-                if (!AnyOpen) GUI.Box(new Rect(width - 272, 50, 260, 32), "Press P for the pumpkin drop");
+                if (!AnyOpen && !ListedElsewhere) GUI.Box(new Rect(width - 272, 50, 260, 32), "Press P for the pumpkin drop");
                 return;
             }
 

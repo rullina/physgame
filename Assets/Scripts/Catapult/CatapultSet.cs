@@ -68,6 +68,16 @@ namespace Meadow.Catapult
 
         // ---- Helpers ----------------------------------------------------------------------
 
+        /// <summary>The highest ground under a flat area.</summary>
+        float Highest(float x, float z, float halfWidth, float halfDepth)
+        {
+            float high = float.MinValue;
+            for (int i = -2; i <= 2; i++)
+                for (int j = -2; j <= 2; j++)
+                    high = Mathf.Max(high, ground(x + i * halfWidth / 2, z + j * halfDepth / 2));
+            return high;
+        }
+
         float Rand(float low, float high) => low + (float)random.NextDouble() * (high - low);
 
         static Color Paint(int rgb, float shade = 1)
@@ -378,7 +388,14 @@ namespace Meadow.Catapult
                 float z = .9f + i * .36f;
                 Box(shapes, Rand(-.05f, .05f), ground(0, z) + .02f, z, 1.2f, .07f, .3f, Grain(Pale));
             }
+            // The ground slopes here, so the crate pyramid stands on a level deck.
+            float deckTop = Highest(4.12f, 6.5f, 1.05f, .4f) + .03f;
+            for (int i = 0; i < 6; i++)
+                Box(shapes, 3.245f + i * .35f, deckTop - .05f, 6.5f, .33f, .1f, .84f, Grain(Plank));
+            for (int side = -1; side <= 1; side += 2)
+                Box(shapes, 4.12f, deckTop - .3f, 6.5f + side * .34f, 2.06f, .42f, .1f, Grain(Timber));
             Show(shapes, "Yard", Root);
+            Block(Root, new Vector3(4.12f, deckTop - .25f, 6.5f), new Vector3(2.1f, .5f, .84f), false);
             Block(Root, new Vector3(-3.9f, ground(-3.9f, 12.4f) + .45f, 12.4f), new Vector3(2.8f, .9f, .16f), false);
             Block(Root, new Vector3(3.9f, ground(3.9f, 12.4f) + .45f, 12.4f), new Vector3(2.8f, .9f, .16f), false);
 
@@ -398,10 +415,9 @@ namespace Meadow.Catapult
             }
 
             // Things to knock over.
-            float by = ground(4, 6.5f);
             for (int row = 0; row < 3; row++)
                 for (int i = 0; i < 3 - row; i++)
-                    Crate(Root, new Vector3(3.5f + .62f * i + .31f * row, by + .31f + .61f * row, 6.5f), .6f, 8);
+                    Crate(Root, new Vector3(3.5f + .62f * i + .31f * row, deckTop + .305f + .605f * row, 6.5f), .6f, 8);
             Barrel(Root, new Vector3(3.4f, ground(3.4f, 4.6f) + .46f, 4.6f));
             Barrel(Root, new Vector3(4.15f, ground(4.15f, 4.9f) + .46f, 4.9f));
             Barrel(Root, new Vector3(3.9f, ground(3.9f, 4.1f) + .46f, 4.1f));
@@ -458,30 +474,31 @@ namespace Meadow.Catapult
             for (int i = -1; i <= 1; i++)
                 Box(shapes, i * 1.05f, DockHeight + .3f, DockHalf - .3f, 1f, .6f, .5f, Paint(0xD8B24A, Rand(.9f, 1.1f)));
             Show(shapes, "Dock mesh", island);
-            Block(island, new Vector3(0, DockHeight - .25f, 0), new Vector3(2 * DockHalf, .5f, 2 * DockHalf));
+            var deck = Block(island, new Vector3(0, DockHeight - .25f, 0), new Vector3(2 * DockHalf, .5f, 2 * DockHalf));
             Block(island, new Vector3(0, DockHeight + .3f, DockHalf - .3f), new Vector3(3.1f, .6f, .5f));
             Flags[0] = Flag(island, new Vector3(1.55f, DockHeight, 1.2f), Teal);
-            Bridge();
+            Bridge(deck);
         }
 
         // A plank bridge on hinges from the dock to a lookout rock. It sags and sways under the explorer.
-        void Bridge()
+        // It runs out over open water: on the dock's other side the meadow's boulders reach into the planks.
+        void Bridge(Collider dockDeck)
         {
             var turn = Quaternion.Euler(0, DockAim, 0);
-            var from = DockCenter + turn * new Vector3(-DockHalf, -.06f, .3f);
-            var to = from + turn * new Vector3(-3.6f, 0, .6f);
-            var lookout = Group("Lookout", Root, to + turn * new Vector3(-1f, 0, .15f), turn);
+            var from = DockCenter + turn * new Vector3(DockHalf, -.06f, .3f);
+            var to = from + turn * new Vector3(3.6f, 0, -.6f);
+            var lookout = Group("Lookout", Root, to + turn * new Vector3(1f, 0, -.15f), turn);
             var rock = new LessonShapes();
             Stack(rock, 1f, lookout.position.y - .15f - .0f);
             var rocks = Show(rock, "Lookout rock", lookout);
             rocks.localPosition = new Vector3(0, -lookout.position.y, 0);
             var deck = new LessonShapes();
             Planks(deck, 1f, 2f, 0);
-            Fir(deck, new Vector3(-.65f, 0, .6f), 2.6f);
-            Round(deck, new Vector3(.4f, 0, .7f), new Vector3(.4f, 1.5f, .7f), .07f, .06f, 6, Paint(Iron));
-            Box(deck, .4f, 1.66f, .7f, .24f, .3f, .24f, LessonShapes.Paint(0xFFD66B, LessonShapes.Flat));
+            Fir(deck, new Vector3(.65f, 0, .6f), 2.6f);
+            Round(deck, new Vector3(-.4f, 0, .7f), new Vector3(-.4f, 1.5f, .7f), .07f, .06f, 6, Paint(Iron));
+            Box(deck, -.4f, 1.66f, .7f, .24f, .3f, .24f, LessonShapes.Paint(0xFFD66B, LessonShapes.Flat));
             Show(deck, "Lookout deck", lookout);
-            Block(lookout, new Vector3(0, -.2f, 0), new Vector3(2, .4f, 2));
+            var floor = Block(lookout, new Vector3(0, -.2f, 0), new Vector3(2, .4f, 2));
 
             const int planks = 9;
             var along = (to - from) / planks;
@@ -512,6 +529,10 @@ namespace Meadow.Catapult
                 body.solverIterations = 20;
                 Hinge(body, last, new Vector3(-along.magnitude / 2, 0, 0), Vector3.forward);
                 if (i == planks - 1) Hinge(body, null, new Vector3(along.magnitude / 2, 0, 0), Vector3.forward);
+                // The end planks dip into the decks they hang from. Without this the contact fights the hinge
+                // and the bridge never stops shaking.
+                if (i == 0) Physics.IgnoreCollision(box, dockDeck);
+                if (i == planks - 1) Physics.IgnoreCollision(box, floor);
                 last = body;
             }
         }

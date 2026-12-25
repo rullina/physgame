@@ -39,6 +39,8 @@ namespace Meadow.Lesson
         public static bool AnyOpen => current;
         /// <summary>Set while something else must keep the screen, such as a shot in the catapult level.</summary>
         public static bool Blocked { get; set; }
+        /// <summary>Set when a level lists the lesson keys on its own screen, so no corner prompts are drawn.</summary>
+        public static bool ListedElsewhere { get; set; }
         protected bool IsOpen => current == this;
 
         protected Camera view;
