@@ -39,6 +39,12 @@ namespace Meadow.Vehicle
             }
             else StandIn(model);
 
+            // The import's axis conversion has not been seen in Unity. If the model arrives back to front, turn it.
+            Transform nose = Find(model, "Wheel_FL"), tail = Find(model, "Wheel_RL");
+            if (nose && tail &&
+                transform.InverseTransformPoint(nose.position).z < transform.InverseTransformPoint(tail.position).z)
+                model.localRotation = Quaternion.Euler(0, 180, 0);
+
             for (int i = 0; i < 4; i++)
             {
                 var wheel = truck.Wheels[i];
