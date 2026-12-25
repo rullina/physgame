@@ -10,4 +10,4 @@ Follow the [project rules](../AGENTS.md) and [local skill index](../AGENTS.md#sk
 
 Before a refresh, compare upstream revisions and local adaptations. Inspect new scripts before running them. Preserve the owner’s chat workflow, desktop scope, no required names, no mandatory ZIP and PR merge conditions. Keep product-specific story, geography, private links, identities, access grants, release destinations, prompts and CI configuration out of shared rules.
 
-Run `python Tools/check_skills.py` from the repository root. It checks package discovery, references, helper syntax, notices and project routing. It does not exercise a live editor, GitHub Actions, a browser or human judgment.
+Run `python Tools/check_skills.py` from the repository root. It checks package discovery, references, helper syntax, notices and project routing. It does not exercise a live editor, GitHub Actions, a browser or human judgment. [The Check skills workflow](../.github/workflows/check-skills.yml) runs it on every pull request.

@@ -1,0 +1,965 @@
+{
+ "models": [
+  {
+   "name": "CliffWall",
+   "category": "cliffs",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    23831,
+    10433,
+    2288
+   ],
+   "colliders": 4,
+   "size": [
+    10.49,
+    5.33,
+    9.0
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "CliffTall",
+   "category": "cliffs",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    16146,
+    7398,
+    1616
+   ],
+   "colliders": 3,
+   "size": [
+    7.19,
+    5.42,
+    13.17
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "CliffLedge",
+   "category": "cliffs",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    16529,
+    7487,
+    1696
+   ],
+   "colliders": 3,
+   "size": [
+    8.53,
+    4.82,
+    3.37
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "RockSpire",
+   "category": "rocks",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    3072,
+    1728,
+    432
+   ],
+   "colliders": 4,
+   "size": [
+    2.99,
+    2.8,
+    7.45
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "RockLarge",
+   "category": "rocks",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    5760,
+    1440,
+    180
+   ],
+   "colliders": 1,
+   "size": [
+    4.09,
+    2.77,
+    1.87
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "RockMedium",
+   "category": "rocks",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    2880,
+    720,
+    120
+   ],
+   "colliders": 1,
+   "size": [
+    1.92,
+    1.67,
+    0.94
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "RockSmall",
+   "category": "rocks",
+   "dynamic": true,
+   "mass": 40,
+   "triangles": [
+    2880,
+    720,
+    120
+   ],
+   "colliders": 1,
+   "size": [
+    0.88,
+    0.84,
+    0.5
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "RockSlab",
+   "category": "rocks",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    1280,
+    320,
+    80
+   ],
+   "colliders": 1,
+   "size": [
+    4.42,
+    3.32,
+    0.43
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "PineTall",
+   "category": "trees",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    4887,
+    2244,
+    305
+   ],
+   "colliders": 1,
+   "size": [
+    6.7,
+    6.82,
+    10.02
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "PineMedium",
+   "category": "trees",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    4073,
+    1823,
+    256
+   ],
+   "colliders": 1,
+   "size": [
+    4.98,
+    4.47,
+    6.76
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "PineYoung",
+   "category": "trees",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    3259,
+    1481,
+    228
+   ],
+   "colliders": 1,
+   "size": [
+    2.4,
+    2.46,
+    3.4
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "Oak",
+   "category": "trees",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    17424,
+    4552,
+    1246
+   ],
+   "colliders": 1,
+   "size": [
+    5.41,
+    4.24,
+    5.65
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "AutumnTree",
+   "category": "trees",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    17424,
+    4552,
+    1246
+   ],
+   "colliders": 1,
+   "size": [
+    5.41,
+    4.39,
+    5.8
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "DeadTree",
+   "category": "trees",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    724,
+    362,
+    104
+   ],
+   "colliders": 1,
+   "size": [
+    2.35,
+    2.27,
+    4.0
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "Stump",
+   "category": "trees",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    568,
+    352,
+    92
+   ],
+   "colliders": 1,
+   "size": [
+    1.67,
+    1.58,
+    0.62
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "LogFallen",
+   "category": "trees",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    3048,
+    796,
+    52
+   ],
+   "colliders": 1,
+   "size": [
+    3.43,
+    0.72,
+    0.98
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "Bush",
+   "category": "foliage",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    5046,
+    990,
+    266
+   ],
+   "colliders": 0,
+   "size": [
+    1.76,
+    1.44,
+    1.12
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "Fern",
+   "category": "foliage",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    891,
+    385,
+    99
+   ],
+   "colliders": 0,
+   "size": [
+    1.63,
+    1.64,
+    0.52
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "GrassTuft",
+   "category": "foliage",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    78,
+    39,
+    9
+   ],
+   "colliders": 0,
+   "size": [
+    0.57,
+    0.61,
+    0.38
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "GrassTall",
+   "category": "foliage",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    410,
+    345,
+    9
+   ],
+   "colliders": 0,
+   "size": [
+    1.37,
+    1.19,
+    0.96
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "Flowers",
+   "category": "foliage",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    880,
+    700,
+    259
+   ],
+   "colliders": 0,
+   "size": [
+    0.64,
+    0.94,
+    0.38
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "Mushrooms",
+   "category": "foliage",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    1656,
+    304,
+    224
+   ],
+   "colliders": 0,
+   "size": [
+    0.54,
+    0.56,
+    0.46
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "BridgeGate",
+   "category": "bridge",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    2360,
+    312,
+    244
+   ],
+   "colliders": 5,
+   "size": [
+    4.9,
+    3.67,
+    4.56
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "BridgeSpan",
+   "category": "bridge",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    4188,
+    476,
+    340
+   ],
+   "colliders": 13,
+   "size": [
+    1.83,
+    4.03,
+    1.38
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "RopePost",
+   "category": "bridge",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    1160,
+    284,
+    134
+   ],
+   "colliders": 1,
+   "size": [
+    0.55,
+    0.5,
+    1.44
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "RuinWall",
+   "category": "ruins",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    2736,
+    432,
+    384
+   ],
+   "colliders": 2,
+   "size": [
+    4.22,
+    1.97,
+    2.61
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "RuinWallLow",
+   "category": "ruins",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    780,
+    108,
+    108
+   ],
+   "colliders": 2,
+   "size": [
+    3.2,
+    0.71,
+    0.86
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "RuinArch",
+   "category": "ruins",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    2236,
+    348,
+    312
+   ],
+   "colliders": 11,
+   "size": [
+    4.14,
+    2.17,
+    4.87
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "RuinColumn",
+   "category": "ruins",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    686,
+    194,
+    170
+   ],
+   "colliders": 2,
+   "size": [
+    1.06,
+    1.06,
+    3.62
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "RuinColumnBroken",
+   "category": "ruins",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    632,
+    180,
+    136
+   ],
+   "colliders": 3,
+   "size": [
+    3.03,
+    1.83,
+    1.89
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "RuinStairs",
+   "category": "ruins",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    2136,
+    360,
+    360
+   ],
+   "colliders": 6,
+   "size": [
+    2.58,
+    2.22,
+    1.12
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "RuinFloor",
+   "category": "ruins",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    1672,
+    264,
+    264
+   ],
+   "colliders": 1,
+   "size": [
+    4.02,
+    4.05,
+    0.19
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "Winch",
+   "category": "machines",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    8816,
+    2000,
+    684
+   ],
+   "colliders": 5,
+   "size": [
+    2.0,
+    1.11,
+    1.36
+   ],
+   "movingParts": [
+    {
+     "name": "Drum",
+     "pivot": [
+      0.0,
+      0.0,
+      0.93
+     ]
+    },
+    {
+     "name": "Crank",
+     "pivot": [
+      0.74,
+      0.0,
+      0.93
+     ]
+    }
+   ]
+  },
+  {
+   "name": "WaterWheel",
+   "category": "machines",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    7336,
+    1432,
+    1416
+   ],
+   "colliders": 3,
+   "size": [
+    2.02,
+    4.15,
+    4.28
+   ],
+   "movingParts": [
+    {
+     "name": "Wheel",
+     "pivot": [
+      0.0,
+      0.0,
+      2.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Seesaw",
+   "category": "machines",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    2004,
+    236,
+    228
+   ],
+   "colliders": 2,
+   "size": [
+    1.3,
+    4.43,
+    0.89
+   ],
+   "movingParts": [
+    {
+     "name": "Plank",
+     "pivot": [
+      0.0,
+      0.0,
+      0.73
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Crane",
+   "category": "machines",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    3612,
+    852,
+    492
+   ],
+   "colliders": 4,
+   "size": [
+    2.72,
+    4.46,
+    5.09
+   ],
+   "movingParts": [
+    {
+     "name": "Boom",
+     "pivot": [
+      0.0,
+      0.0,
+      3.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Trebuchet",
+   "category": "machines",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    6016,
+    1124,
+    688
+   ],
+   "colliders": 8,
+   "size": [
+    2.35,
+    5.58,
+    4.23
+   ],
+   "movingParts": [
+    {
+     "name": "Arm",
+     "pivot": [
+      0.0,
+      0.0,
+      3.1
+     ]
+    },
+    {
+     "name": "Counterweight",
+     "pivot": [
+      0.0,
+      -1.2,
+      4.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CrateSmall",
+   "category": "props",
+   "dynamic": true,
+   "mass": 12,
+   "triangles": [
+    1544,
+    648,
+    648
+   ],
+   "colliders": 1,
+   "size": [
+    0.7,
+    0.7,
+    0.6
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "CrateLarge",
+   "category": "props",
+   "dynamic": true,
+   "mass": 40,
+   "triangles": [
+    3223,
+    648,
+    648
+   ],
+   "colliders": 1,
+   "size": [
+    1.1,
+    1.1,
+    1.01
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "Barrel",
+   "category": "props",
+   "dynamic": true,
+   "mass": 35,
+   "triangles": [
+    2392,
+    764,
+    506
+   ],
+   "colliders": 1,
+   "size": [
+    0.88,
+    0.79,
+    1.0
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "ElasticBall",
+   "category": "props",
+   "dynamic": true,
+   "mass": 6,
+   "triangles": [
+    1656,
+    468,
+    168
+   ],
+   "colliders": 1,
+   "size": [
+    0.76,
+    0.76,
+    0.76
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "Sack",
+   "category": "props",
+   "dynamic": true,
+   "mass": 20,
+   "triangles": [
+    588,
+    210,
+    132
+   ],
+   "colliders": 1,
+   "size": [
+    0.66,
+    0.65,
+    0.75
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "Plank",
+   "category": "props",
+   "dynamic": true,
+   "mass": 9,
+   "triangles": [
+    332,
+    12,
+    12
+   ],
+   "colliders": 1,
+   "size": [
+    2.41,
+    0.3,
+    0.16
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "Beam",
+   "category": "props",
+   "dynamic": true,
+   "mass": 45,
+   "triangles": [
+    212,
+    36,
+    36
+   ],
+   "colliders": 1,
+   "size": [
+    3.0,
+    0.28,
+    0.28
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "LogRound",
+   "category": "props",
+   "dynamic": true,
+   "mass": 60,
+   "triangles": [
+    92,
+    44,
+    32
+   ],
+   "colliders": 1,
+   "size": [
+    1.41,
+    0.42,
+    0.4
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "StoneWeight",
+   "category": "props",
+   "dynamic": true,
+   "mass": 80,
+   "triangles": [
+    864,
+    216,
+    74
+   ],
+   "colliders": 1,
+   "size": [
+    0.73,
+    0.73,
+    0.7
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "CartWheel",
+   "category": "props",
+   "dynamic": true,
+   "mass": 18,
+   "triangles": [
+    1568,
+    480,
+    352
+   ],
+   "colliders": 1,
+   "size": [
+    1.12,
+    0.22,
+    1.12
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "RopeCoil",
+   "category": "props",
+   "dynamic": true,
+   "mass": 5,
+   "triangles": [
+    2024,
+    512,
+    196
+   ],
+   "colliders": 1,
+   "size": [
+    1.14,
+    0.74,
+    0.21
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "Lantern",
+   "category": "props",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    680,
+    216,
+    156
+   ],
+   "colliders": 1,
+   "size": [
+    0.93,
+    0.49,
+    2.36
+   ],
+   "movingParts": []
+  },
+  {
+   "name": "Signpost",
+   "category": "props",
+   "dynamic": false,
+   "mass": 0,
+   "triangles": [
+    656,
+    128,
+    68
+   ],
+   "colliders": 1,
+   "size": [
+    1.43,
+    0.48,
+    1.85
+   ],
+   "movingParts": []
+  }
+ ]
+}
