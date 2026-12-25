@@ -1,0 +1,413 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Meadow.Movement
+{
+    /// <summary>
+    /// The explorer as a floppy active ragdoll: torso, head, two arms and two legs, each a rigid body.
+    /// Joint drives move the limbs. A hidden hip spring carries the weight and a torque keeps balance.
+    /// The legs swing and collide but do not balance the body on their own.
+    /// </summary>
+    public sealed class ExplorerRagdoll : MonoBehaviour
+    {
+        const float HipHeight = .45f, ProbeAboveHips = .43f;
+        const float CoyoteTime = .1f, JumpBuffer = .12f, GripRecovery = .35f;
+        const float LimpTime = 1.2f, RiseTime = .7f;
+
+        public MovementProfile Profile { get; private set; } = MovementProfile.Nimble();
+        /// <summary>Velocity of the whole body's center of mass.</summary>
+        public Vector3 Velocity { get; private set; }
+        public bool Grounded { get; private set; }
+        public bool Limp => limp > 0;
+        public bool Rising => limp <= 0 && recovering;
+        public float SlopeAngle { get; private set; }
+        public float LastImpact { get; private set; }
+        public float Facing { get; private set; }
+        public bool Lean { get; set; } = true;
+        /// <summary>Point under the hips, interpolated for the camera.</summary>
+        public Vector3 Feet => torso.Body.transform.position + Vector3.down * HipHeight;
+
+        /// <summary>World-space horizontal input, length 0 to 1.</summary>
+        public Vector3 Wish { get; set; }
+        public bool Sprint { get; set; }
+
+        sealed class Part
+        {
+            public Rigidbody Body;
+            public Vector3 Rest;           // Pivot relative to the feet in the standing pose.
+            public float Mass, Spring, Damper;
+            public int Side;               // -1 left, 1 right, 0 middle.
+            public bool Leg;
+            public ConfigurableJoint Joint;
+        }
+
+        static readonly Vector3[] Probes =
+        {
+            Vector3.zero, new Vector3(.2f, 0, 0), new Vector3(-.2f, 0, 0),
+            new Vector3(0, 0, .2f), new Vector3(0, 0, -.2f)
+        };
+        readonly List<Part> parts = new List<Part>();
+        readonly List<Collider> shapes = new List<Collider>();
+        readonly HashSet<Rigidbody> own = new HashSet<Rigidbody>();
+        readonly RaycastHit[] hits = new RaycastHit[16];
+        Part torso, head;
+        PhysicsMaterial skin;
+        float jumpRequest, coyote, jumpLock, limp, strength = 1, grip = 1, step;
+        bool recovering;
+
+        /// <summary>Splits the saved explorer meshes onto rigid bodies. The hero must stand unrotated at feet.</summary>
+        public void Build(Transform hero, Vector3 feet)
+        {
+            skin = new PhysicsMaterial("Explorer")
+            {
+                dynamicFriction = 0, staticFriction = 0, bounciness = 0,
+                frictionCombine = PhysicsMaterialCombine.Average,
+                bounceCombine = PhysicsMaterialCombine.Minimum
+            };
+
+            torso = Add(hero, feet, "Torso", new Vector3(0, HipHeight, 0), 28, 0, "Parka", "Climbing rope");
+            Capsule(torso, new Vector3(0, .27f, 0), Quaternion.identity, .28f, .62f);
+
+            head = Add(hero, feet, "Head", new Vector3(0, .97f, 0), 5, 0, "Face", "Buff", "Helmet");
+            var skull = head.Body.gameObject.AddComponent<SphereCollider>();
+            skull.center = new Vector3(0, .23f, 0);
+            skull.radius = .27f;
+            Register(skull);
+            Join(head, 90, 9, 35, 40, 30);
+
+            for (int side = -1; side <= 1; side += 2)
+            {
+                string letter = side < 0 ? "L" : "R";
+                var arm = Add(hero, feet, "Arm " + letter, new Vector3(.29f * side, .88f, 0), 3.5f, side,
+                    "Sleeve and hand " + letter);
+                var reach = new Vector3(.19f * side, -.34f, .03f);
+                Capsule(arm, reach * .5f, Quaternion.FromToRotation(Vector3.up, reach), .1f, reach.magnitude + .2f);
+                Join(arm, 30, 2.5f, 150, 45, 100);
+
+                var leg = Add(hero, feet, "Leg " + letter, new Vector3(.17f * side, HipHeight, 0), 8, side,
+                    "Boot and leg " + letter);
+                leg.Leg = true;
+                Capsule(leg, new Vector3(.015f * side, -.23f, .02f), Quaternion.identity, .12f, .4f);
+                Join(leg, 600, 28, 70, 20, 30);
+            }
+
+            // The parts overlap by design and must not push each other apart.
+            for (int i = 0; i < shapes.Count; i++)
+                for (int j = i + 1; j < shapes.Count; j++)
+                    Physics.IgnoreCollision(shapes[i], shapes[j]);
+            torso.Body.gameObject.AddComponent<HardHit>().Owner = this;
+            head.Body.gameObject.AddComponent<HardHit>().Owner = this;
+            Use(Profile);
+        }
+
+        Part Add(Transform hero, Vector3 feet, string label, Vector3 rest, float mass, int side,
+            params string[] meshes)
+        {
+            var item = new GameObject(label);
+            item.transform.SetParent(transform, false);
+            item.transform.position = feet + rest;
+            foreach (var name in meshes)
+            {
+                var mesh = hero.Find(name);
+                if (mesh) mesh.SetParent(item.transform, true);
+                else Debug.LogError("Explorer part not found: " + name);
+            }
+            var body = item.AddComponent<Rigidbody>();
+            body.interpolation = RigidbodyInterpolation.Interpolate;
+            body.collisionDetectionMode = CollisionDetectionMode.Continuous;
+            body.solverIterations = 16;
+            body.solverVelocityIterations = 8;
+            body.maxDepenetrationVelocity = 3;
+            body.maxAngularVelocity = 20;
+            var part = new Part { Body = body, Rest = rest, Mass = mass, Side = side };
+            parts.Add(part);
+            own.Add(body);
+            return part;
+        }
+
+        void Capsule(Part part, Vector3 center, Quaternion turn, float radius, float height)
+        {
+            var holder = new GameObject("Shape");
+            holder.transform.SetParent(part.Body.transform, false);
+            holder.transform.localPosition = center;
+            holder.transform.localRotation = turn;
+            var capsule = holder.AddComponent<CapsuleCollider>();
+            capsule.radius = radius;
+            capsule.height = height;
+            Register(capsule);
+        }
+
+        void Register(Collider shape)
+        {
+            shape.material = skin;
+            shapes.Add(shape);
+        }
+
+        // All parts are unrotated here, so joint space equals local space.
+        void Join(Part part, float spring, float damper, float swing, float twist, float side)
+        {
+            var joint = part.Body.gameObject.AddComponent<ConfigurableJoint>();
+            joint.connectedBody = torso.Body;
+            joint.anchor = Vector3.zero;
+            joint.axis = Vector3.right;
+            joint.secondaryAxis = Vector3.up;
+            joint.xMotion = joint.yMotion = joint.zMotion = ConfigurableJointMotion.Locked;
+            joint.angularXMotion = joint.angularYMotion = joint.angularZMotion = ConfigurableJointMotion.Limited;
+            joint.lowAngularXLimit = new SoftJointLimit { limit = -swing };
+            joint.highAngularXLimit = new SoftJointLimit { limit = swing };
+            joint.angularYLimit = new SoftJointLimit { limit = twist };
+            joint.angularZLimit = new SoftJointLimit { limit = side };
+            joint.rotationDriveMode = RotationDriveMode.Slerp;
+            joint.enablePreprocessing = false;
+            joint.projectionMode = JointProjectionMode.PositionAndRotation;
+            part.Joint = joint;
+            part.Spring = spring;
+            part.Damper = damper;
+        }
+
+        public void Use(MovementProfile profile)
+        {
+            Profile = profile;
+            float total = 0;
+            foreach (var part in parts) total += part.Mass;
+            foreach (var part in parts) part.Body.mass = part.Mass * profile.Mass / total;
+        }
+
+        public void RequestJump() => jumpRequest = JumpBuffer;
+
+        /// <summary>Goes fully floppy, then gets up after the body settles.</summary>
+        public void Flop()
+        {
+            limp = LimpTime;
+            strength = 0;
+            recovering = true;
+            jumpRequest = coyote = 0;
+            Friction(.6f);
+        }
+
+        void Friction(float amount) => skin.dynamicFriction = skin.staticFriction = amount;
+
+        public void Teleport(Vector3 feet, float facing)
+        {
+            var turn = Quaternion.Euler(0, facing, 0);
+            foreach (var part in parts)
+            {
+                var position = feet + turn * part.Rest;
+                part.Body.position = position;
+                part.Body.rotation = turn;
+                part.Body.transform.SetPositionAndRotation(position, turn);
+                part.Body.linearVelocity = Vector3.zero;
+                part.Body.angularVelocity = Vector3.zero;
+            }
+            Physics.SyncTransforms();
+            Facing = facing;
+            Velocity = Vector3.zero;
+            Grounded = false;
+            recovering = false;
+            jumpRequest = coyote = jumpLock = limp = LastImpact = step = 0;
+            strength = grip = 1;
+            Friction(0);
+        }
+
+        void FixedUpdate()
+        {
+            if (torso == null) return;
+            float dt = Time.fixedDeltaTime, gravity = -Physics.gravity.y;
+            float mass = 0;
+            var momentum = Vector3.zero;
+            foreach (var part in parts)
+            {
+                mass += part.Body.mass;
+                momentum += part.Body.linearVelocity * part.Body.mass;
+            }
+            var velocity = Velocity = momentum / mass;
+
+            bool wasGrounded = Grounded;
+            jumpLock -= dt;
+            jumpRequest -= dt;
+            grip = Mathf.MoveTowards(grip, 1, dt / GripRecovery);
+            if (limp > 0)
+            {
+                limp -= dt;
+                // Stay down while still sliding or tumbling.
+                if (limp <= 0 && velocity.magnitude > 1.5f) limp = .1f;
+            }
+            else strength = Mathf.MoveTowards(strength, 1, dt / RiseTime);
+
+            Grounded = false;
+            SlopeAngle = 0;
+            var normal = Vector3.up;
+            float height = 0, follow = 0;
+            if (jumpLock <= 0 && Probe(out float groundY, out normal))
+            {
+                height = torso.Body.position.y + ProbeAboveHips - groundY;
+                follow = MovementCore.FollowSpeed(velocity, normal);
+                float reach = MovementCore.RideHeight + (wasGrounded ? MovementCore.SnapDistance : .02f);
+                Grounded = height <= reach && (wasGrounded || velocity.y - follow <= .1f);
+                if (Grounded) SlopeAngle = Mathf.Acos(Mathf.Clamp(normal.y, -1, 1)) * Mathf.Rad2Deg;
+            }
+            bool walkable = Grounded && MovementCore.Walkable(normal);
+            if (walkable && !wasGrounded && limp <= 0)
+            {
+                LastImpact = Mathf.Max(0, follow - velocity.y);
+                grip = MovementCore.LandingGrip(LastImpact);
+                if (LastImpact > Profile.FlopSpeed) Flop();
+            }
+            if (limp <= 0 && !recovering && Vector3.Angle(torso.Body.transform.up, Vector3.up) > 75) Flop();
+
+            var push = Vector3.zero;
+            if (limp <= 0)
+            {
+                if (recovering && walkable && height > MovementCore.RideHeight - .1f &&
+                    Vector3.Angle(torso.Body.transform.up, Vector3.up) < 30)
+                {
+                    recovering = false;
+                    Friction(0);
+                }
+                coyote = walkable && !recovering ? CoyoteTime : coyote - dt;
+                if (jumpRequest > 0 && coyote > 0)
+                {
+                    var kick = Vector3.up * (MovementCore.JumpSpeed(Profile.JumpHeight, gravity) - velocity.y);
+                    foreach (var part in parts) part.Body.AddForce(kick, ForceMode.VelocityChange);
+                    jumpRequest = coyote = 0;
+                    jumpLock = .15f;
+                    Grounded = false;
+                }
+                else if (walkable)
+                {
+                    push = MovementCore.GroundAcceleration(velocity, Wish, Sprint, normal, Profile, grip, gravity, dt);
+                    float lift = MovementCore.SpringAcceleration(height, torso.Body.linearVelocity.y, follow);
+                    // Rising from the ground is capped so the spring does not launch the body.
+                    lift = gravity + Mathf.Min(lift, recovering ? 10 : 60);
+                    torso.Body.AddForce((push + Vector3.up * lift) * (mass * strength), ForceMode.Force);
+                }
+                else
+                {
+                    Grounded = false;
+                    var drift = MovementCore.AirAcceleration(velocity, Wish, Profile, dt);
+                    torso.Body.AddForce(drift * (mass * strength), ForceMode.Force);
+                }
+                Turn(velocity, dt);
+                Balance(push);
+            }
+            MoveLimbs(velocity, dt);
+        }
+
+        void Turn(Vector3 velocity, float dt)
+        {
+            // Face the input while pressing, the travel direction while coasting.
+            var heading = Wish;
+            if (heading.sqrMagnitude <= .01f)
+            {
+                heading = new Vector3(velocity.x, 0, velocity.z);
+                if (heading.sqrMagnitude < .25f) return;
+            }
+            float target = Mathf.Atan2(heading.x, heading.z) * Mathf.Rad2Deg;
+            Facing = Mathf.MoveTowardsAngle(Facing, target, Profile.TurnRate * dt);
+        }
+
+        // Turns the torso upright and toward the facing direction, leaning into the effort.
+        void Balance(Vector3 push)
+        {
+            var tilt = Lean && Grounded
+                ? Vector3.ClampMagnitude(new Vector3(push.x, 0, push.z) * Profile.LeanPerAcceleration, 14)
+                : Vector3.zero;
+            var lean = tilt.sqrMagnitude > .0001f
+                ? Quaternion.AngleAxis(tilt.magnitude, Vector3.Cross(Vector3.up, tilt.normalized))
+                : Quaternion.identity;
+            var error = lean * Quaternion.Euler(0, Facing, 0) * Quaternion.Inverse(torso.Body.rotation);
+            error.ToAngleAxis(out float angle, out Vector3 axis);
+            if (angle > 180) angle -= 360;
+            if (float.IsNaN(axis.x) || float.IsInfinity(axis.x)) return;
+            var turn = axis * (angle * Mathf.Deg2Rad * Profile.UprightSpring) -
+                       torso.Body.angularVelocity * Profile.UprightDamping;
+            torso.Body.AddTorque(turn * (strength * (Grounded ? 1 : .4f)), ForceMode.Acceleration);
+        }
+
+        // Stepping, arm swing and air flail are joint targets. Physics decides what the limbs really do.
+        void MoveLimbs(Vector3 velocity, float dt)
+        {
+            float speed = new Vector2(velocity.x, velocity.z).magnitude;
+            float swing = Grounded && speed > .2f ? Mathf.Min(42, speed * 8) : 0;
+            if (swing > 0)
+            {
+                float stride = 1.8f * Mathf.Sin(Mathf.Max(swing, 8) * Mathf.Deg2Rad);
+                step += dt * Mathf.Min(3.5f, speed / stride) * 2 * Mathf.PI;
+            }
+            float cycle = Mathf.Sin(step) * swing;
+            float drive = Mathf.Lerp(.12f, 1, strength) * Profile.Stiffness;
+            foreach (var part in parts)
+            {
+                if (!part.Joint) continue;
+                var pose = Quaternion.identity;
+                if (part.Side != 0 && !Limp)
+                {
+                    float forward, outward = 0;
+                    if (!Grounded)
+                    {
+                        forward = part.Leg ? -part.Side * 18 : 20;
+                        if (!part.Leg) outward = 70;
+                    }
+                    else
+                    {
+                        forward = -part.Side * cycle * (part.Leg ? 1 : -.8f);
+                        if (!part.Leg) outward = Mathf.Min(20, speed * 3);
+                    }
+                    // Negative X swings a hanging limb forward. Positive Z raises the right arm.
+                    pose = Quaternion.AngleAxis(part.Side * outward, Vector3.forward) *
+                           Quaternion.AngleAxis(-forward, Vector3.right);
+                }
+                part.Joint.targetRotation = Quaternion.Inverse(pose);
+                part.Joint.slerpDrive = new JointDrive
+                {
+                    positionSpring = part.Spring * drive,
+                    positionDamper = part.Damper * Mathf.Sqrt(drive),
+                    maximumForce = 10000
+                };
+            }
+        }
+
+        // Averages five rays under the hips so one mesh facet does not jerk the body.
+        bool Probe(out float groundY, out Vector3 normal)
+        {
+            groundY = 0;
+            normal = Vector3.zero;
+            var origin = torso.Body.position + Vector3.up * ProbeAboveHips;
+            float length = MovementCore.RideHeight + MovementCore.SnapDistance + .25f;
+            float center = float.NaN;
+            int count = 0;
+            foreach (var offset in Probes)
+            {
+                int found = Physics.RaycastNonAlloc(origin + offset, Vector3.down, hits, length,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                int best = -1;
+                for (int i = 0; i < found; i++)
+                    if (!own.Contains(hits[i].rigidbody) && (best < 0 || hits[i].distance < hits[best].distance))
+                        best = i;
+                if (best < 0) continue;
+                float y = hits[best].point.y;
+                if (float.IsNaN(center)) center = y;
+                else if (Mathf.Abs(y - center) > .35f) continue; // A rock face or ledge, not this surface.
+                groundY += y;
+                normal += hits[best].normal;
+                count++;
+            }
+            if (count == 0) return false;
+            groundY /= count;
+            normal.Normalize();
+            return true;
+        }
+
+        // Running into something fast with the torso or head knocks the explorer over.
+        sealed class HardHit : MonoBehaviour
+        {
+            public ExplorerRagdoll Owner;
+
+            void OnCollisionEnter(Collision collision)
+            {
+                if (Owner.limp > 0 || Owner.own.Contains(collision.rigidbody)) return;
+                if (collision.relativeVelocity.magnitude > Owner.Profile.HitSpeed) Owner.Flop();
+            }
+        }
+    }
+}

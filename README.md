@@ -4,7 +4,7 @@ A low-poly physics adventure for students. Run, lose your balance, build somethi
 
 ![Meadow scene viewed from behind the explorer](Frames/01-Meadow.png)
 
-**Current milestone — Meadow visual prototype.** The owner accepted this look for the demo. The scene is static. The hero has no rig, movement or interactions yet. The next milestone is a playable movement test.
+**Current milestone — first movement test.** The owner accepted the Meadow look for the demo. Pressing Play in Meadow turns the explorer into a floppy ragdoll with a free camera. This build has not been run in Unity yet.
 
 [Hero close-up](Frames/02-Hero.png) · [Wide view](Frames/03-Trail.png) · [Design decisions](Docs/Design.md) · [Continue development](Docs/Handoff.md)
 
@@ -13,6 +13,7 @@ A low-poly physics adventure for students. Run, lose your balance, build somethi
 1. Clone this repository. In Unity Hub, add the repository root as an existing project.
 2. Open it with Unity **6000.7.0f1**. Let Unity restore packages, including URP **17.7.0**, on first import.
 3. Open [Assets/Scenes/Meadow.unity](Assets/Scenes/Meadow.unity). Select the Game tab at 16:9. The template SampleScene is empty.
+4. Press Play. Click the Game view to look with the mouse. WASD moves, Shift sprints, Space jumps, Q flops, Tab switches nimble and heavy, 1 to 3 pick a test spot, R restarts, H hides the on-screen help. A gamepad also works.
 
 Current scope is desktop only. Stable 60 FPS is the desktop target and remains unverified. Mobile browser support is a future option.
 
