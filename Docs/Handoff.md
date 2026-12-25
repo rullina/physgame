@@ -10,7 +10,9 @@
 
 **Movement decision.** On 2026-12-25 the owner chose a full floppy ragdoll over the recommended springy capsule with code-driven limbs. No asset or middleware was approved. In the first build every body part is a rigid body, but a hidden hip spring carries the weight and a torque keeps balance. The legs swing and collide without balancing the body on their own. Ask the owner whether that is floppy enough after they play it.
 
-**Next step.** Run the test in Unity, fix what fails and get the owner's feedback on movement before adding the ball or props.
+**Sled lesson (experiment).** On 2026-12-25 the owner approved building the first physics moment before giving movement feedback. In Play Mode, G opens it over the movement test and G or Esc closes it. The player picks a 15° or 30° frictionless ramp, holds Space to set the push (3 to 7 m/s), watches the slide, predicts the acceleration and sees a half-speed replay with velocity and acceleration arrows. Later runs ask how the arrow compares with the run before. The motion is calculated, not simulated by PhysX, and nothing has colliders. Code: `Assets/Scripts/Lesson`. Pushing by hand and riding wait for the movement feedback. Type check and a test of the slide math and questions passed outside Unity. Not yet imported or played in Unity, and not tried with students.
+
+**Next step.** Play both tests in Unity, fix what fails and get the owner's feedback on each. Movement feedback still comes before falls, the ball or other props.
 
 **First test.** Press Play in Meadow. Keys 1 to 3 pick the meadow, the gentle slope and the steep slope. Tab switches nimble and heavy. Start, sprint across the meadow, turn sharply, brake on the slope and jump back downhill. Check that the feet plant, the body carries weight, the camera obeys a manual turn and repeated landings stay stable. Compare the preferred nimble motion with the heavier alternative. Show the owner the actual result and get feedback before adding falls or props.
 
