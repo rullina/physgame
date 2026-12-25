@@ -33,7 +33,6 @@ namespace Meadow.Movement
         };
 
         readonly List<Follower> followers = new List<Follower>();
-        readonly List<GameObject> stills = new List<GameObject>();
         Material paint;
         GameObject shown;
         Transform hips, headBone;
@@ -59,14 +58,6 @@ namespace Meadow.Movement
             Destroy(shown);
             person = next;
             Adopt(model, bones);
-            for (int i = 0; i < stills.Count; i++)
-            {
-                if (!stills[i]) continue;
-                var parent = stills[i].transform.parent;
-                stills[i].SetActive(false);
-                Destroy(stills[i]);
-                stills[i] = Hang(parent);
-            }
         }
 
         public void NextOutfit()
@@ -74,8 +65,6 @@ namespace Meadow.Movement
             if (!Rigged) return;
             outfit = (outfit + 1) % Outfits.Length;
             Wear(shown);
-            foreach (var still in stills)
-                if (still) Wear(still);
         }
 
         bool BuildRigged(Transform hero, Vector3 feet)
@@ -240,32 +229,6 @@ namespace Meadow.Movement
             var bend = Quaternion.RotateTowards(Quaternion.identity, Quaternion.FromToRotation(rest, tailTip - root), 35);
             var share = Quaternion.Slerp(Quaternion.identity, bend, 1f / tail.Length);
             foreach (var bone in tail) bone.rotation = share * bone.rotation; // Each adds to its parent's turn.
-        }
-
-        /// <summary>A still copy with both hands raised to grips .3 m to each side, 1.3 m above the boots.</summary>
-        public void HangingFigure(Transform parent)
-        {
-            var model = Hang(parent);
-            if (model) stills.Add(model); // It changes with the player's explorer and outfit.
-        }
-
-        GameObject Hang(Transform parent)
-        {
-            var model = Spawn(parent, person, out var bones);
-            if (!model) return null;
-            for (int side = -1; side <= 1; side += 2)
-            {
-                string name = side < 0 ? "Left" : "Right";
-                void Aim(string bone, string child, Vector3 direction)
-                {
-                    var joint = bones[name + bone];
-                    var from = bones[name + child].position - joint.position;
-                    joint.rotation = Quaternion.FromToRotation(from, parent.TransformDirection(direction)) * joint.rotation;
-                }
-                Aim("UpperArm", "LowerArm", new Vector3(.42f * side, 1, 0));
-                Aim("LowerArm", "Hand", new Vector3(-.3f * side, 1, 0));
-            }
-            return model;
         }
     }
 }

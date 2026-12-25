@@ -26,25 +26,6 @@ namespace Meadow.Movement
         public float LastImpact { get; private set; }
         public float Facing { get; private set; }
         public bool Lean { get; set; } = true;
-        /// <summary>True while something else carries the whole body, such as the catapult seat.</summary>
-        public bool Held { get; private set; }
-        /// <summary>True from a launch until the first contact. There is no air steering, so the arc is free fall.</summary>
-        public bool Ballistic { get; private set; }
-        /// <summary>The whole body's center of mass.</summary>
-        public Vector3 Center
-        {
-            get
-            {
-                var sum = Vector3.zero;
-                float mass = 0;
-                foreach (var part in parts)
-                {
-                    sum += part.Body.transform.TransformPoint(part.Body.centerOfMass) * part.Body.mass;
-                    mass += part.Body.mass;
-                }
-                return sum / mass;
-            }
-        }
         /// <summary>Point under the hips, interpolated for the camera.</summary>
         public Vector3 Feet => torso.Body.transform.position + Vector3.down * HipHeight;
 
@@ -228,70 +209,8 @@ namespace Meadow.Movement
 
         void Friction(float amount) => skin.dynamicFriction = skin.staticFriction = amount;
 
-        /// <summary>Carries the body with its center of mass at the point. Call every frame while carrying.</summary>
-        public void Hold(Vector3 center, Quaternion turn)
-        {
-            var offset = Vector3.zero;
-            float mass = 0;
-            foreach (var part in parts)
-            {
-                offset += (part.Rest + part.Body.centerOfMass) * part.Body.mass;
-                mass += part.Body.mass;
-            }
-            var feet = center - turn * (offset / mass);
-            foreach (var part in parts)
-            {
-                if (!Held)
-                {
-                    part.Body.interpolation = RigidbodyInterpolation.None;
-                    part.Body.collisionDetectionMode = CollisionDetectionMode.Discrete;
-                    part.Body.isKinematic = true;
-                }
-                var position = feet + turn * part.Rest;
-                part.Body.position = position;
-                part.Body.rotation = turn;
-                part.Body.transform.SetPositionAndRotation(position, turn);
-            }
-            Held = true;
-            Ballistic = false;
-            Grounded = recovering = false;
-            Facing = turn.eulerAngles.y;
-            Velocity = Vector3.zero;
-            jumpRequest = coyote = limp = step = stuck = 0;
-            strength = grip = 1;
-            Friction(0);
-        }
-
-        void Free()
-        {
-            if (!Held) return;
-            Held = false;
-            foreach (var part in parts)
-            {
-                part.Body.isKinematic = false;
-                part.Body.collisionDetectionMode = CollisionDetectionMode.Continuous;
-                part.Body.interpolation = RigidbodyInterpolation.Interpolate;
-            }
-        }
-
-        /// <summary>Lets go of a held body with every part moving at the same velocity.</summary>
-        public void Launch(Vector3 velocity)
-        {
-            Free();
-            foreach (var part in parts)
-            {
-                part.Body.linearVelocity = velocity;
-                part.Body.angularVelocity = Vector3.zero;
-            }
-            Velocity = velocity;
-            Ballistic = true;
-            jumpLock = .3f;
-        }
-
         public void Teleport(Vector3 feet, float facing)
         {
-            Free();
-            Ballistic = false;
             var turn = Quaternion.Euler(0, facing, 0);
             foreach (var part in parts)
             {
@@ -314,7 +233,7 @@ namespace Meadow.Movement
 
         void FixedUpdate()
         {
-            if (torso == null || Held) return;
+            if (torso == null) return;
             float dt = Time.fixedDeltaTime, gravity = -Physics.gravity.y;
             if (Rigged) Reattach();
             float mass = 0;
@@ -350,7 +269,6 @@ namespace Meadow.Movement
                 Grounded = height <= reach && (wasGrounded || velocity.y - follow <= .1f);
                 if (Grounded) SlopeAngle = Mathf.Acos(Mathf.Clamp(normal.y, -1, 1)) * Mathf.Rad2Deg;
             }
-            if (Grounded) Ballistic = false;
             bool walkable = Grounded && MovementCore.Walkable(normal);
             if (walkable && !wasGrounded && limp <= 0)
             {
@@ -390,7 +308,7 @@ namespace Meadow.Movement
                 else
                 {
                     Grounded = false;
-                    var drift = Ballistic ? Vector3.zero : MovementCore.AirAcceleration(velocity, Wish, Profile, dt);
+                    var drift = MovementCore.AirAcceleration(velocity, Wish, Profile, dt);
                     torso.Body.AddForce(drift * (mass * strength), ForceMode.Force);
                 }
                 Turn(velocity, dt);
@@ -538,9 +456,7 @@ namespace Meadow.Movement
 
             void OnCollisionEnter(Collision collision)
             {
-                if (Owner.own.Contains(collision.rigidbody)) return;
-                Owner.Ballistic = false;
-                if (Owner.limp > 0) return;
+                if (Owner.limp > 0 || Owner.own.Contains(collision.rigidbody)) return;
                 // Only the speed into the surface counts, so brushing past a tree or rock is not a crash.
                 float into = Mathf.Abs(Vector3.Dot(collision.relativeVelocity, collision.GetContact(0).normal));
                 if (into > Owner.Profile.HitSpeed) Owner.Flop();
