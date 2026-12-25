@@ -19,6 +19,7 @@ namespace Meadow.Lesson
         const float SlowMotion = .5f, TopPause = 3;
         // Ramp position and size. The sled rests SledInset along the ramp from its low end.
         const float RampZ = -2.5f, RampWidth = 1.6f, SledInset = .6f, TopMargin = .9f;
+        const float DeckThickness = .2f, PostSpacing = 1.6f;
         // Both ramps start here, on flat ground, so the sled starts at the same place on screen.
         const float RampLowX = -4, CameraX = 1.4f;
         // Arrow meters per m/s and per m/s^2.
@@ -110,8 +111,9 @@ namespace Meadow.Lesson
             savedPosition = view.transform.position;
             savedRotation = view.transform.rotation;
             savedFov = view.fieldOfView;
-            view.transform.SetPositionAndRotation(new Vector3(CameraX, baseHeight + 3, RampZ - 11),
-                Quaternion.Euler(7, 0, 0));
+            // High enough to look down onto the deck, where the sled and the meter stripes are.
+            view.transform.SetPositionAndRotation(new Vector3(CameraX, baseHeight + 4.6f, RampZ - 11),
+                Quaternion.Euler(12, 0, 0));
             // Narrower windows than 16:9 widen the angle, so the arrows at both ends stay on screen.
             view.fieldOfView = Mathf.Max(45, 2 * Mathf.Atan(.737f / view.aspect) * Mathf.Rad2Deg);
 
@@ -203,28 +205,40 @@ namespace Meadow.Lesson
         Vector3 OnRamp(float angle, float along) =>
             new Vector3(RampLowX, baseHeight, RampZ) + Uphill(angle) * along;
 
+        // A plank deck on open posts, so the ramp does not read as a wall across the meadow.
         GameObject Ramp(float angle)
         {
             var shapes = new LessonShapes();
             float length = RampLength(angle), half = RampWidth / 2;
-            Vector3 low = OnRamp(angle, 0), top = OnRamp(angle, length), side = Vector3.forward * half;
-            float floor = groundLow - .5f;
-            var lowFloor = new Vector3(low.x, floor, low.z);
-            var topFloor = new Vector3(top.x, floor, top.z);
-            var inside = (low + top + topFloor) / 3;
-            Color wood = LessonShapes.Paint(0xC9955A), edge = LessonShapes.Paint(0x8A5A34),
-                mark = LessonShapes.Paint(0xF2E3C2);
+            Vector3 low = OnRamp(angle, 0), top = OnRamp(angle, length), side = Vector3.forward * half,
+                under = Vector3.down * DeckThickness;
+            var inside = (low + top + under) / 2;
+            Color wood = LessonShapes.Paint(0xC9955A), edge = LessonShapes.Paint(0xA9743F),
+                dark = LessonShapes.Paint(0x8A5A34), mark = LessonShapes.Paint(0xF2E3C2);
 
             shapes.Quad(low - side, top - side, top + side, low + side, wood, inside);
+            shapes.Quad(low - side + under, top - side + under, top + side + under, low + side + under, dark, inside);
             for (int s = -1; s <= 1; s += 2)
-                shapes.Quad(lowFloor + side * s, low + side * s, top + side * s, topFloor + side * s, edge, inside);
-            shapes.Quad(lowFloor - side, low - side, low + side, lowFloor + side, edge, inside);
-            shapes.Quad(topFloor - side, top - side, top + side, topFloor + side, edge, inside);
+                shapes.Quad(low + side * s + under, low + side * s, top + side * s, top + side * s + under, edge,
+                    inside);
+            shapes.Quad(low - side + under, low - side, low + side, low + side + under, dark, inside);
+            shapes.Quad(top - side + under, top - side, top + side, top + side + under, dark, inside);
 
             // One stripe per meter from the start gives the eye a ruler.
             var tilt = Quaternion.Euler(0, 0, angle);
             for (float along = SledInset; along < length; along += 1)
                 shapes.Box(OnRamp(angle, along), new Vector3(.06f, .02f, RampWidth), mark, tilt);
+
+            float floor = groundLow - .5f, run = top.x - low.x, rise = Mathf.Tan(angle * Mathf.Deg2Rad);
+            void Posts(float x)
+            {
+                float height = baseHeight + x * rise - DeckThickness - floor;
+                for (int s = -1; s <= 1; s += 2)
+                    shapes.Box(new Vector3(low.x + x, floor + height / 2, RampZ + s * (half - .18f)),
+                        new Vector3(.16f, height, .16f), dark, Quaternion.identity);
+            }
+            for (float x = .3f; x < run - .5f; x += PostSpacing) Posts(x);
+            Posts(run - .1f);
 
             var item = LessonShapes.Show($"Ramp {angle:0}", shapes.Build("Ramp"), paint, stage.transform, true);
             item.SetActive(false);
@@ -314,6 +328,7 @@ namespace Meadow.Lesson
         {
             time = pause = 0;
             phase = Phase.Replay;
+            Place(true); // The labels are drawn this frame, so the arrows must be in place already.
         }
 
         void Update()
@@ -405,11 +420,10 @@ namespace Meadow.Lesson
             if (!arrows) return;
 
             var normal = SlopeNormal(degrees);
-            var front = Vector3.back * (RampWidth / 2 + .15f); // Toward the camera, clear of the sled.
             float velocity = run.Velocity(time);
-            velocityArrow.Set(at + normal * 1.35f + front,
+            velocityArrow.Set(at + normal * 1.45f,
                 Uphill(degrees) * (velocity < 0 ? -1 : 1), Mathf.Abs(velocity) * VelocityScale);
-            accelerationArrow.Set(at + normal * .7f + front,
+            accelerationArrow.Set(at + normal * .85f,
                 -Uphill(degrees), run.Acceleration * AccelerationScale);
         }
 
@@ -502,7 +516,7 @@ namespace Meadow.Lesson
             message += "\n" + question.Why;
             if (question.Compares && comparedTo is SlopeRun last)
                 message += $"\nLast time {last.Acceleration:0.0} m/s\u00b2, now {run.Acceleration:0.0} m/s\u00b2.";
-            if (phase == Phase.Done) message += $"\nR replays.   Space pushes again.   {leave}.";
+            if (phase == Phase.Done) message += $"\nR replays.   Space starts a new round.   {leave}.";
             return message;
         }
 
