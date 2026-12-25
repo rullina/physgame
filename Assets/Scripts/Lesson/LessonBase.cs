@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Meadow.Movement;
+using Meadow.Ui;
 using UnityEngine;
 
 namespace Meadow.Lesson
@@ -35,7 +36,9 @@ namespace Meadow.Lesson
 
         static LessonBase current;
 
-        protected static bool AnyOpen => current;
+        public static bool AnyOpen => current;
+        /// <summary>Set while something else must keep the screen, such as a shot in the catapult level.</summary>
+        public static bool Blocked { get; set; }
         protected bool IsOpen => current == this;
 
         protected Camera view;
@@ -60,7 +63,7 @@ namespace Meadow.Lesson
         /// <summary>False when another lesson is open or the scene lacks what the lesson needs.</summary>
         protected bool Enter()
         {
-            if (current) return false;
+            if (current || Blocked) return false;
             view = Camera.main;
             if (!view || !Prepare()) return false;
 
@@ -181,6 +184,7 @@ namespace Meadow.Lesson
         {
             float scale = Mathf.Max(1, Screen.height / 900f);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
+            GUI.skin.font = MeadowUi.Body;
             width = Screen.width / scale;
             height = Screen.height / scale;
             return scale;
