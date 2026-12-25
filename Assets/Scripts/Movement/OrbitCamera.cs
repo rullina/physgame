@@ -11,6 +11,9 @@ namespace Meadow.Movement
 
         public float Yaw { get; private set; }
         public bool AutoFollow { get; set; } = true;
+        /// <summary>Something to keep in frame with the explorer while it is nearby.</summary>
+        public Transform Subject { get; set; }
+        public float Distance { set => distance = shown = Mathf.Clamp(value, 2.5f, 9); }
 
         ExplorerRagdoll target;
         HashSet<Collider> blockers;
@@ -45,7 +48,7 @@ namespace Meadow.Movement
             }
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) Lock(false);
             if (Gamepad.current != null)
-                look += Gamepad.current.rightStick.ReadValue() * (StickDegreesPerSecond * Time.deltaTime);
+                look += Gamepad.current.rightStick.ReadValue() * (StickDegreesPerSecond * Time.unscaledDeltaTime);
             if (look.sqrMagnitude > 0)
             {
                 Yaw += look.x;
@@ -78,9 +81,19 @@ namespace Meadow.Movement
             focusY = Mathf.Lerp(focusY, feet.y, 1 - Mathf.Exp(-12 * Time.deltaTime));
             var focus = new Vector3(feet.x, focusY + 1.1f, feet.z);
             var back = Quaternion.Euler(pitch, Yaw, 0) * Vector3.back;
+            float wanted = distance;
+            if (Subject)
+            {
+                // Look between the two and step back. Let go gradually as it gets far away.
+                var gap = Subject.position - feet;
+                gap.y = 0;
+                float near = 1 - Mathf.InverseLerp(5, 8, gap.magnitude);
+                focus += gap * (.5f * near);
+                wanted += gap.magnitude * .45f * near;
+            }
 
-            float free = distance;
-            int found = Physics.SphereCastNonAlloc(focus, .2f, back, hits, distance,
+            float free = wanted;
+            int found = Physics.SphereCastNonAlloc(focus, .2f, back, hits, wanted,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < found; i++)
                 if (hits[i].distance > 0 && blockers.Contains(hits[i].collider))

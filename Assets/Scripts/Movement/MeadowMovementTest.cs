@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Meadow.Demo;
 using Meadow.Ui;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -31,6 +32,7 @@ namespace Meadow.Movement
         ExplorerRagdoll explorer;
         OrbitCamera orbit;
         Collider terrain;
+        BoxDemo demo;
         int spot;
         bool help = true;
 
@@ -75,7 +77,9 @@ namespace Meadow.Movement
             explorer.Teleport(feet, Spots[0].Facing);
             orbit = view.gameObject.AddComponent<OrbitCamera>();
             orbit.Follow(explorer, solid);
-            orbit.Snap(Spots[0].CameraYaw, Spots[0].CameraPitch);
+            demo = new GameObject("Box demo").AddComponent<BoxDemo>();
+            demo.Begin(explorer, orbit, terrain);
+            Go(0);
         }
 
         static Collider MakeSolid(GameObject item)
@@ -126,6 +130,7 @@ namespace Meadow.Movement
             spot = index;
             explorer.Teleport(Ground(Spots[spot]), Spots[spot].Facing);
             orbit.Snap(Spots[spot].CameraYaw, Spots[spot].CameraPitch);
+            if (demo) demo.Place(spot); // The box demo sets its own start, side on to the camera.
         }
 
         void Update()
@@ -182,7 +187,7 @@ namespace Meadow.Movement
 
         void OnGUI()
         {
-            if (!explorer) return;
+            if (!explorer || demo) return; // The box demo draws its own panel.
             GUI.skin.font = MeadowUi.Body;
             var velocity = explorer.Velocity;
             velocity.y = 0;
