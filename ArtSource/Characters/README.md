@@ -1,6 +1,6 @@
 # Rigged explorer
 
-`build_explorer.py` is the source of `Assets/Art/Characters/Explorer/Explorer.fbx`. Edit the script and run it again. Do not edit the FBX by hand.
+`build_explorer.py` is the source of `Assets/Art/Characters/Explorer/Resources/Explorer.fbx`. Edit the script and run it again. Do not edit the FBX by hand.
 
 ```sh
 blender -b -P ArtSource/Characters/build_explorer.py
@@ -27,6 +27,10 @@ Verified with bpy 5.3.1. It does not touch the Meadow scene or Explorer25.
 
 Every bone starts at its joint, so a ragdoll body can be placed there. Elbows and knees are slightly bent in the rest pose, which gives a solver the bend direction.
 
+## In the movement test
+
+[ExplorerRagdoll.Rig.cs](../../Assets/Scripts/Movement/ExplorerRagdoll.Rig.cs) loads the model from its `Resources` folder and builds ten rigid bodies, adding forearms and shins. The bodies turn the bones. Only the hips move, so a strained joint does not stretch the mesh. If the model or a bone is missing, the test falls back to Explorer25.
+
 ## Not done
 
-The model has not been imported into a Unity editor. The movement test still drives Explorer25.
+The model has not been imported into a Unity editor.

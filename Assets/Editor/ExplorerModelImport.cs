@@ -7,7 +7,7 @@ using UnityEngine;
 /// </summary>
 sealed class ExplorerModelImport : AssetPostprocessor
 {
-    const string ModelPath = "Assets/Art/Characters/Explorer/Explorer.fbx";
+    const string ModelPath = "Assets/Art/Characters/Explorer/Resources/Explorer.fbx";
     const string MaterialPath = "Assets/MeadowArt/Alpine.mat";
 
     void OnPreprocessModel()

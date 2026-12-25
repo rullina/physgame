@@ -1,4 +1,4 @@
-"""Builds the rigged explorer and exports Assets/Art/Characters/Explorer/Explorer.fbx.
+"""Builds the rigged explorer and exports Assets/Art/Characters/Explorer/Resources/Explorer.fbx.
 
 Run from the repository root with Blender 5.x or the bpy module:
     blender -b -P ArtSource/Characters/build_explorer.py
@@ -18,7 +18,7 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 TAU = math.tau
-OUTPUT = Path(__file__).resolve().parents[2] / "Assets/Art/Characters/Explorer/Explorer.fbx"
+OUTPUT = Path(__file__).resolve().parents[2] / "Assets/Art/Characters/Explorer/Resources/Explorer.fbx"
 
 RIM, MATTE = 1.0, 0.6  # Alpine shader: alpha over .8 adds rim light and a highlight.
 
