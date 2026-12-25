@@ -48,7 +48,7 @@ namespace Meadow.Movement
             }
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) Lock(false);
             if (Gamepad.current != null)
-                look += Gamepad.current.rightStick.ReadValue() * (StickDegreesPerSecond * Time.deltaTime);
+                look += Gamepad.current.rightStick.ReadValue() * (StickDegreesPerSecond * Time.unscaledDeltaTime);
             if (look.sqrMagnitude > 0)
             {
                 Yaw += look.x;

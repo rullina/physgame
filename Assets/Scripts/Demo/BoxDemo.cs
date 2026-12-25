@@ -11,6 +11,7 @@ namespace Meadow.Demo
     /// ground, friction and push (why). Walk into it, hold E to push harder, G to kick it.
     /// Created by the movement test on Play. The saved scene is not edited.
     /// </summary>
+    [DefaultExecutionOrder(100)] // Arrows are laid out after the camera has moved.
     public sealed class BoxDemo : MonoBehaviour
     {
         const float Size = .7f, Mass = 10, StaticFriction = .55f, SlidingFriction = .4f;
@@ -57,7 +58,8 @@ namespace Meadow.Demo
         readonly float[] speeds = new float[Samples];
         int nextDot, newest, mode;
         float dotClock, sampleClock, applied;
-        Vector3 before, appliedForce, fromBodies, surfaceNormal, lastSurface;
+        Vector3 before, appliedForce, fromBodies, surfaceNormal, lastSurface, kick;
+        int spotNow;
         BoxForces forces;
         bool slippery, slow, help = true, pushing, fresh = true;
 
@@ -133,7 +135,18 @@ namespace Meadow.Demo
         /// <summary>Puts the box and the explorer at one of the three test spots, side on to the camera.</summary>
         public void Place(int spot)
         {
+            spotNow = spot;
             explorer.Teleport(Ground(HeroX[spot], LineZ[spot]), Facing[spot]);
+            PlaceBox();
+            orbit.AutoFollow = false;
+            orbit.Distance = 5.2f;
+            orbit.Subject = box.transform;
+            orbit.Snap(0, 13);
+        }
+
+        void PlaceBox()
+        {
+            int spot = spotNow;
             var normal = Vector3.up;
             var at = new Vector3(BoxX[spot], 0, LineZ[spot]);
             if (terrain.Raycast(new Ray(at + Vector3.up * 20, Vector3.down), out var hit, 40))
@@ -151,16 +164,12 @@ namespace Meadow.Demo
             box.angularVelocity = Vector3.zero;
             Physics.SyncTransforms();
 
-            before = appliedForce = fromBodies = surfaceNormal = Vector3.zero;
+            before = appliedForce = fromBodies = surfaceNormal = kick = Vector3.zero;
             applied = 0;
             forces = new BoxForces { Weight = Physics.gravity * Mass, Support = -Physics.gravity * Mass };
             fresh = true;
             foreach (var dot in dots) dot.SetActive(false);
             System.Array.Clear(speeds, 0, Samples);
-            orbit.AutoFollow = false;
-            orbit.Distance = 5.2f;
-            orbit.Subject = box.transform;
-            orbit.Snap(0, 13);
         }
 
         Vector3 Ground(float x, float z) =>
@@ -195,10 +204,7 @@ namespace Meadow.Demo
             if (!InReach) return;
             var direction = box.position - explorer.Feet;
             direction.y = 0;
-            var change = direction.normalized * KickForward + Vector3.up * KickUp;
-            box.AddForce(change, ForceMode.VelocityChange);
-            // A kick is over in an instant. Arrows start from the velocity it gives.
-            before += change;
+            kick = direction.normalized * KickForward + Vector3.up * KickUp; // Given at the next physics step.
         }
 
         public void SetSlippery(bool on)
@@ -224,6 +230,14 @@ namespace Meadow.Demo
             lastSurface = surfaceNormal;
             before = now;
             fromBodies = surfaceNormal = Vector3.zero;
+
+            // A kick is over in an instant. The arrows start from the velocity it gives.
+            if (kick != Vector3.zero)
+            {
+                box.AddForce(kick, ForceMode.VelocityChange);
+                before += kick;
+                kick = Vector3.zero;
+            }
 
             // The push builds up while held, so static friction can be seen matching it.
             applied = pushing && InReach ? Mathf.MoveTowards(applied, PushLimit, PushRamp * dt) : 0;
@@ -279,6 +293,10 @@ namespace Meadow.Demo
 
         void Update()
         {
+            // In the water, or past the edge of the terrain.
+            var at = box.position;
+            if (at.y < -2.8f || Mathf.Abs(at.x) > 18.5f || at.z < -13.5f || at.z > 17) PlaceBox();
+
             var keys = Keyboard.current;
             var pad = Gamepad.current;
             bool hold = false, kick = false, slide = false, slowly = false, views = false;
