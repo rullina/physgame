@@ -10,7 +10,7 @@ A low-poly physics adventure for students. Run, lose your balance, build somethi
 
 ![Meadow scene viewed from behind the explorer](Frames/01-Meadow.png)
 
-**Current milestone — catapult puzzle.** The owner accepted the Meadow look for the demo. Pressing Play in Meadow starts Gorge Crossing: a third-person puzzle where the floppy explorer loads a catapult and launches across the reservoir. Pressing G opens an experimental sled lesson about acceleration on a slope, and P a pumpkin drop about motion after release. None of this has been run in Unity yet.
+**Current milestone — story and level design.** The owner accepted the Meadow look for the demo. Pressing Play in Meadow lets you walk around as the floppy explorer. There are no levels: the owner asked to remove the earlier ones and to agree every design step before new ones are built.
 
 [Hero close-up](Frames/02-Hero.png) · [Wide view](Frames/03-Trail.png) · [Design decisions](Docs/Design.md) · [Continue development](Docs/Handoff.md)
 
@@ -19,11 +19,7 @@ A low-poly physics adventure for students. Run, lose your balance, build somethi
 1. Clone this repository. In Unity Hub, add the repository root as an existing project.
 2. Open it with Unity **6000.7.0f1**. Let Unity restore packages, including URP **17.7.0**, on first import.
 3. Open [Assets/Scenes/Meadow.unity](Assets/Scenes/Meadow.unity). Select the Game tab at 16:9. The template SampleScene is empty.
-4. Press Play. Click the Game view to look with the mouse. WASD moves, Shift sprints, Space jumps, Q flops, Tab switches nimble and heavy, E uses things, R returns to the catapult, H hides the on-screen help. A gamepad also works (X uses things).
-   - Carry stones to the catapult and press E to load them. Walk to the red seat and press E.
-   - In the seat, A and D aim, W and S set the release angle, Space fires, E climbs out. V shows or hides the velocity arrows.
-5. Press G for the sled lesson. 1 or 2 picks the ramp, holding Space sets the push, 1 to 3 answer the question, Enter skips it, R replays, G or Esc leaves.
-6. Press P for the pumpkin drop. 1 to 3 answer the question, Enter skips it, Space starts the trolley and, in the basket rounds, lets the pumpkin go. R replays, P or Esc leaves.
+4. Press Play. Click the Game view to look with the mouse. WASD moves, Shift sprints, Space jumps, Q flops, Tab switches nimble and heavy, 1 to 3 pick a starting spot, R restarts, C switches explorer, X switches outfit, F toggles camera follow, L toggles lean, H hides the on-screen help. A gamepad also works (d-pad left and right switch explorer and outfit).
 
 Current scope is desktop only. Stable 60 FPS is the desktop target and remains unverified. Mobile browser support is a future option.
 
