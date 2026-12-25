@@ -33,7 +33,7 @@ namespace Meadow.Vehicle
             float away = Mathf.Sqrt((x + 40) * (x + 40) + (z - 25) * (z - 25));
             if (away < 20) height += 2.5f * (1 + Mathf.Cos(Mathf.PI * away / 20));
             // Raised edge of the world.
-            return height + 14 * Ease(78, 100, Mathf.Sqrt(x * x + z * z));
+            return height + 22 * Ease(76, 100, Mathf.Sqrt(x * x + z * z));
         }
 
         static float Ease(float from, float to, float value)

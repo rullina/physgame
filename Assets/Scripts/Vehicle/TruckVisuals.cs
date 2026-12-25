@@ -9,7 +9,7 @@ namespace Meadow.Vehicle
     public sealed class TruckVisuals : MonoBehaviour
     {
         const float SteeringRatio = 6;
-        static readonly Vector3 SteeringAxis = new Vector3(0, .5f, -.87f); // Toward the driver.
+        static readonly Vector3 SteeringAxis = new Vector3(0, .643f, -.766f); // Column, toward the driver.
 
         sealed class Rig
         {
@@ -125,6 +125,8 @@ namespace Meadow.Vehicle
                 Block(body, wood, new Vector3(0, y, -2.2f), new Vector3(1.9f, .14f, .1f));
             }
             for (int side = -1; side <= 1; side += 2)
+                Block(body, red, new Vector3(.755f * side, 1.19f, -1.35f), new Vector3(.19f, .18f, .7f));
+            for (int side = -1; side <= 1; side += 2)
                 Block(body, new Color(1, .93f, .6f), new Vector3(.5f * side, 1.3f, 2.01f), new Vector3(.22f, .2f, .06f));
 
             var glass = new GameObject("Glass").transform;
@@ -135,7 +137,7 @@ namespace Meadow.Vehicle
                 Block(glass, blue, new Vector3(.905f * side, 1.93f, .3f), new Vector3(.02f, .55f, .95f));
 
             var rim = TruckShapes.Part(model, "SteeringWheel", TruckShapes.Drum(.24f, .05f, 12), dark,
-                new Vector3(-.4f, 1.62f, .72f));
+                new Vector3(-.42f, 1.63f, .5f));
             rim.transform.localRotation = Quaternion.FromToRotation(Vector3.right, SteeringAxis);
 
             string[] names = { "FL", "FR", "RL", "RR" };

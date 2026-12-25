@@ -22,6 +22,7 @@ namespace Meadow.Vehicle
 
         const float Sag = .19f, Bump = .12f;           // Spring travel below and above the rest height.
         const float RayTop = .93f;                     // Ray start height in truck space.
+        const float StepHeight = .35f;                 // Higher ground than this is a wall, not road.
         const float Damping = 2900, AntiRoll = 7000;   // N s/m and N/m.
         const float MaxLoad = 26000;
         const float DriveForce = 6000, TopLimit = 23;  // N, m/s where the engine gives nothing.
@@ -124,6 +125,12 @@ namespace Meadow.Vehicle
                 Box(root, boards, new Vector3(.91f * side, 1.375f, -1.275f), new Vector3(.12f, .55f, 1.85f));
             Box(root, boards, new Vector3(0, 1.375f, -2.21f), new Vector3(1.94f, .55f, .12f));
             Box(root, boards, new Vector3(0, 1.375f, -.375f), new Vector3(1.94f, .55f, .05f));
+            // Wheel tubs rise into the bed over the rear wheels.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Box(root, boards, new Vector3(.755f * side, 1.15f, -1.35f), new Vector3(.19f, .1f, .84f));
+                Box(root, boards, new Vector3(.755f * side, 1.235f, -1.35f), new Vector3(.19f, .07f, .5f));
+            }
 
             // Hard cores inside the tyres. They knock crates and posts aside and carry a truck on its side.
             foreach (var wheel in wheels)
@@ -227,7 +234,13 @@ namespace Meadow.Vehicle
                     Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
                 int near = -1;
                 for (int i = 0; i < count; i++)
-                    if (Carries(hits[i]) && (near < 0 || hits[i].distance < hits[near].distance)) near = i;
+                {
+                    // Skip a ray that starts inside something, and anything too tall to roll onto:
+                    // without this a wheel beside a wall would jump on top of it.
+                    float high = RayTop - hits[i].distance;
+                    if (hits[i].distance > 0 && high < StepHeight && Carries(hits[i]) &&
+                        (near < 0 || hits[i].distance < hits[near].distance)) near = i;
+                }
                 if (near < 0) continue;
                 float center = RayTop - hits[near].distance + rim;
                 if (center <= best) continue;
@@ -316,7 +329,6 @@ namespace Meadow.Vehicle
                 wheel.TyreForce = Vector3.zero;
                 if (!Holding) wheel.Anchored = false;
                 bool locked = Handbrake && !wheel.Front;
-                float ahead = Vector3.Dot(velocity, rotation * Vector3.forward) / WheelRadius;
                 if (!wheel.Grounded || total <= 0)
                 {
                     // In the air a driven wheel keeps spinning up, a locked one stops.
@@ -382,9 +394,7 @@ namespace Meadow.Vehicle
 
                 wheel.GripUse = grip > 0 ? Mathf.Clamp01(wanted / grip) : 0;
                 wheel.TyreForce = force;
-                wheel.SpinRate = locked ? 0 : along / WheelRadius + (spinning ? drive * 8 : 0);
-                if (Holding) wheel.SpinRate = 0;
-                else if (Mathf.Abs(ahead) < .05f && !spinning) wheel.SpinRate = 0;
+                wheel.SpinRate = locked || Holding ? 0 : along / WheelRadius + (spinning ? drive * 8 : 0);
                 Push(wheel, force, wheel.Contact + up * RollAssist);
             }
         }
