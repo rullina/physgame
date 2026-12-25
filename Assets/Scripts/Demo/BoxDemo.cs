@@ -14,10 +14,12 @@ namespace Meadow.Demo
     [DefaultExecutionOrder(100)] // Arrows are laid out after the camera has moved.
     public sealed class BoxDemo : MonoBehaviour
     {
-        const float Size = .7f, Mass = 10, StaticFriction = .55f, SlidingFriction = .4f;
-        const float Reach = 1.7f, PushLimit = 90, PushRamp = 30; // m, N, N/s
-        const float KickForward = 3.5f, KickUp = 5;              // m/s
-        const float Smoothing = .06f, SlowScale = .25f;          // s, share of real time
+        const float Size = .7f, Mass = 10;
+        // Against the meadow (Unity's default material, friction .6). The crate's material multiplies it.
+        const float StaticFriction = .8f, SlidingFriction = .5f, GroundFriction = .6f;
+        const float Reach = 1.7f, PushLimit = 100, PushRamp = 35; // m, N, N/s
+        const float KickForward = 3.5f, KickUp = 5, IceShove = 4; // m/s
+        const float Smoothing = .09f, SlowScale = .25f;          // s, share of real time
         // Arrow length in meters per unit.
         const float PerSpeed = .28f, PerAcceleration = .09f, PerNewton = .0095f, LongestArrow = 2.2f;
         const float DotEvery = .15f, DotLife = 6;
@@ -25,7 +27,7 @@ namespace Meadow.Demo
         const float SampleEvery = .05f;
 
         // Box and explorer positions for keys 1 to 3. The push starts uphill on the slopes.
-        static readonly float[] BoxX = { .15f, 7.3f, -6.6f }, HeroX = { -1.35f, 5.9f, -5.1f };
+        static readonly float[] BoxX = { .15f, 7.3f, -5.4f }, HeroX = { -1.35f, 5.9f, -4f };
         static readonly float[] LineZ = { .2f, -.5f, 0 }, Facing = { 90, 90, -90 };
         static readonly string[] Views = { "motion and forces", "motion", "forces", "off" };
 
@@ -86,8 +88,10 @@ namespace Meadow.Demo
 
             surface = new PhysicsMaterial("Crate")
             {
-                staticFriction = StaticFriction, dynamicFriction = SlidingFriction, bounciness = 0,
-                frictionCombine = PhysicsMaterialCombine.Minimum, bounceCombine = PhysicsMaterialCombine.Minimum
+                staticFriction = StaticFriction / GroundFriction, dynamicFriction = SlidingFriction / GroundFriction,
+                // Multiply also keeps the explorer's frictionless body from dragging the crate.
+                bounciness = 0, frictionCombine = PhysicsMaterialCombine.Multiply,
+                bounceCombine = PhysicsMaterialCombine.Minimum
             };
             var shape = crate.AddComponent<BoxCollider>();
             shape.size = Vector3.one * Size;
@@ -99,6 +103,7 @@ namespace Meadow.Demo
             box.solverIterations = 16;
             box.solverVelocityIterations = 8;
             box.sleepThreshold = 0; // A sleeping box reports no contacts, and its arrows would vanish.
+            box.angularDamping = 4; // Slides more than it tumbles, so the arrows stay readable.
             crate.AddComponent<Contacts>().Owner = this;
 
             velocity = new VectorArrow("Velocity", transform, VelocityColor);
@@ -146,17 +151,18 @@ namespace Meadow.Demo
 
         void PlaceBox()
         {
-            int spot = spotNow;
-            var normal = Vector3.up;
-            var at = new Vector3(BoxX[spot], 0, LineZ[spot]);
-            if (terrain.Raycast(new Ray(at + Vector3.up * 20, Vector3.down), out var hit, 40))
-            {
-                at = hit.point;
-                normal = hit.normal;
-            }
-            // Lie flat on the slope, a hair above it.
+            // Rest the crate on the four points under its corners, so no corner digs in and jolts it.
+            float x = BoxX[spotNow], z = LineZ[spotNow], h = Size / 2;
+            Vector3 a = Ground(x - h, z - h), b = Ground(x + h, z + h), c = Ground(x - h, z + h), e = Ground(x + h, z - h);
+            var normal = Vector3.Cross(b - a, e - c).normalized;
+            if (normal.y < 0) normal = -normal;
+            var middle = Ground(x, z);
+            float lift = 0; // How far the ground rises above the fitted plane under the crate.
+            var mean = (a + b + c + e) * .25f;
+            foreach (var point in new[] { a, b, c, e, middle })
+                lift = Mathf.Max(lift, Vector3.Dot(point - mean, normal));
             var turn = Quaternion.FromToRotation(Vector3.up, normal);
-            var position = at + normal * (Size / 2 + .005f);
+            var position = mean + normal * (h + lift + .002f);
             box.position = position;
             box.rotation = turn;
             box.transform.SetPositionAndRotation(position, turn);
@@ -204,14 +210,16 @@ namespace Meadow.Demo
             if (!InReach) return;
             var direction = box.position - explorer.Feet;
             direction.y = 0;
-            kick = direction.normalized * KickForward + Vector3.up * KickUp; // Given at the next physics step.
+            // Given at the next physics step. On ice it is a flat shove along the ground, so that on
+            // a slope you can watch it climb, stop and come back while the acceleration stays downhill.
+            kick = slippery ? Away() * IceShove : direction.normalized * KickForward + Vector3.up * KickUp;
         }
 
         public void SetSlippery(bool on)
         {
             slippery = on;
-            surface.staticFriction = on ? 0 : StaticFriction;
-            surface.dynamicFriction = on ? 0 : SlidingFriction;
+            surface.staticFriction = on ? 0 : StaticFriction / GroundFriction;
+            surface.dynamicFriction = on ? 0 : SlidingFriction / GroundFriction;
             skin.sharedMesh = on ? ice : wood;
         }
 
@@ -236,6 +244,11 @@ namespace Meadow.Demo
             {
                 box.AddForce(kick, ForceMode.VelocityChange);
                 before += kick;
+                if (kick.y > 0) // Off the ground at once, so drop the ground's arrows now.
+                {
+                    forces.Support = forces.Friction = Vector3.zero;
+                    forces.Acceleration = Physics.gravity;
+                }
                 kick = Vector3.zero;
             }
 
@@ -343,11 +356,11 @@ namespace Meadow.Demo
             var causes = mode == 0 || mode == 2;
 
             var now = box.linearVelocity;
-            var origin = center + Vector3.up * (Size / 2 + .32f);
+            var origin = center + Vector3.up * (Size / 2 + .55f); // Clear of the ground's arrow.
             Arrow(velocity, motion && now.magnitude > .15f, origin, now * PerSpeed, .065f, eye,
                 $"velocity {now.magnitude:0.0} m/s", VelocityColor);
             var change = forces.Acceleration;
-            Arrow(acceleration, motion && change.magnitude > .3f, origin + Vector3.up * .14f,
+            Arrow(acceleration, motion && change.magnitude > .3f, origin + Vector3.up * .2f,
                 change * PerAcceleration, .065f, eye,
                 $"acceleration {change.magnitude:0.0} m/s²", AccelerationColor);
 
@@ -382,7 +395,9 @@ namespace Meadow.Demo
             }
 
             var sum = forces.Total;
-            Arrow(total, causes && sum.magnitude > 3, center, sum * PerNewton, .045f, eye,
+            // With the weight alone, the total would only draw the same arrow twice.
+            bool several = shoving || held.magnitude > 3 || drag.magnitude > 3;
+            Arrow(total, causes && several && sum.magnitude > 3, center, sum * PerNewton, .045f, eye,
                 $"total {sum.magnitude:0} N", TotalColor);
         }
 
