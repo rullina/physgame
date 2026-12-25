@@ -4,15 +4,23 @@ using UnityEngine;
 namespace Meadow.Movement
 {
     /// <summary>
-    /// The rigged model built by ArtSource/Characters: ten bodies, with elbows and knees. The bodies do the
-    /// physics and the skeleton follows them, so the skinned meshes bend at the joints.
+    /// The rigged models built by ArtSource/Characters: ten bodies, with elbows and knees. The bodies do the
+    /// physics and the skeleton follows them, so the skinned meshes bend at the joints. Both explorers share
+    /// the bodies and the main bones, so only the model changes when the player switches.
     /// </summary>
     public sealed partial class ExplorerRagdoll
     {
-        const string ModelName = "Explorer"; // Loaded from a Resources folder.
+        // Models are loaded from a Resources folder. Meshes named "<outfit>_..." belong to one outfit.
+        static readonly string[] Models = { "Explorer", "Explorer40" };
+        static readonly string[] People = { "Him", "Her" };
+        static readonly string[] Outfits = { "Alpine", "Field", "Winter", "Workshop" };
+        static readonly string[] OutfitNames = { "alpine", "field naturalist", "winter trekker", "workshop" };
+        static readonly float[] HeadTilt = { 4, -5 }; // Degrees, so neither explorer stands to attention.
+        static readonly string[] TailBones = { "Ponytail1", "Ponytail2", "Ponytail3" }; // Hers only.
 
-        struct Follower
+        class Follower
         {
+            public string Name;
             public Transform Bone, Body;
             public Quaternion Rotation; // Bone rotation relative to its body in the standing pose.
         }
@@ -25,28 +33,64 @@ namespace Meadow.Movement
         };
 
         readonly List<Follower> followers = new List<Follower>();
+        readonly List<GameObject> stills = new List<GameObject>();
         Material paint;
-        Transform hips;
+        GameObject shown;
+        Transform hips, headBone;
         Vector3 hipsOffset; // Hips bone seen from the torso body.
+        int person, outfit;
+        Transform[] tail;
+        Quaternion[] tailRest;
+        Vector3 tailTip, tailSpeed, tailTarget;
 
         /// <summary>True when the explorer is the rigged model.</summary>
         public bool Rigged => followers.Count > 0;
+        /// <summary>Who is shown and in which outfit, for the screen.</summary>
+        public string Look => Rigged ? People[person] + ", " + OutfitNames[outfit] : "";
+
+        /// <summary>Changes to the other explorer. The bodies stay, so this is safe at any moment.</summary>
+        public void NextExplorer()
+        {
+            if (!Rigged) return;
+            int next = (person + 1) % Models.Length;
+            var model = Spawn(transform, next, out var bones);
+            if (!model) return;
+            shown.SetActive(false);
+            Destroy(shown);
+            person = next;
+            Adopt(model, bones);
+            for (int i = 0; i < stills.Count; i++)
+            {
+                if (!stills[i]) continue;
+                var parent = stills[i].transform.parent;
+                stills[i].SetActive(false);
+                Destroy(stills[i]);
+                stills[i] = Hang(parent);
+            }
+        }
+
+        public void NextOutfit()
+        {
+            if (!Rigged) return;
+            outfit = (outfit + 1) % Outfits.Length;
+            Wear(shown);
+            foreach (var still in stills)
+                if (still) Wear(still);
+        }
 
         bool BuildRigged(Transform hero, Vector3 feet)
         {
             var saved = hero.GetComponentInChildren<MeshRenderer>(true);
             paint = saved ? saved.sharedMaterial : null;
-            var model = Spawn(transform, out var bones);
+            var model = Spawn(transform, person, out var bones);
             if (!model) return false;
             model.transform.SetPositionAndRotation(feet, Quaternion.identity);
             hero.gameObject.SetActive(false);
 
             var none = new string[0];
             BuildTrunk(hero, feet, none, none);
-            hips = bones["Hips"];
-            hipsOffset = hips.position - torso.Body.transform.position;
-            Follow(torso, hips);
-            Follow(head, bones["Head"]);
+            Follow(torso, "Hips");
+            Follow(head, "Head");
 
             Vector3 At(string bone) => bones[bone].position - feet;
             for (int side = -1; side <= 1; side += 2)
@@ -57,30 +101,52 @@ namespace Meadow.Movement
                 var reach = At(name + "LowerArm") - arm.Rest;
                 Capsule(arm, reach * .5f, Quaternion.FromToRotation(Vector3.up, reach), .1f, reach.magnitude + .2f);
                 Join(arm, 30, 2.5f, 150, 45, 100);
-                Follow(arm, bones[name + "UpperArm"]);
+                Follow(arm, name + "UpperArm");
 
                 var forearm = Add(hero, feet, "Forearm " + letter, At(name + "LowerArm"), 1.3f, side);
                 forearm.Lower = true;
                 reach = (At(name + "Hand") - forearm.Rest) * 1.5f; // Past the wrist, over the hand.
                 Capsule(forearm, reach * .5f, Quaternion.FromToRotation(Vector3.up, reach), .09f, reach.magnitude + .14f);
                 Join(forearm, arm, 14, 1.2f, -15, 135, 4, 4);
-                Follow(forearm, bones[name + "LowerArm"]);
+                Follow(forearm, name + "LowerArm");
 
                 var leg = Add(hero, feet, "Leg " + letter, At(name + "UpperLeg"), 5, side);
                 leg.Leg = true;
                 reach = At(name + "LowerLeg") - leg.Rest;
                 Capsule(leg, reach * .5f, Quaternion.FromToRotation(Vector3.down, reach), .12f, reach.magnitude + .16f);
                 Join(leg, 600, 28, 70, 20, 30);
-                Follow(leg, bones[name + "UpperLeg"]);
+                Follow(leg, name + "UpperLeg");
 
                 var shin = Add(hero, feet, "Shin " + letter, At(name + "LowerLeg"), 3, side);
                 shin.Leg = shin.Lower = true;
                 float knee = shin.Rest.y, sole = .02f;
                 Capsule(shin, new Vector3(0, (sole - knee) * .5f, .02f), Quaternion.identity, .12f, knee - sole);
                 Join(shin, leg, 220, 11, -135, 10, 4, 4);
-                Follow(shin, bones[name + "LowerLeg"]);
+                Follow(shin, name + "LowerLeg");
             }
+            Adopt(model, bones);
             return true;
+        }
+
+        // Binds the skeleton of a model standing unrotated, in the same pose the bodies were built in.
+        void Adopt(GameObject model, Dictionary<string, Transform> bones)
+        {
+            shown = model;
+            hips = bones["Hips"];
+            headBone = bones["Head"];
+            hipsOffset = hips.position - model.transform.position - torso.Rest;
+            foreach (var follower in followers)
+            {
+                follower.Bone = bones[follower.Name];
+                follower.Rotation = follower.Bone.rotation;
+            }
+            tail = null;
+            var found = new Transform[TailBones.Length];
+            for (int i = 0; i < found.Length; i++)
+                if (!bones.TryGetValue(TailBones[i], out found[i])) return;
+            tail = found;
+            tailRest = System.Array.ConvertAll(tail, bone => bone.localRotation);
+            tailTip = Vector3.one * 1000; // Far away, so the first frame settles it in place.
         }
 
         // A light forearm or shin can catch behind the terrain in a hard throw and hang far from its joint,
@@ -100,10 +166,10 @@ namespace Meadow.Movement
         }
 
         // A fresh copy of the model, or null when it is missing or its skeleton does not match.
-        GameObject Spawn(Transform parent, out Dictionary<string, Transform> bones)
+        GameObject Spawn(Transform parent, int who, out Dictionary<string, Transform> bones)
         {
             bones = new Dictionary<string, Transform>();
-            var prefab = Resources.Load<GameObject>(ModelName);
+            var prefab = Resources.Load<GameObject>(Models[who]);
             if (!prefab)
             {
                 Debug.LogWarning("Rigged explorer not found, using the saved one.");
@@ -124,12 +190,22 @@ namespace Meadow.Movement
                 if (paint) renderer.sharedMaterial = paint;
                 renderer.updateWhenOffscreen = true; // Bones travel far from where the model was placed.
             }
+            Wear(model);
             return model;
         }
 
-        // Bodies are unrotated while building, so the bone's rotation is already relative to its body.
-        void Follow(Part part, Transform bone) =>
-            followers.Add(new Follower { Bone = bone, Body = part.Body.transform, Rotation = bone.rotation });
+        void Wear(GameObject model)
+        {
+            foreach (var renderer in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                int cut = renderer.name.IndexOf('_'); // Skin and hair have no prefix and always show.
+                if (cut > 0) renderer.enabled = renderer.name.Substring(0, cut) == Outfits[outfit];
+            }
+        }
+
+        // Bodies are unrotated while building, so a bone's rest rotation is already relative to its body.
+        void Follow(Part part, string bone) =>
+            followers.Add(new Follower { Name = bone, Body = part.Body.transform });
 
         // Only the hips are moved. The other bones only turn, so a joint that gives way under a hard hit
         // never stretches the mesh. Parents come first in the list and the transforms are interpolated.
@@ -138,13 +214,45 @@ namespace Meadow.Movement
             if (!hips) return;
             hips.position = torso.Body.transform.position + torso.Body.transform.rotation * hipsOffset;
             foreach (var follower in followers) follower.Bone.rotation = follower.Body.rotation * follower.Rotation;
+            headBone.rotation = Quaternion.AngleAxis(HeadTilt[person], head.Body.transform.forward) * headBone.rotation;
+            SwingTail();
+        }
+
+        // Her ponytail is not a physics body. Its end trails behind on a soft spring and the bones curl after it.
+        void SwingTail()
+        {
+            float dt = Mathf.Min(Time.deltaTime, 1f / 30);
+            if (tail == null || dt <= 0) return;
+            for (int i = 0; i < tail.Length; i++) tail[i].localRotation = tailRest[i];
+            var root = tail[0].position;
+            var rest = tail[tail.Length - 1].position - root;
+            var target = root + rest;
+            if ((tailTip - target).sqrMagnitude > 1) // A new model or a teleport.
+            {
+                tailTip = tailTarget = target;
+                tailSpeed = Vector3.zero;
+            }
+            var carried = (target - tailTarget) / dt;
+            tailTarget = target;
+            tailSpeed += ((target - tailTip) * 90 - (tailSpeed - carried) * 6 - tailSpeed) * dt;
+            tailTip = root + (tailTip + tailSpeed * dt - root).normalized * rest.magnitude;
+
+            var bend = Quaternion.RotateTowards(Quaternion.identity, Quaternion.FromToRotation(rest, tailTip - root), 35);
+            var share = Quaternion.Slerp(Quaternion.identity, bend, 1f / tail.Length);
+            foreach (var bone in tail) bone.rotation = share * bone.rotation; // Each adds to its parent's turn.
         }
 
         /// <summary>A still copy with both hands raised to grips .3 m to each side, 1.3 m above the boots.</summary>
         public void HangingFigure(Transform parent)
         {
-            var model = Spawn(parent, out var bones);
-            if (!model) return;
+            var model = Hang(parent);
+            if (model) stills.Add(model); // It changes with the player's explorer and outfit.
+        }
+
+        GameObject Hang(Transform parent)
+        {
+            var model = Spawn(parent, person, out var bones);
+            if (!model) return null;
             for (int side = -1; side <= 1; side += 2)
             {
                 string name = side < 0 ? "Left" : "Right";
@@ -157,6 +265,7 @@ namespace Meadow.Movement
                 Aim("UpperArm", "LowerArm", new Vector3(.42f * side, 1, 0));
                 Aim("LowerArm", "Hand", new Vector3(-.3f * side, 1, 0));
             }
+            return model;
         }
     }
 }

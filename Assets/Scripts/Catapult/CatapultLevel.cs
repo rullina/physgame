@@ -650,7 +650,7 @@ namespace Meadow.Catapult
                 if (offer != null) MeadowUi.Prompt(width / 2, height - 108, "E", offer);
                 if (help) Help(width, height,
                     "WASD move    Shift run    Space jump    Q flop    E use    R back to the catapult    " +
-                    "Tab explorer weight    G sled    P pumpkin    H hide");
+                    "Tab weight    C explorer    X outfit    G sled    P pumpkin    H hide");
             }
             if (showResult > 0 && lastSpeed > 0) Result(width);
             if (showNote > 0) Note(width, height);

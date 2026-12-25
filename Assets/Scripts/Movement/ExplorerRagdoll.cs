@@ -448,7 +448,7 @@ namespace Meadow.Movement
                     // Knees fold while their leg swings forward, elbows fold with speed. Both fold in the air.
                     float bend;
                     if (!Grounded) bend = part.Leg ? 45 : 35;
-                    else if (!part.Leg) bend = Mathf.Min(65, speed * 10);
+                    else if (!part.Leg) bend = Mathf.Clamp(speed * 10, 12, 65); // Never stiff-armed.
                     else bend = swing > 0 ? 6 + Mathf.Max(0, -part.Side * Mathf.Cos(step)) * swing * 1.4f : 0;
                     // Positive X folds a shin backward, negative X folds a forearm forward.
                     pose = Quaternion.AngleAxis(part.Leg ? bend : -bend, Vector3.right);
