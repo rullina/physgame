@@ -1,10 +1,12 @@
 # Continue from Meadow
 
-**Before asking the owner**, check the latest [decision history](DecisionHistory.md), [references](References.md) and [design](Design.md). Human: Fall Flat is the handling reference. The owner requested retirement of the three level experiments. Any older instructions to play or extend them are historical. Check [level changes](https://github.com/rullina/physgame/pull/16) and [the reported flipping issue](https://github.com/rullina/physgame/pull/17) against your branch.
+**Current state.** The owner accepted Meadow's demo look. [PR #16](https://github.com/rullina/physgame/pull/16) removed the sled, pumpkin and catapult levels. [PR #17](https://github.com/rullina/physgame/pull/17) changed collision and balance handling after the owner reported repeated flips. The change is on main. Unity verification and owner feedback on movement are still pending.
 
-**Resume from the [game brief](Design.md) and [interview index](Recovery.md).** First distinguish the assigned task from a design question. For design work, carry forward the agreed audience, motivation, controls, reward rules and replay. Check the latest story discussion. Resolve only the next unsettled choice in chat. For implementation work, verify the active revision and reproduce the relevant behavior. A requested removal or reported fix can precede its merge.
+**Before asking the owner**, read the [game brief](Design.md), [decision history](DecisionHistory.md), [references](References.md) and relevant [interview section](Recovery.md). Human: Fall Flat guides handling. For design work, carry forward the agreed audience, motivation, controls, reward rules and replay. Check the latest story discussion. Resolve only the next unsettled choice in chat. For implementation work, verify the active revision and reproduce the relevant behavior. A requested removal or reported fix can precede its merge.
 
-**Current checkpoint.** The owner accepted the Unity scene for demo quality. The title remains open. Use `physgame` for the repository and keep the Unity product identifier `PhysicsMeadow` until a rename is approved.
+**Movement verification.** On a build containing #17, compare nimble and heavy movement. Sprint past trees and rocks at a shallow angle, then try direct impacts, steep landings and deliberate flops with Q. Check recovery. Record the revision, explorer, movement profile and steps for any unexpected flip. Reproduce it before changing the tuning.
+
+**Naming.** The title remains open. Use `physgame` for the repository and keep the Unity product identifier `PhysicsMeadow` until a rename is approved.
 
 **Verified before migration.** Unity 6000.7.0f1 on Windows rendered the [three camera views](../Frames), reopened the saved scene with its meshes and material, and entered Play Mode with Meadow and Main Camera active. The owner viewed the scene. These are static frames rendered at 5120 × 2880 and downsampled to 2560 × 1440. They do not measure gameplay performance.
 
@@ -22,10 +24,6 @@ Entries below describe their own builds. The newer direction above overrides ear
 
 **Bug pass (2026-12-25).** The movement scripts ran in a stand-in for Unity on PhysX 4.1.1. An explorer draped on a rock or under branches could stay down for good; it now hops free after 2.5 s. This is not a Unity run.
 
-**Open movement bug.** The owner played on 2026-12-25 and reported that the explorer keeps flipping upside down. The cause and the affected branch are not yet confirmed.
-
-**Next step.** Fix the flipping, and continue the design interview.
-
 **First test.** Press Play in Meadow. Keys 1 to 3 pick the meadow, the gentle slope and the steep slope. Tab switches nimble and heavy. Start, sprint across the meadow, turn sharply, brake on the slope and jump back downhill. Check that the feet plant, the body carries weight, the camera obeys a manual turn and repeated landings stay stable. Compare the preferred nimble motion with the heavier alternative. Show the owner the actual result and get feedback before adding falls or props.
 
 **Later steps.** Test balance and recovery, then the elastic ball, then lifting, gripping and throwing. Measure desktop performance after warm-up. Record hardware, build, resolution, frame times and stalls. Mobile work is deferred. The 60 FPS goal gives about 16.7 ms per frame.
@@ -38,6 +36,6 @@ Entries below describe their own builds. The newer direction above overrides ear
 
 **All in `main`.** On 2026-12-25 the owner asked to merge everything. `main` holds the movement test, the PhysX bug fixes, both explorers, the frame-time capture and the world art kit. The levels that were merged with them are removed. The scripts compile against Unity 6000.7.0f1 libraries. Open `Assets/Scenes/Meadow.unity` and press Play.
 
-**Flipping over (PR 17).** The owner reported on 2026-12-25 that the explorer keeps turning upside down in Unity. In the PhysX simulation, ten minutes of random running on `main` knocked the explorer over 63 times with seed 1, mostly from brushing trees and rocks: the crash check used the whole speed, not the speed into the surface. With the fix and a stronger upright assist past 25 degrees of lean, three seeds gave 1, 0 and 0. Running into scenery no longer knocks the explorer over; big falls, launches and Q still do. The owner approved the merge on 2026-12-25. Not yet confirmed in Unity.
+**Movement evidence (#17).** In a ten-minute PhysX simulation, seed 1 produced 63 knockdowns before the change. Afterward, three seeds produced 1, 0 and 0. [Contact handling](../Assets/Scripts/Movement/ExplorerRagdoll.cs) now checks speed normal to the surface. A glancing contact is less likely to trigger a flop. A sufficiently hard direct hit can still do so. [Impact thresholds](../Assets/Scripts/Movement/MovementCore.cs) increased for both profiles. Grounded upright assistance increases past 25 degrees of lean outside recovery. The owner approved merging the change on 2026-12-25. This simulation does not establish Unity behavior.
 
 **World art kit.** `ArtSource/World` generates 50 environment models into `Assets/Art/World` with three detail levels, colliders and one `Meadow/WorldKit` material. Checked in Blender only. Not yet imported into Unity, measured or accepted by the owner. No existing scene uses them. See [the kit notes](../ArtSource/World/README.md).
