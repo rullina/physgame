@@ -20,9 +20,9 @@ Deliver a self-contained chat result. Include the outcome, material changes, evi
 
 ## AI-optimized English
 
-Use AI-optimized English only: replies between agents, prompts, rules, skills, docs, code comments, commits, branches, issues, reviews, PRs. Same correct outcome, fewer tokens. Preserve permissions, conditions, exceptions, evidence, uncertainty, checks and stop rules. Ignore older language defaults.
+Use concise English for all work, including inter-agent messages, tool requests, searches, prompts, rules, skills, docs, code comments, branches, commits, issues, reviews, PRs, release notes and deliverables. In user chat, present updates, questions and final answers once in the user's language. Follow explicit language requests. Keep commands, paths and identifiers exact. This overrides older language defaults.
 
-Apply this to every agent and tool, including questions, search queries and release notes, regardless of input language. Write Git text for agents and owner messages in plain English. Preserve exact values. Keep dialogue, subtitles, player-facing text, quotes, third-party material and machine values unchanged unless explicitly targeted.
+Preserve permissions, conditions, exceptions, exact values, evidence, uncertainty, checks and stop rules. Keep dialogue, subtitles, UI, player-facing text, quotes, third-party material and machine values unchanged unless explicitly targeted.
 
 Use the rule above for routine writing. Open [AI-optimized English](.agents/skills/ai-optimized-english/SKILL.md) only to write or rewrite rules, skills, prompts or long docs, at most once per task.
 
