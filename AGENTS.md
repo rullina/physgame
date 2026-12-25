@@ -12,7 +12,7 @@ Use AI-optimized English only: replies between agents, prompts, rules, skills, d
 
 Apply this to every agent and tool, including questions, search queries and release notes, regardless of input language. Write Git text for agents and owner messages in plain English. Preserve exact values. Keep dialogue, subtitles, player-facing text, quotes, third-party material and machine values unchanged unless explicitly targeted.
 
-Use the rule above for routine writing. For consequential rewrites, apply [AI-optimized English](.agents/skills/ai-optimized-english/SKILL.md).
+Use the rule above for routine writing. Open [AI-optimized English](.agents/skills/ai-optimized-english/SKILL.md) only to write or rewrite rules, skills, prompts or long docs, at most once per task.
 
 ## Scope and decisions
 
