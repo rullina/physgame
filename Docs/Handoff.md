@@ -1,12 +1,14 @@
 # Continue from Meadow
 
+**Before asking the owner**, check the latest [decision history](DecisionHistory.md), [references](References.md) and [design](Design.md). Human: Fall Flat is the handling reference. The owner requested retirement of the three level experiments. Any older instructions to play or extend them are historical. Check [level changes](https://github.com/rullina/physgame/pull/16) and [the reported flipping issue](https://github.com/rullina/physgame/pull/17) against your branch.
+
 **Current checkpoint.** The owner accepted the Unity scene for demo quality. The title remains open. Use `physgame` for the repository and keep the Unity product identifier `PhysicsMeadow` until a rename is approved.
 
 **Verified before migration.** Unity 6000.7.0f1 on Windows rendered the [three camera views](../Frames), reopened the saved scene with its meshes and material, and entered Play Mode with Meadow and Main Camera active. The owner viewed the scene. These are static frames rendered at 5120 × 2880 and downsampled to 2560 × 1440. They do not measure gameplay performance.
 
-**What exists.** The hero consists of separate mesh parts with no skeleton or animation controller. The first movement test in `Assets/Scripts/Movement` turns the saved Meadow into a playable ragdoll when Play starts. It does not edit the scene, prefab or meshes. It removes the baked shadow under the old starting position on a runtime copy of the ground. There is no ball or level logic. The grass, rocks and trees are grouped scenery. Water and the dam are decorative.
+**Saved scene and runtime.** The original Meadow figure has separate mesh parts. On Play, the movement scripts use [rigged explorers](../ArtSource/Characters/README.md) and a runtime ground copy without the old baked shadow. The saved scene is unchanged. The scenery, water and dam are decorative in the base movement test. The elastic ball remains planned.
 
-**Movement test state.** Not yet imported, compiled or played in Unity. The scripts type-check against Unity 2021.3 reference assemblies with the Unity 6 renames mapped back and a stand-in for the Input System. A MuJoCo stand-in with the same shapes, masses and control rules stood, walked, braked, jumped and got up. PhysX joints behave differently, so treat every tuning value as untested.
+**Early movement evidence, before the rig update.** At that point no Unity run had been verified. The scripts type-check against Unity 2021.3 reference assemblies with the Unity 6 renames mapped back and a stand-in for the Input System. A MuJoCo stand-in with the same shapes, masses and control rules stood, walked, braked, jumped and got up. PhysX joints behave differently, so treat every tuning value as untested.
 
 **Movement decision.** On 2026-12-25 the owner chose a full floppy ragdoll over the recommended springy capsule with code-driven limbs. No asset or middleware was approved. In the first build every body part is a rigid body, but a hidden hip spring carries the weight and a torque keeps balance. The legs swing and collide without balancing the body on their own. Ask the owner whether that is floppy enough after they play it.
 
