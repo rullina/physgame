@@ -71,8 +71,8 @@ Shader "Meadow/Winter"
     if(channel==2) col+=float3(.16,.13,.09)*lit*pow(saturate(dot(n,half_)),40);
     col+=_Gloss*(float3(.5,.42,.3)*lit*pow(saturate(dot(n,half_)),120)
                  +float3(.10,.22,.38)*pow(1-saturate(dot(-ray,n)),4));
-    float mist=1-exp(-max(0,d-30)*.0022);
-    col=lerp(col,float3(.50,.70,.95),mist);
+    float mist=1-exp(-max(0,d-50)*.0012);
+    col=lerp(col,float3(.40,.60,.93),mist);
     return half4(col,1);
    }
    ENDHLSL

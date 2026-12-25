@@ -126,9 +126,9 @@ namespace Meadow.Winter
                 // Snow: broad drifts of cream, blue and a touch of rose.
                 float warm = WinterLayout.Smooth((Mathf.PerlinNoise(m.x * .016f + 40, m.z * .016f + 8) - .36f) / .28f);
                 float rose = WinterLayout.Smooth((Mathf.PerlinNoise(m.x * .024f + 2, m.z * .024f + 61) - .55f) / .2f);
-                colour = Color.Lerp(MeshSink.Hex(0xDCE5F6), MeshSink.Hex(0xF2ECE6), warm);
+                colour = Color.Lerp(MeshSink.Hex(0xCBD9F3), MeshSink.Hex(0xEDE5DF), warm);
                 colour = Color.Lerp(colour, MeshSink.Hex(0xEFE0EA), rose * .55f);
-                if (bare > .16f) colour = Color.Lerp(colour, MeshSink.Hex(0xB59B94), .45f); // dusted rock
+                if (bare > .16f && wall > -6) colour = Color.Lerp(colour, MeshSink.Hex(0xB59B94), .45f); // dusted rock
                 float shade = 1 + (hash - .5f) * .045f;
                 colour = new Color(colour.r * shade, colour.g * shade, colour.b * shade, .55f);
             }
@@ -151,7 +151,7 @@ namespace Meadow.Winter
         }
 
         static readonly float[] Across = { -4.9f, -3.5f, -1.5f, -.8f, .8f, 1.5f, 3.5f, 4.9f };
-        static readonly int[] Surface = { 0xE4E8F4, 0xD2D9EA, 0x7F87A3, 0xC9D0E3, 0x7F87A3, 0xD2D9EA, 0xE4E8F4 };
+        static readonly int[] Surface = { 0xE6ECF8, 0xBCC8E2, 0x707A9C, 0xB0BCD8, 0x707A9C, 0xBCC8E2, 0xE6ECF8 };
 
         static void Ribbon(Transform parent, Material material, Vector3[] road, int from, int to)
         {
@@ -188,30 +188,36 @@ namespace Meadow.Winter
 
         static void Lake(Transform parent, Material material)
         {
-            const int sides = 60;
-            float[] rings = { 0, 7, 14, 21, 27, 32.5f, 36.5f, 40 };
+            const float cellWide = 6, cellDeep = 5.2f;
+            float radius = WinterLayout.LakeRadius;
             var centre = WinterLayout.LakeCentre + Vector3.up * .04f;
             var sink = new MeshSink { Strength = .08f };
+            int cols = Mathf.CeilToInt(radius / cellWide) + 1, rows = Mathf.CeilToInt(radius / cellDeep) + 1;
 
-            Vector3 Point(int ring, int k)
+            Vector3 Point(int i, int j)
             {
-                k %= sides;
-                if (ring == 0) return centre;
-                float turn = (k + (ring % 2) * .5f) * Mathf.PI * 2 / sides;
-                float r = rings[ring] * WinterLayout.LakeRadius / 40;
-                if (ring < rings.Length - 1) r += (Hash(ring, k) - .5f) * 3;
-                return centre + new Vector3(Mathf.Cos(turn) * r, 0, Mathf.Sin(turn) * r);
+                var p = new Vector3(i * cellWide + ((j & 1) == 0 ? 0 : cellWide * .5f) + (Hash(i, j) - .5f) * 2.8f, 0,
+                    j * cellDeep + (Hash(j, i + 900) - .5f) * 2.4f);
+                if (p.magnitude > radius) p = p.normalized * radius;
+                return centre + p;
             }
 
-            for (int ring = 0; ring < rings.Length - 1; ring++)
-                for (int k = 0; k < sides; k++)
+            void Pane(Vector3 a, Vector3 b, Vector3 c, int u, int v)
+            {
+                var sum = a + b + c;
+                var from = sum / 3 - centre;
+                from.y = 0;
+                sink.Tri(a, b, c, Ice(from.magnitude / radius, sum, Hash(u, v)), Vector3.up);
+            }
+
+            for (int j = -rows; j < rows; j++)
+                for (int i = -cols - 1; i < cols; i++)
                 {
-                    Vector3 a = Point(ring, k), b = Point(ring, k + 1), c = Point(ring + 1, k + 1),
-                        d = Point(ring + 1, k);
-                    if (ring % 2 == 1) { c = Point(ring + 1, k); d = Point(ring + 1, k - 1 + sides); }
-                    sink.Tri(a, b, c, Ice(ring, a + b + c, Hash(ring, k)), Vector3.up);
-                    if (ring % 2 == 1) sink.Tri(a, c, d, Ice(ring, a + c + d, Hash(k, ring + 31)), Vector3.up);
-                    else sink.Tri(a, c, d, Ice(ring, a + c + d, Hash(k, ring + 31)), Vector3.up);
+                    int shift = j & 1;
+                    Vector3 a = Point(i, j), b = Point(i + 1, j), c = Point(i + shift, j + 1),
+                        d = Point(i + shift + 1, j + 1);
+                    if (shift == 0) { Pane(a, b, c, i * 2, j); Pane(b, d, c, i * 2 + 1, j); }
+                    else { Pane(a, d, c, i * 2, j); Pane(a, b, d, i * 2 + 1, j); }
                 }
 
             // Long white cracks.
@@ -242,16 +248,16 @@ namespace Meadow.Winter
             item.GetComponent<MeshCollider>().sharedMaterial = slippery;
         }
 
-        static Color Ice(int ring, Vector3 sum, float hash)
+        static Color Ice(float out01, Vector3 sum, float hash)
         {
             var m = sum / 3;
-            float deep = Mathf.PerlinNoise(m.x * .07f + 9, m.z * .07f + 4);
-            var colour = Color.Lerp(MeshSink.Hex(0x3FA3CF), MeshSink.Hex(0x8EDBE0),
+            float deep = Mathf.PerlinNoise(m.x * .05f + 9, m.z * .05f + 4);
+            var colour = Color.Lerp(MeshSink.Hex(0x2F97C6), MeshSink.Hex(0x80D3DC),
                 WinterLayout.Smooth((deep - .3f) / .4f));
-            if (ring >= 5) colour = Color.Lerp(colour, MeshSink.Hex(0xDDF0FA), ring == 6 ? .75f : .3f); // frosted edge
-            else if (Mathf.PerlinNoise(m.x * .11f + 33, m.z * .11f + 12) > .7f)
+            if (out01 > .86f) colour = Color.Lerp(colour, MeshSink.Hex(0xD5ECF8), .65f); // frosted edge
+            else if (Mathf.PerlinNoise(m.x * .09f + 33, m.z * .09f + 12) > .7f)
                 colour = Color.Lerp(colour, MeshSink.Hex(0xE8F2FC), .7f); // drifted snow
-            float shade = 1 + (hash - .5f) * .1f;
+            float shade = 1 + (hash - .5f) * .09f;
             return new Color(colour.r * shade, colour.g * shade, colour.b * shade, .55f);
         }
 

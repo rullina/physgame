@@ -16,7 +16,7 @@ namespace Meadow.Winter
         static readonly string[] KitNames =
         {
             "Barrel", "CrateSmall", "CrateLarge", "Sack", "Lantern", "Signpost", "LogFallen", "LogRound",
-            "Stump", "RockSpire", "RockLarge", "CliffTall", "CliffWall", "RopeCoil", "CartWheel", "DeadTree"
+            "RockSpire", "RockLarge", "RopeCoil", "DeadTree"
         };
 
         public Shader surface, skyShader;
@@ -106,25 +106,53 @@ namespace Meadow.Winter
             return material;
         }
 
-        // Forest: groves on a jittered grid, so there is open snow between them.
+        // Forest: groves on a jittered grid, so there is open snow between them, then trees lining the road
+        // where it runs through the forest.
         void Forest(Transform parent)
         {
             var random = new System.Random(11);
+            var taken = new List<Vector2>();
             const float step = 8.5f;
             float half = WinterLayout.Half - 12;
+            var forest = WinterLayout.Places[1].Position;
             for (float gx = -half; gx < half; gx += step)
                 for (float gz = -half; gz < half; gz += step)
                 {
                     float x = gx + Range(random, -3.5f, 3.5f), z = gz + Range(random, -3.5f, 3.5f);
                     float grove = Mathf.PerlinNoise(x * .022f + 7.3f, z * .022f + 2.1f);
-                    var forest = WinterLayout.Places[1].Position;
                     float near = Mathf.Clamp01(1 - new Vector2(x - forest.x, z - forest.z).magnitude / 110);
-                    if (grove + near * .28f < .56f) continue;
-                    float scale = Range(random, .7f, 1.45f);
-                    if (!WinterLayout.Free(x, z, 2.2f * scale)) continue;
-                    var kind = random.NextDouble() < .2 ? WinterProps.Kind.Larch : WinterProps.Kind.Pine;
-                    WinterProps.Spawn(kind, random.Next(3), parent, At(x, z), Range(random, 0, 360), scale, ground);
+                    if (grove + near * .28f < .52f) continue;
+                    Tree(parent, random, taken, x, z, Range(random, .7f, 1.45f));
                 }
+
+            var road = WinterLayout.Road;
+            for (int i = 0; i < road.Length; i += 3)
+            {
+                var here = road[i];
+                bool wood = new Vector2(here.x - forest.x, here.z - forest.z).magnitude < 85;
+                // A few roadside clumps elsewhere, so no stretch is bare for long.
+                if (!wood && i % 33 > 8) continue;
+                var along = road[(i + 1) % road.Length] - here;
+                along.y = 0;
+                var side = Vector3.Cross(Vector3.up, along.normalized);
+                foreach (int hand in new[] { -1, 1 })
+                {
+                    if (!wood && hand != (i / 33 % 2 == 0 ? 1 : -1)) continue;
+                    var spot = here + side * (hand * Range(random, 6.8f, 13));
+                    Tree(parent, random, taken, spot.x, spot.z, Range(random, .8f, 1.5f));
+                }
+            }
+        }
+
+        void Tree(Transform parent, System.Random random, List<Vector2> taken, float x, float z, float scale)
+        {
+            if (!WinterLayout.Free(x, z, .9f * scale)) return;
+            var here = new Vector2(x, z);
+            foreach (var other in taken)
+                if ((other - here).sqrMagnitude < 14) return;
+            taken.Add(here);
+            var kind = random.NextDouble() < .3 ? WinterProps.Kind.Larch : WinterProps.Kind.Pine;
+            WinterProps.Spawn(kind, random.Next(3), parent, At(x, z), Range(random, 0, 360), scale, ground);
         }
 
         void Rocks(Transform parent)
@@ -184,7 +212,6 @@ namespace Meadow.Winter
             Kit("Barrel", parent, camp, -9.5f, 9.1f, 30, 1);
             Kit("Sack", parent, camp, -8.2f, 7.4f, 60, 1);
             Kit("RopeCoil", parent, camp, -7, -4, 0, 1);
-            Kit("CartWheel", parent, camp, -10.5f, -7.5f, 80, 1);
             Kit("Signpost", parent, camp, 6, 16, 0, 1.25f);
         }
 
@@ -198,17 +225,15 @@ namespace Meadow.Winter
 
             var forest = WinterLayout.Places[1];
             Kit("LogFallen", parent, forest, -7, -4, 25, 1.4f);
-            Kit("Stump", parent, forest, -8, 6, 0, 1.3f);
-            Kit("Stump", parent, forest, 8, 3, 80, 1);
             Kit("LogRound", parent, forest, 7.5f, -7, 70, 1.3f);
 
             var lake = WinterLayout.Places[2];
             Kit("DeadTree", parent, lake, -9, 8, 0, 1.4f);
             Kit("RockLarge", parent, lake, -11, -9, 120, 1.6f);
-
-            var bridge = WinterLayout.Places[3];
-            Kit("CliffTall", parent, bridge, -26, 8, 90, 1.4f);
-            Kit("CliffWall", parent, bridge, 28, -6, -90, 1.3f);
+            // Two red ice-fishing huts out on the frozen lake.
+            var centre = WinterLayout.LakeCentre;
+            WinterProps.Spawn(WinterProps.Kind.Cabin, 0, parent, centre + new Vector3(13, .04f, 9), 215, .42f, ground);
+            WinterProps.Spawn(WinterProps.Kind.Cabin, 0, parent, centre + new Vector3(-6, .04f, -16), 20, .36f, ground);
         }
 
         /// <summary>A point beside a place: x to its right, z ahead, kept off the road.</summary>

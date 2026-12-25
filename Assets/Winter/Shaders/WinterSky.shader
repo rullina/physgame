@@ -21,7 +21,7 @@ Shader "Meadow/WinterSky"
    {
     float3 ray=normalize(i.d);
     float h=pow(saturate(ray.y*2.2+.04),.6);
-    float3 sky=lerp(float3(.50,.70,.95),float3(.07,.25,.72),h);
+    float3 sky=lerp(float3(.40,.60,.93),float3(.04,.18,.66),h);
     sky+=float3(.40,.24,.09)*pow(saturate(dot(ray,GetMainLight().direction)),8);
     return half4(sky,1);
    }
