@@ -160,6 +160,8 @@ namespace Meadow.Movement
                 if (keys.fKey.wasPressedThisFrame) orbit.AutoFollow = !orbit.AutoFollow;
                 if (keys.lKey.wasPressedThisFrame) explorer.Lean = !explorer.Lean;
                 if (keys.hKey.wasPressedThisFrame) help = !help;
+                if (keys.cKey.wasPressedThisFrame) explorer.NextExplorer();
+                if (keys.xKey.wasPressedThisFrame) explorer.NextOutfit();
             }
             if (pad != null)
             {
@@ -170,6 +172,8 @@ namespace Meadow.Movement
                 flop |= pad.buttonEast.wasPressedThisFrame;
                 swap |= pad.buttonNorth.wasPressedThisFrame;
                 reset |= pad.selectButton.wasPressedThisFrame;
+                if (pad.dpad.left.wasPressedThisFrame) explorer.NextExplorer();
+                if (pad.dpad.right.wasPressedThisFrame) explorer.NextOutfit();
             }
 
             explorer.Wish = Quaternion.Euler(0, orbit.Yaw, 0) * new Vector3(move.x, 0, move.y);
@@ -200,6 +204,7 @@ namespace Meadow.Movement
                 text += "\nWASD move, Shift sprint, Space jump, Q flop" +
                         "\nClick to look with the mouse, Esc to release, wheel to zoom" +
                         "\nTab nimble or heavy.  1 meadow, 2 gentle slope, 3 steep slope, R restart" +
+                        (explorer.Rigged ? $"\nC him or her, X outfit ({explorer.Look})" : "") +
                         $"\nF camera follow ({(orbit.AutoFollow ? "on" : "off")}), " +
                         $"L lean ({(explorer.Lean ? "on" : "off")}), H hide this";
             var style = new GUIStyle(GUI.skin.box)

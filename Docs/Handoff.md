@@ -28,4 +28,6 @@
 
 **Migration scope.** The Git baseline includes Unity source, settings, checked-in scene assets, review frames, design history and original concept studies for this game. The abandoned HTML recreation, downloaded film and audio, unrelated browser tools and personal chat history stay outside Git.
 
-**Rigged explorer (not yet in Unity).** A skinned model with knees, elbows, fingers and thumbs sits beside Explorer25. See [its source and skeleton](../ArtSource/Characters/README.md). It was checked in Blender and pictured outside Unity. It has not been imported into an editor, seen by the owner in the game or connected to the movement test.
+**Rigged explorers (not yet in Unity).** Two skinned models with knees, elbows, fingers and thumbs, one male and one female, each with four outfits. See [their source and skeleton](../ArtSource/Characters/README.md). The movement test plays as them, with elbows and knees in the ragdoll: C switches explorer, X switches outfit, or d-pad left and right on a gamepad. Her ponytail swings on a spring. They were checked in Blender and in a PhysX simulation outside Unity. They have not been imported into an editor or seen by the owner in the game.
+
+**One full build for testing.** Branch `claude/project-thread-o46e4o` (PR 11) holds the movement test, sled, pumpkin drop, Gorge Crossing, the PhysX bug fixes (PR 12) and both explorers. Open `Assets/Scenes/Meadow.unity` and press Play. It does not hold the frame-time capture (PR 4) or the world art kit (PR 10). Not merged into `main`.
