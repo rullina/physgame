@@ -18,7 +18,7 @@ namespace Meadow.Movement
             Name = "Nimble", Mass = 56, WalkSpeed = 3.4f, SprintSpeed = 6.4f,
             Acceleration = 16, Braking = 14, AirAcceleration = 3.5f,
             TurnRate = 540, JumpHeight = .9f, LeanPerAcceleration = .8f,
-            UprightSpring = 350, UprightDamping = 35, Stiffness = 1, FlopSpeed = 7.5f, HitSpeed = 5
+            UprightSpring = 350, UprightDamping = 35, Stiffness = 1, FlopSpeed = 7.5f, HitSpeed = 8.5f
         };
 
         public static MovementProfile Heavy() => new MovementProfile
@@ -26,7 +26,7 @@ namespace Meadow.Movement
             Name = "Heavy", Mass = 80, WalkSpeed = 2.8f, SprintSpeed = 5.6f,
             Acceleration = 8, Braking = 8, AirAcceleration = 1.5f,
             TurnRate = 300, JumpHeight = .65f, LeanPerAcceleration = 1.4f,
-            UprightSpring = 160, UprightDamping = 19, Stiffness = .45f, FlopSpeed = 6, HitSpeed = 4
+            UprightSpring = 160, UprightDamping = 19, Stiffness = .45f, FlopSpeed = 6, HitSpeed = 7.5f
         };
     }
 

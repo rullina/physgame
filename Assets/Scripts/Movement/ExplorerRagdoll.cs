@@ -13,6 +13,7 @@ namespace Meadow.Movement
         const float HipHeight = .45f, ProbeAboveHips = .43f;
         const float CoyoteTime = .1f, JumpBuffer = .12f, GripRecovery = .35f;
         const float LimpTime = 1.2f, RiseTime = .7f;
+        const float StumbleAngle = 25; // Degrees of lean that the plain assist handles.
         const float StuckTime = 2.5f, HopUp = 3.5f, HopAcross = 2, HopTurn = 137;
 
         public MovementProfile Profile { get; private set; } = MovementProfile.Nimble();
@@ -438,8 +439,11 @@ namespace Meadow.Movement
             error.ToAngleAxis(out float angle, out Vector3 axis);
             if (angle > 180) angle -= 360;
             if (float.IsNaN(axis.x) || float.IsInfinity(axis.x)) return;
-            var turn = axis * (angle * Mathf.Deg2Rad * Profile.UprightSpring) -
-                       torso.Body.angularVelocity * Profile.UprightDamping;
+            // Past a stumble the assist grows, so running over rough ground does not turn the explorer over.
+            // Not while getting up, where the large angle would fling the body.
+            float firm = recovering || !Grounded ? 1 : 1 + Mathf.Max(0, Mathf.Abs(angle) - StumbleAngle) / 10;
+            var turn = axis * (angle * Mathf.Deg2Rad * Profile.UprightSpring * firm) -
+                       torso.Body.angularVelocity * (Profile.UprightDamping * Mathf.Sqrt(firm));
             torso.Body.AddTorque(turn * (strength * (Grounded ? 1 : .4f)), ForceMode.Acceleration);
         }
 
@@ -527,7 +531,7 @@ namespace Meadow.Movement
             return true;
         }
 
-        // Running into something fast with the torso or head knocks the explorer over.
+        // Crashing into something with the torso or head knocks the explorer over. Running must never do it.
         sealed class HardHit : MonoBehaviour
         {
             public ExplorerRagdoll Owner;
@@ -537,7 +541,9 @@ namespace Meadow.Movement
                 if (Owner.own.Contains(collision.rigidbody)) return;
                 Owner.Ballistic = false;
                 if (Owner.limp > 0) return;
-                if (collision.relativeVelocity.magnitude > Owner.Profile.HitSpeed) Owner.Flop();
+                // Only the speed into the surface counts, so brushing past a tree or rock is not a crash.
+                float into = Mathf.Abs(Vector3.Dot(collision.relativeVelocity, collision.GetContact(0).normal));
+                if (into > Owner.Profile.HitSpeed) Owner.Flop();
             }
         }
     }
