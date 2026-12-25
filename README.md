@@ -1,6 +1,12 @@
 # physgame
 
+[Start with the game brief](Docs/Design.md) · [Owner decisions and changes](Docs/DecisionHistory.md) · [Game references and 21 shots](Docs/References.md) · [Current handoff](Docs/Handoff.md)
+
 A low-poly physics adventure for students. Run, lose your balance, build something ridiculous and discover why it worked. The game title is open.
+
+**Current direction.** Build a continuous journey with a gradual story. Start with physical play, kinematics and simple projectile motion. The owner retired the sled, pumpkin and catapult experiments. Read any remaining launch notes for those experiments as branch history. See the [two visual targets](Docs/References.md#owner-selected-visual-references) and [recovered interview decisions](Docs/Recovery.md).
+
+## Build notes by revision
 
 ![Meadow scene viewed from behind the explorer](Frames/01-Meadow.png)
 
