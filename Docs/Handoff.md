@@ -38,4 +38,6 @@ Entries below describe their own builds. The newer direction above overrides ear
 
 **All in `main`.** On 2026-12-25 the owner asked to merge everything. `main` holds the movement test, the PhysX bug fixes, both explorers, the frame-time capture and the world art kit. The levels that were merged with them are removed. The scripts compile against Unity 6000.7.0f1 libraries. Open `Assets/Scenes/Meadow.unity` and press Play.
 
+**Flipping over (PR 17).** The owner reported on 2026-12-25 that the explorer keeps turning upside down in Unity. In the PhysX simulation, ten minutes of random running on `main` knocked the explorer over 63 times with seed 1, mostly from brushing trees and rocks: the crash check used the whole speed, not the speed into the surface. With the fix and a stronger upright assist past 25 degrees of lean, three seeds gave 1, 0 and 0. Running into scenery no longer knocks the explorer over; big falls, launches and Q still do. The owner approved the merge on 2026-12-25. Not yet confirmed in Unity.
+
 **World art kit.** `ArtSource/World` generates 50 environment models into `Assets/Art/World` with three detail levels, colliders and one `Meadow/WorldKit` material. Checked in Blender only. Not yet imported into Unity, measured or accepted by the owner. No existing scene uses them. See [the kit notes](../ArtSource/World/README.md).
