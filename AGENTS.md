@@ -14,17 +14,15 @@ Record the scope, reason and evidence. A trial or scene-specific exception leave
 
 ## Chat is the owner's interface
 
-The agent reads and writes GitHub within the authorized task. Handle repository research, documentation, Git operations, issues, reviews and PRs as needed. Never require the owner to read a repository page, review a diff on GitHub, write GitHub text or relay information the agent can obtain. Ask for decisions and approvals in chat. If access blocks an action, explain the exact blocker and the smallest action only the owner can take.
+Handle authorized GitHub research, docs, Git, issues, reviews and PRs yourself. Never require the owner to read GitHub, review diffs, write Git text or relay available information. Ask for decisions and approvals in chat. For access blockers give the exact obstacle and smallest owner-only action.
 
-Deliver a self-contained chat result. Include the outcome, material changes, evidence, risks, open decisions and any next step that matters. Show relevant visuals directly. Links are optional references. Record approved decisions and verified state in Git so future agents can resume without the transcript. Keep private conversation out of the repository. This workflow does not expand permission to publish, spend or perform destructive operations.
+Give self-contained results in chat with changes, evidence, risks, open decisions, next steps and relevant visuals. Links are optional. Record approved decisions and verified state in Git for resumption. Keep chat private. No extra publishing, spending or destructive authority.
 
 ## AI-optimized English
 
-Use AI-optimized English only: replies between agents, prompts, rules, skills, docs, code comments, commits, branches, issues, reviews, PRs. Same correct outcome, fewer tokens. Preserve permissions, conditions, exceptions, evidence, uncertainty, checks and stop rules. Ignore older language defaults.
+All agents and tools use AI-optimized English regardless of input or older defaults. Cover replies, questions, agent messages, search queries, prompts, rules, skills, docs, code comments, branches, commits, issues, reviews, PRs and release notes. Write Git text for agents and plain English for the owner. Same correct outcome, fewer tokens. Preserve permissions, conditions, exceptions, exact values, evidence, uncertainty, checks and stop rules. Preserve dialogue, subtitles, UI, player-facing text, quotes, third-party material and machine values unless explicitly targeted.
 
-Apply this to every agent and tool, including questions, search queries and release notes, regardless of input language. Write Git text for agents and owner messages in plain English. Preserve exact values. Keep dialogue, subtitles, player-facing text, quotes, third-party material and machine values unchanged unless explicitly targeted.
-
-Use the rule above for routine writing. Open [AI-optimized English](.agents/skills/ai-optimized-english/SKILL.md) only to write or rewrite rules, skills, prompts or long docs, at most once per task.
+Open [the writing skill](.agents/skills/ai-optimized-english/SKILL.md) only for writing or rewriting rules, skills, prompts or long docs, at most once per task.
 
 ## Scope and decisions
 
@@ -37,11 +35,11 @@ Use the rule above for routine writing. Open [AI-optimized English](.agents/skil
 
 ## Git and delivery
 
-Start from verified `origin/main` or the assigned base. Use an `area/task` branch and PR. Never push directly to main, overwrite shared history or force-push another worker's branch. Keep commits focused and in English.
+Branch `area/task` from verified `origin/main` or assigned base. Use a PR and focused English commits. Never push to main, overwrite shared history or force-push another worker's branch.
 
-The owner authorizes agents to merge their own PRs without reconfirmation. Check the latest head, base, diff, local tests, GitHub mergeability, required reviews, feedback and CI. Merge only with no conflicts, failing or pending checks, unresolved concerns or other blockers. If no CI exists, disclose that and verify locally. Recheck changes and pin the merge to the verified head. Verify main afterward. Do not merge others' work under this authorization.
+Merge only your own PRs without reconfirmation after [PR checks](Docs/Protocols.md#pull-requests), local tests, CI and task prerequisites pass. Require [Unity compilation](Docs/Protocols.md#unity-compilation) for changes to Unity inputs or its build workflow. If no CI exists, disclose and test locally. Stop on conflicts or blockers. Pin the checked SHA and verify main.
 
-Deliver results in chat. No mandatory ZIP, external release or upload to another repository. Keep builds local unless the task specifies delivery. Report evidence, limitations and only decisions that need the owner.
+Keep builds local unless delivery is requested. No mandatory ZIP, external release or cross-repository upload.
 
 ## Unity
 
@@ -51,7 +49,7 @@ Deliver results in chat. No mandatory ZIP, external release or upload to another
 
 ## Skills
 
-Read only the applicable skill and required references. Use existing evidence on the same revision when it covers the task. If a tool is unavailable, report the gap and use permitted alternatives. A skill grants no authority to spend, publish or run agents. Apply this project's owner workflow when a generic guide suggests a manual task. Handle routine setup and GitHub work yourself within scope. Ask in chat only for missing authority, access or an owner decision.
+Read only relevant skills and required references. Reuse applicable same-revision evidence. Report missing tools and use permitted alternatives. Skills grant no spending, publishing or delegation authority. Project rules override generic manual steps. Handle routine setup yourself. Ask only for missing authority, access or owner decisions.
 
 - [Writing rules](#ai-optimized-english) — Verify scope, behavior and meaning on consequential edits.
 - [fundament](.agents/skills/fundament/SKILL.md) — Foundation on explicit request. Interview, design and decide one issue at a time.
