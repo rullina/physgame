@@ -28,7 +28,7 @@ Use the rule above for routine writing. Open [AI-optimized English](.agents/skil
 
 ## Scope and decisions
 
-- Work in `rullina/physgame`. Read [current state](Docs/Handoff.md) and the relevant [design decisions](Docs/Design.md). Preserve unrelated edits. Never commit credentials, personal links, local caches, unverified claims of permission or unlicensed assets.
+- Work in `rullina/physgame`. Read [current state](Docs/Handoff.md) and the relevant [design decisions](Docs/Design.md). Preserve unrelated edits. Keep credentials, personal links, caches and raw asset packages out of Git.
 - Desktop only for now, including builds, UI, browser tests and CI. Mobile browsers remain a future option. Do not optimize, emulate, build or test on phones or tablets until the owner reopens that scope.
 - Do not require an agent name. Identify work by task, branch and revision. Work alone unless the owner explicitly requests agents for this task in this chat. Never duplicate or take over assigned work without explicit reassignment. Continue independent work if a dependency blocks you.
 - Before a design question, including a resumed interview, check [decision history](Docs/DecisionHistory.md) and [game references](Docs/References.md). Human: Fall Flat guides movement. RV There Yet? guides travel and art. Check newer owner decisions and related PRs. Distinguish intent, merged code and verified play.
@@ -47,7 +47,7 @@ Deliver results in chat. No mandatory ZIP, external release or upload to another
 
 - Use the root project and the version in `ProjectSettings/ProjectVersion.txt`. Keep asset and folder metadata with their assets. Commit both package files.
 - The active scene is `Assets/Scenes/Meadow.unity`. Preserve GUIDs and approved visuals. Read the [overwrite warning](README.md#project-map) before running the scene generator.
-- Report editor checks, player tests, measured performance and owner acceptance separately. Never import the abandoned video prototype or third-party media without specific permission and applicable rights.
+- Report editor checks, player tests, measured performance and owner acceptance separately. Keep the abandoned video prototype out of the project.
 
 ## Skills
 

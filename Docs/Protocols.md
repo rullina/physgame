@@ -23,9 +23,9 @@ For assignments and handoffs recommend model and effort for the remaining work. 
 
 Search by desired effect, alternative terms and implementation. Consider prior finalists, existing components, combinations, custom work and commissions. Compare like roles, source quality, target versions, adaptation effort, performance and maintenance. Stop when new evidence is unlikely to change the recommendation or a small trial would settle it. Preserve strong runners-up and revisit them when criteria change.
 
-Separate the reference, the creator's claims, what you saw, inspected code and what ran in this project. A video cannot establish source availability, rights or performance. If a test rig is proposed, get the owner's decision before building it. Asset search alone grants no purchase, import or implementation authority.
+Separate the reference, the creator's claims, what you saw, inspected code and what ran in this project. A video cannot establish source availability or performance. For requested trials, test locally and keep each alternative reversible. Search alone does not authorize purchases or game changes.
 
-Before importing external material, verify that the intended use is covered. Record creator, source, version or retrieval date, terms, permitted uses, required notices, changes and destination in `credits/`. Retain applicable licenses and notices. Mark gaps explicitly and keep uncertain material out of the game. Never assume another game's permissions apply here.
+For integrated assets, record creator, source, version or retrieval date, changes and destination in `credits/`. Keep private links and package archives local.
 
 For environments, compare scale, axes, elevations, surface contacts, adjacent edges and sight lines at player height. Preserve identifiers. Update source data and generator together where applicable. Regenerate in isolation and compare results before replacing any authored scene.
 
