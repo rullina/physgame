@@ -20,6 +20,8 @@
 
 **Movement decision.** On 2026-12-25 the owner chose a full floppy ragdoll over the recommended springy capsule with code-driven limbs. No asset or middleware was approved. In the first build every body part is a rigid body, but a hidden hip spring carries the weight and a torque keeps balance. The legs swing and collide without balancing the body on their own. The owner later reported repeated flips. Verify control and recovery in Unity before requesting new tuning feedback.
 
+**Winter map (built 2026-12-25, not yet run in Unity).** Owner asked for a winter map like the colorful reference pictures, with a car built in parallel. Open `Assets/Scenes/Winter.unity`. [WinterMap](../Assets/Winter/Scripts/WinterMap.cs) generates everything in editor and Play; nothing generated is saved. About 1 km loop road: camp, forest, frozen lake, gorge bridge, mountain pass. Play controls: WASD, Shift, Space, Q; 1 to 5 jump between places. No story or puzzles. `WinterLayout.Road` and `WinterLayout.Places` give a car its path and start. Checked: scripts compile against Unity 6000.7.0f1 libraries; shaders pass a glslang syntax check with stand-in URP functions; pictures drawn outside Unity. Unchecked: Unity import, physics, frame rate, owner acceptance.
+
 ## Revision history and test notes
 
 Entries below describe their own builds. The newer direction above overrides earlier milestones and next steps.
