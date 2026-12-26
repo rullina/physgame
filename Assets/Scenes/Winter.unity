@@ -168,6 +168,7 @@ MonoBehaviour:
   detail: {fileID: 2800000, guid: 9af07485017ac4720b1d11dba96edbb2, type: 3}
   explorerPaint: {fileID: 2100000, guid: dc77adb3feec13743b1c238e18f0f3fa, type: 2}
   kit: []
+  truck: {fileID: 4816530927461000001, guid: e28c20f09bc34e188c7807d7c73def59, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -23,6 +23,8 @@ namespace Meadow.Winter
         public Texture2D detail;
         public Material explorerPaint;
         public GameObject[] kit;
+        /// <summary>Parked at the camp on Play.</summary>
+        public GameObject truck;
 
         /// <summary>Everything built for the map hangs from this object.</summary>
         public Transform Root { get; private set; }
@@ -289,6 +291,11 @@ namespace Meadow.Winter
             RenderSettings.skybox = sky;
             RenderSettings.sun = sun;
             RenderSettings.fog = false; // The shaders draw their own haze.
+            // Lit materials, such as the truck's, get the same blue fill and warm bounce as the winter shader.
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(.4f, .5f, .82f).gamma;
+            RenderSettings.ambientEquatorColor = new Color(.32f, .33f, .48f).gamma;
+            RenderSettings.ambientGroundColor = new Color(.235f, .158f, .143f).gamma;
 
             var view = Make("Winter camera", Root).gameObject.AddComponent<Camera>();
             view.tag = "MainCamera";
@@ -318,6 +325,11 @@ namespace Meadow.Winter
                 if (kit[i]) continue;
                 kit[i] = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(KitFolder + KitNames[i] + ".fbx");
                 changed |= kit[i];
+            }
+            if (!truck)
+            {
+                truck = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Vehicle/Truck.prefab");
+                changed |= truck;
             }
             if (changed && !Application.isPlaying) UnityEditor.EditorUtility.SetDirty(this);
 #endif
