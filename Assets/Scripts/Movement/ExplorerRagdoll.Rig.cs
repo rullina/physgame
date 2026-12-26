@@ -73,7 +73,7 @@ namespace Meadow.Movement
             paint = saved ? saved.sharedMaterial : null;
             var model = Spawn(transform, person, out var bones);
             if (!model) return false;
-            model.transform.SetPositionAndRotation(feet, Quaternion.identity);
+            model.transform.position = feet;
             hero.gameObject.SetActive(false);
 
             var none = new string[0];
@@ -154,6 +154,16 @@ namespace Meadow.Movement
             }
         }
 
+        // Some FBX imports keep the source Z-up armature under an identity root.
+        // Correct it before measuring joint anchors or binding the rendered skeleton.
+        internal static void AlignRestPose(Transform root, Transform pelvis, Transform head)
+        {
+            var axis = (head.position - pelvis.position).normalized;
+            if (root.parent) axis = root.parent.InverseTransformDirection(axis);
+            if (Vector3.Dot(axis, Vector3.forward) > .999f)
+                root.localRotation = Quaternion.Euler(-90, 0, 0) * root.localRotation;
+        }
+
         // A fresh copy of the model, or null when it is missing or its skeleton does not match.
         GameObject Spawn(Transform parent, int who, out Dictionary<string, Transform> bones)
         {
@@ -173,6 +183,7 @@ namespace Meadow.Movement
                     Destroy(model);
                     return null;
                 }
+            AlignRestPose(model.transform, bones["Hips"], bones["Head"]);
             foreach (var animator in model.GetComponentsInChildren<Animator>(true)) animator.enabled = false;
             foreach (var renderer in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {

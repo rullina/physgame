@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Fox in Focus · 21 / Optics</title>
+<style>
+:root{color-scheme:dark;--base:#101e2c;--card:#172b3c;--edge:#345063;--white:#fff3db;--muted:#b4cad6;--gold:#ffbf62;--mint:#7cf2cf;--mono:Consolas,'Courier New',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 30% -60%,#214257,transparent 68%),var(--base);color:var(--white);font:15px/1.4 'Segoe UI',system-ui,sans-serif}
+main{max-width:1220px;margin:auto;padding:16px 22px 22px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,35px);letter-spacing:-.04em;line-height:1.15}
+header,.row,nav,.buttons,.track,.bar,.source,.title{display:flex;align-items:center;gap:10px}
+header,.row,.bar,.source{justify-content:space-between}header{flex-wrap:wrap;gap:12px}
+.over,.bar,.tag{font:700 12px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.over{color:var(--mint);margin-bottom:3px}
+.brand{width:49px;height:49px;flex:none}
+button,a,summary,input{cursor:pointer}:focus-visible{outline:3px solid var(--white);outline-offset:3px}
+button,.buttons{border-radius:9px;background:#102131;color:var(--muted);border:1px solid var(--edge);font:600 14px 'Segoe UI',sans-serif}
+button{padding:10px 14px;min-height:38px}button:hover,summary:hover{color:var(--white);background:#29465a}
+.buttons{padding:3px;gap:2px}.buttons button{border:none;background:transparent;min-height:33px;padding:6px 12px}
+.buttons button:hover{background:#234158}.buttons button[aria-pressed=true]{background:var(--mint);color:#0d2c32}
+.goal{margin:12px 0;color:#d8e6ec;font-size:16px}.goal b{color:var(--gold)}
+.views,.controls{display:grid;gap:12px}.views{grid-template-columns:minmax(0,2.34fr) minmax(262px,1fr)}.controls{margin:12px 0;grid-template-columns:1fr 1fr}
+.panel,details{border:1px solid var(--edge);background:var(--card);border-radius:14px;overflow:hidden}
+.panel{position:relative}.bar{min-height:37px;padding:8px 14px;border-bottom:1px solid #304958;color:var(--muted);gap:5px}
+.bar b{color:var(--white)}.bar span{letter-spacing:0;text-transform:none;font-weight:400;font-size:13px}
+.bench,.screen{display:flex;flex-direction:column}.bench{background:#0a1725}.bench .bar,.screen .bar{background:var(--card)}
+#bench{width:100%;height:auto;display:block;flex:1;min-height:234px;max-height:325px}
+svg text{font:600 14px 'Segoe UI',sans-serif;fill:var(--muted);text-anchor:middle}
+svg .numbers{font:13px var(--mono);fill:#abbdc8}svg .move{touch-action:none;cursor:ew-resize}
+svg .move:hover .grip{stroke:var(--white);stroke-width:2}
+.screen{background:radial-gradient(ellipse,#163d49 0%,#08151f 80%)}
+.viewport{position:relative;flex:1;min-height:192px;overflow:hidden}
+#projection{width:100%;height:100%;position:absolute;inset:0}
+#status{margin:0 8px 10px;line-height:24px;text-align:center;font-weight:600;color:var(--gold);font-size:14px}
+.won #status,.ok,.mint{color:var(--mint)}.gold{color:var(--gold)}
+.won .screen{border-color:var(--mint);box-shadow:0 0 22px #7cf2cf17}
+.control{padding:12px 16px;color:var(--white);--accent:var(--gold)}
+.control:last-child{--accent:var(--mint)}
+.num{display:inline-flex;align-items:center;justify-content:center;border:1px solid currentColor;border-radius:7px;width:23px;height:23px;color:var(--accent);margin-right:7px;font:700 14px var(--mono)}
+label{font-size:16px;font-weight:600}output{font:700 20px var(--mono);color:var(--accent);white-space:nowrap}
+.track{margin:7px 0}.track button{font-size:20px;line-height:1;padding:4px;width:38px;height:32px;min-height:32px;color:var(--accent)}
+input{flex:1;min-width:50px;accent-color:var(--accent);margin:0;height:28px}
+.hint{font-size:14px;color:var(--muted);gap:4px;flex-wrap:wrap}.hint strong{color:var(--white);font-weight:600}
+.hint .ok{color:var(--mint)}
+.source{padding:0 4px 10px;color:var(--muted);font-size:14px;gap:16px}
+a{color:var(--mint);white-space:nowrap;text-underline-offset:3px}
+summary{font-weight:600;padding:10px 15px}summary::marker{color:var(--mint)}
+#work{padding:5px 16px 16px;display:grid;grid-template-columns:1fr 1fr;gap:16px;color:#dce7ed}
+#work p+p{margin-top:7px}#work b{color:var(--gold)}
+#drawing{display:block;width:100%;background:#0e1d2a;border-radius:9px;margin-bottom:6px}
+small{color:var(--muted);font-size:13px}
+#replay{position:absolute;background:#102535fa;inset:0;z-index:2}
+#replay .bar{padding:4px 12px;color:var(--mint)}
+#replay button{padding:4px 10px;min-height:28px}
+#again{width:100%;height:calc(100% - 39px);display:block}
+[hidden]{display:none!important}
+@media(max-width:930px){main{padding:12px}.views{grid-template-columns:2.2fr 1fr}.bar{padding:7px 10px}.control{padding:10px}.hint{font-size:13px}#bench{min-height:226px}.viewport{min-height:178px}}
+@media(min-width:761px) and (max-height:720px){
+ main{padding-top:10px;padding-bottom:10px}.goal{margin:8px 0}
+ #bench{max-height:280px}.controls{margin:9px 0}.control{padding-block:9px}
+ .track{margin:5px 0}.source{padding-bottom:8px}
+}
+@media(max-width:760px){.views,.controls,#work{grid-template-columns:1fr}.viewport{height:225px;flex:auto}.source{align-items:flex-start;flex-wrap:wrap;gap:6px}#bench{min-height:0}.buttons button{padding:5px 8px}.goal{font-size:15px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+<g id="fox">
+ <path fill="#e55a27" d="M11 13Q46 23 48-15Q27-17 12 1Z"/>
+ <path fill="#fff2d5" d="M48-15Q48-1 41 6L39-2L32 1L31-11Q39-15 48-15"/>
+ <path fill="#fa8738" d="M-17-2L13-2Q31 17 23 42L13 48H-16Q-28 27-17-2"/>
+ <path fill="#fff3d9" d="M-12 4Q-16 20-5 38Q12 30 12 3"/>
+ <path fill="#382f37" d="M-20 40L-9 39L-6 50H-23Q-26 44-20 40M8 39H20Q26 45 22 50H6Z"/>
+ <path fill="#168784" d="M-8 4L-39 18L-33 29L-11 16L-14 25L2 11"/>
+ <path fill="#64e4c0" d="M-22-2Q-5 6 20-3L17 9Q-5 17-23 8Z"/>
+ <path fill="#ff993f" d="M-39-50L-14-35Q0-39 14-35L39-50L35-17L43-10L35-9L38-4L0 8L-38-4L-35-9L-43-10L-35-17Z"/>
+ <path fill="#7e3e39" d="M-33-41L-19-31L-30-23ZM33-41L19-31L30-23Z"/>
+ <path fill="#fff2d5" d="M-39-10Q-21-23 0-4Q21-23 39-10L33-9L38-4L0 8L-38-4L-33-9Z"/>
+ <path fill="#372d38" d="M-6-6Q0-8 6-6Q2 5-6-6"/>
+ <g fill="#252b35"><ellipse cx="-16" cy="-17" rx="3.7" ry="5"/><ellipse cx="16" cy="-17" rx="3.7" ry="5"/></g>
+ <path stroke="#fff" stroke-width="2.5" stroke-linecap="round" d="M-17-19h.2M15-19h.2"/>
+ <path stroke="#512e2d" stroke-width="1.5" fill="none" d="M-6 0Q-3 4 0 0Q3 4 6 0"/>
+</g>
+</defs>
+</svg>
+<main>
+<header>
+ <div class="title"><svg class="brand" viewBox="0 0 52 52" aria-hidden="true"><rect x="1" y="1" width="50" height="50" rx="14" stroke="#3e696d" fill="#112632"/><path d="M6 14H21L45 37M6 37H21L45 14" fill="none" stroke="#ffbf62" stroke-width="2"/><path d="M21 6Q8 26 21 46Q34 26 21 6Z" fill="#56daba77" stroke="#84f1d5" stroke-width="2"/><circle cx="33" cy="25.5" r="3" fill="#fff3db"/></svg>
+ <div><div class="over">21 / Ray optics</div><h1>Fox in Focus</h1></div></div>
+ <nav aria-label="Choose a FIPI problem"><div class="buttons"><button id="first" aria-pressed="true">5× · F71D18</button><button id="second" aria-pressed="false">2× · 507D42</button></div><button id="retry">↻ Retry</button></nav>
+</header>
+<p class="goal">Drag the slide to get <b id="goal">5× magnification</b>. Move the screen until the fox looks sharp inside the mint frame.</p>
+<div class="views">
+ <section class="panel bench" aria-label="Optical bench">
+ <div class="bar"><b>Ray diagram</b><span id="lensInfo">Thin lens · f = 20 cm</span></div>
+ <svg id="bench" viewBox="0 0 720 292" role="img" aria-label="Side view of the slide, converging lens and screen. Use the two distance sliders to move the slide and screen.">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0c1d2d"/><stop offset="1" stop-color="#163345"/></linearGradient>
+  <linearGradient id="glass"><stop stop-color="#8defff" stop-opacity=".8"/><stop offset=".5" stop-color="#95ecff" stop-opacity=".12"/><stop offset="1" stop-color="#55b4cf" stop-opacity=".75"/></linearGradient>
+  <pattern id="grid" width="33.5" height="30" patternUnits="userSpaceOnUse" x=".5" y="9"><path d="M0 30V0H33.5" fill="none" stroke="#a3dfea" opacity=".1"/></pattern>
+  <pattern id="ticks" x=".5" width="33.5" height="14" patternUnits="userSpaceOnUse"><path d="M0 0V12M6.7 0V5M13.4 0V5M20.1 0V5M26.8 0V5" stroke="#98bccc"/></pattern>
+ </defs>
+ <rect width="720" height="292" fill="url(#sky)"/><rect width="720" height="292" fill="url(#grid)"/>
+ <path d="M0 207L53 165L94 198L124 192L200 224L268 203L305 214L368 174L411 210L469 191L501 201L545 163L596 205L660 165L720 205V244H0Z" fill="#19394a" opacity=".67"/>
+ <path d="M0 190L46 212L91 186L149 218L197 203L220 219L291 190L347 214L392 197L458 221L514 195L588 228L657 188L693 204L720 194V250H0Z" fill="#102636"/>
+ <rect y="240" width="720" height="52" fill="#0b1926"/><rect y="242" width="720" height="14" fill="url(#ticks)"/><path d="M0 240H720" stroke="#65889a" stroke-width="3"/>
+ <g id="scale"></g>
+ <path d="M10 129H710" stroke="#7194a5" stroke-dasharray="6 5"/>
+ <path d="M168 66Q135 129 168 192Q201 129 168 66Z" fill="url(#glass)" stroke="#93dfed" stroke-width="1.6"/>
+ <path d="M168 61V202" stroke="#bdeefa" opacity=".5"/>
+ <text x="168" y="30">Lens</text><path d="M168 39V56" stroke="#9ac2d3"/>
+ <g id="rays"></g>
+ <circle cx="235" cy="129" r="3.4" fill="#fff3db"/><text x="235" y="151">F</text>
+ <circle cx="168" cy="129" r="2.5" fill="#fff3db"/>
+ <g id="slide" class="move">
+  <rect x="-28" y="7" width="56" height="249" fill="transparent"/>
+  <text y="30" style="fill:#ffbf62">Slide</text>
+  <rect x="-24" y="41" width="48" height="48" rx="6" fill="#0a1926" stroke="#b68a4c"/>
+  <use href="#fox" transform="translate(0 65) scale(.40)"/>
+  <path d="M0 89V109M0 146V235" stroke="#b68a4c" stroke-width="2"/>
+  <rect x="-5" y="113" width="10" height="32" rx="2" fill="#ffbf6233" stroke="#ffbf62"/>
+  <path d="M0 141V117M-4 122L0 117L4 122" stroke="#ffbf62" stroke-width="2.6" fill="none"/>
+  <rect class="grip" x="-20" y="226" width="40" height="26" rx="7" fill="#ffbf62"/>
+  <path d="M-7 233L-13 239L-7 245M7 233L13 239L7 245" fill="none" stroke="#51391d" stroke-width="2"/>
+ </g>
+ <g id="wall" class="move">
+  <rect x="-29" y="5" width="58" height="251" fill="transparent"/>
+  <text y="30" style="fill:#7cf2cf">Screen</text>
+  <rect x="-1" y="40" width="7" height="188" rx="3" fill="#9beedd" opacity=".88"/>
+  <path id="spot" stroke="#ffbf62" stroke-width="5" stroke-linecap="round"/><circle id="hit" r="3" fill="#fff7df"/>
+  <rect class="grip" x="-20" y="226" width="40" height="26" rx="7" fill="#7cf2cf"/>
+  <path d="M-7 233L-13 239L-7 245M7 233L13 239L7 245" fill="none" stroke="#0e453e" stroke-width="2"/>
+ </g>
+ </svg>
+ <div id="replay" hidden><div class="bar">Your replay · watch the rays meet<button id="skip">Skip</button></div><svg id="again" viewBox="0 0 720 292" aria-hidden="true"></svg></div>
+ </section>
+ <section class="panel screen" aria-label="Projected fox">
+  <div class="bar"><b>Screen view</b><span id="frameLabel">Target 5×</span></div>
+  <div class="viewport"><svg id="projection" viewBox="0 0 286 230" role="img" aria-label="The projected fox appears upside down.">
+   <defs>
+    <filter id="soft" filterUnits="userSpaceOnUse" x="-205" y="-175" width="410" height="350"><feGaussianBlur id="blur" stdDeviation="5"/></filter>
+    <pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#7db7c5" opacity=".25"/></pattern>
+   </defs>
+   <rect x="-100" y="-80" width="486" height="390" fill="url(#dots)"/>
+   <g transform="translate(143 115)">
+   <circle r="106" stroke="#517784" fill="none" opacity=".35"/>
+   <g filter="url(#soft)"><use href="#fox" id="picture" transform="scale(-1)"/></g>
+   <g fill="none" stroke="#7cf2cf"><path stroke-dasharray="3 5" opacity=".64" d="M-82-82H82V82H-82Z"/>
+   <path stroke-width="3" d="M-82-59V-82H-59M59-82H82V-59M82 59V82H59M-59 82H-82V59"/></g>
+   <g id="stars" fill="#ffbf62" hidden><path id="star" d="M-106-68l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/><use href="#star" transform="rotate(180)"/><use href="#star" transform="rotate(247) scale(.91)"/><use href="#star" transform="rotate(72) scale(.91)"/></g>
+   </g>
+  </svg></div>
+  <p id="status" role="status"></p>
+ </section>
+</div>
+<div class="controls">
+ <section class="panel control">
+ <div class="row"><label for="object"><span class="num">1</span>Slide to lens</label><output id="uValue" for="object"></output></div>
+ <div class="track"><button data-move="1" data-part="object" aria-label="Move slide left by one centimetre">←</button>
+ <input id="object" type="range" min="23" max="36" step="1" value="28" dir="rtl" aria-describedby="sizeHint">
+ <button data-move="-1" data-part="object" aria-label="Move slide right by one centimetre">→</button></div>
+ <div class="row hint"><span id="scaleValue"></span><strong id="sizeHint"></strong></div>
+ </section>
+ <section class="panel control">
+ <div class="row"><label for="screen"><span class="num">2</span>Lens to screen</label><output id="sValue" for="screen"></output></div>
+ <div class="track"><button data-move="-1" data-part="screen" aria-label="Move screen left by one centimetre">←</button>
+ <input id="screen" type="range" min="35" max="155" step="1" value="84" aria-describedby="focusHint">
+ <button data-move="1" data-part="screen" aria-label="Move screen right by one centimetre">→</button></div>
+ <div class="row hint"><span id="focusValue"></span><strong id="focusHint"></strong></div>
+ </section>
+</div>
+<div class="source"><p id="question"></p><a id="source" target="_blank" rel="noopener noreferrer">FIPI original ↗</a></div>
+<details id="solution">
+ <summary>Show the ray construction and worked solution</summary>
+ <div id="work"><div id="steps"></div><div>
+  <svg viewBox="0 0 500 180" id="drawing" role="img" aria-label="Solved diagram. A ray through the lens centre meets a refracted ray below the axis, at the tip of the inverted image."></svg>
+  <small>From the top of the slide, send one ray parallel to the axis. It bends through the far focal point F. A second ray goes straight through the lens centre. Their intersection gives the inverted image tip.</small>
+ </div></div>
+</details>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const presets = [
+ {id:'F71D18', k:5, start:[28,84], question:'A thin lens with a 20 cm focal length forms a real 5× image of a slide perpendicular to the axis. How far from the lens is the image? Draw the rays.'},
+ {id:'507D42', k:2, start:[26,76], question:'An object on the axis of a +5 dioptre thin lens has a real image twice its height. How far apart are object and image in centimetres?'}
+];
+const f=20, axis=129, lens=168, dx=3.35, h=12, aperture=17;
+const pos = z => lens + z*dx;
+const object=$('object'), screenRange=$('screen');
+let task, historyPoints=[], drag=null, animation=0, solved=false;
+function model(u,s,k){
+ const v=f*u/(u-f), mag=f/(u-f), error=1-s/v;
+ const matched=Math.abs(mag-k)<1e-9, sharp=Math.abs(error)<1e-9;
+ return {v,mag,error,matched,sharp,won:matched && sharp};
+}
+function path(d,color,width=1.6,dash=''){
+ return '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linejoin="round" stroke-dasharray="'+dash+'"/>';
+}
+function note(x,y,str,cls=''){
+ return '<text x="'+x+'" y="'+y+'" class="'+cls+'">'+str+'</text>';
+}
+function rays(u,s){
+ const {v}=model(u,s,task.k);
+ const start=pos(-u), wall=pos(s), focus=pos(v), top=axis-h, end=axis+h*v/u;
+ // A ray hitting the lens at height a relative to the axis.
+ const atWall=a=>axis+h*s/u+a*(1-s/v);
+ let out='<path fill="#ffbf62" opacity=".12" d="M'+start+' '+top+'L'+lens+' '+(axis-aperture)+'L'+wall+' '+atWall(-aperture)+'V'+atWall(aperture)+'L'+lens+' '+(axis+aperture)+'Z"/>';
+ for(const a of [-aperture,aperture,0,-h]){
+  const bright=a===0 || a===-h;
+  const color=bright ? (a===0?'#ffb451':'#ffdf9f') : '#c89449';
+  out+=path('M'+start+' '+top+'L'+lens+' '+(axis+a)+'L'+wall+' '+atWall(a),color,bright?2:1);
+  if(s<v)out+=path('M'+wall+' '+atWall(a)+'L'+focus+' '+end,color,1.2,'5 5');
+ }
+ const tint=s<v?'#abbdc8':'#ffe6bb';
+ out+=path('M'+focus+' '+axis+'V'+end+'m-5 -7l5 7 5-7',tint,2.2,s<v?'4 3':'');
+ out+='<circle cx="'+focus+'" cy="'+end+'" r="4.4" fill="#fff3db" stroke="#e99733"/>';
+ return out;
+}
+function hint(id,txt,ok){
+ $(id).textContent=txt;
+ $(id).classList.toggle('ok',ok);
+}
+function render(){
+ const u=+object.value,s=+screenRange.value,k=task.k;
+ const {v,mag,error,matched,sharp,won}=model(u,s,k);
+ const last=historyPoints.at(-1);
+ if(!last || last[0]!==u || last[1]!==s){
+  historyPoints.push([u,s]);
+  if(historyPoints.length>160)historyPoints.splice(1,1);
+ }
+ $('slide').setAttribute('transform','translate('+pos(-u)+' 0)');
+ $('wall').setAttribute('transform','translate('+pos(s)+' 0)');
+ $('rays').innerHTML=rays(u,s);
+ const center=axis+h*s/u, radius=aperture*Math.abs(error);
+ $('spot').setAttribute('d','M0 '+(center-radius)+'V'+(center+radius));
+ $('hit').setAttribute('cy',center);
+ // Centre rays set the footprint. Approximate a defocused aperture disc with a Gaussian.
+ const zoom=164/(2*h*k);
+ $('picture').setAttribute('transform','scale('+(-2*h*zoom*s/u/100)+')');
+ $('blur').setAttribute('stdDeviation',sharp?0:Math.min(17,radius*zoom/2));
+ $('stars').toggleAttribute('hidden',!won);
+ $('uValue').textContent=u+' cm';
+ $('sValue').textContent=s+' cm';
+ object.setAttribute('aria-valuetext',u+' centimetres, '+mag.toFixed(2)+' times at focus');
+ screenRange.setAttribute('aria-valuetext',s+' centimetres, '+(sharp?'in focus':error>0?'before focus':'past focus'));
+ $('scaleValue').textContent='Size at focus · '+mag.toFixed(2)+'×';
+ hint('sizeHint',matched?'✓ Size matched':mag<k?'Slide right →':'← Slide left',matched);
+ $('focusValue').textContent=sharp?'Rays meet on screen':error>0?'Before focus':'Past focus';
+ hint('focusHint',sharp?'✓ In focus':error>0?'Screen right →':'← Screen left',sharp);
+ document.body.classList.toggle('won',won);
+ const status=won?(k===5?'✓ Focused! Image at '+s+' cm':'✓ Focused! Total span '+(s+u)+' cm'):
+  sharp?'Sharp, but '+(mag<k?'too small':'too large'):matched?'Size set · adjust the screen':'Aim for '+k+'× at focus';
+ if($('status').textContent!==status)$('status').textContent=status;
+ if(!won)stopReplay();
+ if(won && !solved && !drag)replay();
+ solved=won;
+}
+function stopReplay(){
+ cancelAnimationFrame(animation);
+ $('replay').hidden=true;
+}
+function replay(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches || historyPoints.length<2)return;
+ const steps=historyPoints.slice(), start=performance.now();
+ $('replay').hidden=false;
+ function draw(now){
+ const t=Math.max(0,Math.min(1,(now-start)/1650));
+  const [u,s]=steps[Math.round(t*(steps.length-1))];
+  $('again').innerHTML=path('M0 129H720','#648a98',1,'5 5')+
+   path('M168 63Q136 129 168 195Q200 129 168 63Z','#94d7e4',3)+rays(u,s)+
+   path('M'+pos(-u)+' 117v24','#ffbf62',7)+path('M'+pos(s)+' 55V223','#7cf2cf',5)+
+   note(100,36,'Slide · '+u+' cm')+note(585,36,'Screen · '+s+' cm')+
+   note(360,269,'The screen catches the sharp image where the rays meet.');
+  if(now-start<2000)animation=requestAnimationFrame(draw);
+  else stopReplay();
+ }
+ animation=requestAnimationFrame(draw);
+}
+function explanation(){
+ const k=task.k,v=(k+1)*f,u=v/k;
+ $('steps').innerHTML='<p><b>Our calculation</b> · All distances are positive here. Let u be the slide distance and v the real image distance, both measured from the lens.</p>'+
+  (k===2?'<p>Power P = +5 m⁻¹, so f = 1/P = 0.20 m = 20 cm.</p>':'')+
+  '<p>The image is inverted, so its signed magnification is −v/u. Its size ratio is v/u = '+k+', giving u = v/'+k+'.</p>'+
+  '<p>Thin lens equation<br>1/f = 1/u + 1/v = '+k+'/v + 1/v = '+(k+1)+'/v.</p>'+
+  '<p>v = '+(k+1)+' × 20 cm = <b>'+v+' cm</b> from the lens.<br>u = '+v+' cm ÷ '+k+' = '+u+' cm.</p>'+
+  (k===2?'<p>The image and slide lie on opposite sides. Their separation is <b>30 cm + 60 cm = 90 cm</b>.</p>':'')+
+  '<p><small>In the bench view, dashed rays show where light would go without the screen. The vertical scale is enlarged. The preview zoom changes between problems.</small></p>';
+ const scale=408/(u+v),x=46+u*scale,focusX=x+f*scale, endY=72+12*k;
+ $('drawing').innerHTML=path('M10 72H490','#7094a7',1,'5 5')+
+  path('M'+x+' 21q-20 51 0 102q20-51 0-102Z','#95d7ea',2)+
+  path('M46 60H'+x+'L454 '+endY,'#ffe1a0',2)+path('M46 60L454 '+endY,'#ffa84a',2)+
+  path('M46 72V60m-4 5l4-5 4 5','#ffbf62',3)+path('M454 72V'+endY+'m-4 -5l4 5 4-5','#7cf2cf',3)+
+  '<circle cx="'+focusX+'" cy="72" r="3" fill="#fff3db"/>'+note(focusX,59,'F')+
+  note(46,39,'Slide')+note(x,15,'Lens')+note(454,53,'Image')+
+  note((46+x)/2,161,u+' cm')+note((454+x)/2,161,v+' cm');
+}
+function reset(index){
+ stopReplay();
+ drag=null; solved=false; historyPoints=[];
+ task=presets[index];
+ $('first').setAttribute('aria-pressed',index===0);
+ $('second').setAttribute('aria-pressed',index===1);
+ $('solution').open=false;
+ $('question').textContent=task.question;
+ $('goal').textContent=task.k+'× magnification';
+ $('frameLabel').textContent='Target '+task.k+'×';
+ $('lensInfo').textContent=index===0?'Thin lens · f = 20 cm':'Thin lens · +5 dioptres';
+ $('source').href='https://ege.fipi.ru/bank/index.php?proj=BA1F39653304A5B041B656915DC36B38&qid='+task.id;
+ $('source').textContent='FIPI '+task.id+' ↗';
+ object.value=task.start[0];screenRange.value=task.start[1];
+ render();explanation();
+}
+for(let z=-40;z<=140;z+=20){
+ $('scale').insertAdjacentHTML('beforeend',note(pos(z),277,z===0?'0':Math.abs(z),'numbers'));
+}
+$('scale').insertAdjacentHTML('beforeend',note(689,277,'cm','numbers'));
+$('first').onclick=()=>reset(0);
+$('second').onclick=()=>reset(1);
+$('retry').onclick=()=>reset(presets.indexOf(task));
+$('skip').onclick=stopReplay;
+for(const el of [object,screenRange])el.oninput=render;
+document.querySelectorAll('[data-move]').forEach(btn=>{
+ btn.onclick=()=>{
+  const el=$(btn.dataset.part);
+  el.value=+el.value+Number(btn.dataset.move);
+  render();
+ };
+});
+const bench=$('bench');
+function pointerX(e){
+ return new DOMPoint(e.clientX,e.clientY).matrixTransform(bench.getScreenCTM().inverse()).x;
+}
+for(const [part,el,sign] of [[$('slide'),object,-1],[$('wall'),screenRange,1]]){
+ part.addEventListener('pointerdown',e=>{
+  if(e.button!==0 || drag)return;
+  e.preventDefault();stopReplay();
+  drag={id:e.pointerId,el,sign,x:pointerX(e),value:+el.value};
+  bench.setPointerCapture(e.pointerId);
+ });
+}
+bench.addEventListener('pointermove',e=>{
+ if(!drag || drag.id!==e.pointerId)return;
+ drag.el.value=Math.round(drag.value+drag.sign*(pointerX(e)-drag.x)/dx);
+ render();
+});
+bench.addEventListener('lostpointercapture',e=>{
+ if(!drag || drag.id!==e.pointerId)return;
+ drag=null;
+ if(solved)replay();
+});
+reset(0);
+</script>
+</body>
+</html>

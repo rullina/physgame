@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>Pulse relay · Induction</title>
+<style>
+:root{color-scheme:dark;--navy:#101e2c;--deep:#091824;--panel:#172b3b;--mint:#77efd2;--gold:#ffbe62;--ivory:#fff4db;--dim:#afc6d3;--line:#345060;--mono:Consolas,'Courier New',monospace}
+*{box-sizing:border-box}
+body{background:var(--navy);color:var(--ivory);margin:0;font:16px/1.35 'Segoe UI',Arial,sans-serif}
+main{max-width:1150px;margin:auto;padding:15px 23px}
+header,.brand,.tools,.row,.adjust,.presets,.question{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+h1,p{margin:0}h1{font-size:30px;letter-spacing:-.8px;line-height:1.16}
+.tag{font-size:11.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--dim)}
+.brand .tag,a{color:var(--mint)}
+button,input,summary{cursor:pointer;font:inherit}
+button,summary{color:var(--ivory);font-size:15px;font-weight:600;border:1px solid var(--line);background:#1b3446;border-radius:9px;padding:10px 15px;white-space:nowrap}
+button:hover:enabled,summary:hover{background:#27495d}
+button:disabled{opacity:.45;cursor:default}
+button:active:enabled{transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--ivory);outline-offset:3px}
+.presets{background:var(--deep);border:1px solid var(--line);border-radius:12px;gap:4px;padding:4px}
+.presets button{border:0;padding:9px 14px;color:var(--dim);background:transparent}
+.presets [aria-pressed=true],#pull{background:var(--mint);color:var(--deep)}
+.presets [aria-pressed=true]:hover,#pull:hover{background:#a0ffe8}
+#goal{margin:14px 0;color:#d9e8ed;font-size:17px}
+#goal strong{color:var(--gold)}
+.game{display:grid;grid-template-columns:minmax(0,2fr) minmax(321px,1fr);gap:15px}
+.bench,aside,.lesson{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.bench{background:var(--deep);display:flex;flex-direction:column;justify-content:center}
+canvas{width:100%;height:auto;display:block;cursor:pointer}
+aside{display:flex;flex-direction:column;justify-content:space-between;gap:9px;padding:16px 18px}
+#phase{display:flex;align-items:center;gap:7px;color:var(--mint)}
+#phase:before{content:'';border-radius:50%;background:currentColor;width:8px;height:8px}
+#tuneValue{font:600 24px var(--mono);color:var(--gold)}
+.adjust button{font-size:23px;line-height:1;width:36px;height:36px;padding:0;flex-shrink:0}
+input{width:100%;min-width:0;margin:0;accent-color:var(--gold)}
+.adjust{margin:8px 0 5px}
+#fixed{color:var(--dim);font-size:14px}
+#pull{font-size:17px;font-weight:700;border:0;min-height:44px}
+.meters{border-block:1px solid var(--line);padding:10px 0;display:grid;gap:6px}
+.meters .row{color:var(--dim);font-size:15px}
+.meters b{font:600 20px var(--mono);color:var(--ivory)}
+.meters #flux{color:var(--mint)}.meters #emf{color:var(--gold)}
+#feedback{min-height:62px;background:#102331;border-left:3px solid var(--gold);padding:10px 12px;border-radius:8px;display:flex;align-items:center;font-size:14.5px}
+#feedback.win{color:#adffea;background:#143b3c;border-color:var(--mint)}
+.lesson{margin-top:14px;padding:13px 17px;position:relative}
+.question{padding-right:206px;gap:17px;font-size:15px;min-height:45px}
+a{font-size:14px;font-weight:600;white-space:nowrap;text-underline-offset:4px}
+summary{position:absolute;top:15px;right:16px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:' ＋';color:var(--mint)}
+details[open] summary:after{content:' −'}
+.explanation{border-top:1px solid var(--line);margin-top:13px;padding:12px 0 2px;color:#e0ebef;font-size:15px}
+.math{display:block;padding:9px 12px;color:var(--mint);background:var(--deep);border-radius:8px;font:17px/1.4 var(--mono);margin:9px 0}
+[hidden]{display:none!important}
+@media(max-width:970px){main{padding:14px}.game{gap:10px;grid-template-columns:minmax(0,1fr) 303px}aside{padding:13px;gap:10px}.question{display:block}.presets button{padding-inline:9px}}
+@media(max-width:790px){header,.tools{flex-wrap:wrap}.game{grid-template-columns:1fr}.question{padding:0}summary{position:static;margin-top:12px;width:max-content}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand">
+  <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+   <rect x=".5" y=".5" width="51" height="51" rx="14" fill="#173747" stroke="#375768"/>
+   <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 33H17V17H35V33H43" stroke="#77efd2"/>
+    <path d="M10 20H13M39 20H42M23 33H29" stroke="#ffbe62"/>
+   </g>
+  </svg>
+  <div><div class="tag">34 &nbsp;/&nbsp; Electromagnetic induction</div><h1>Pulse relay</h1></div>
+ </div>
+ <div class="tools">
+  <div class="presets" role="group" aria-label="Relay challenges">
+   <button id="timing" aria-pressed="true">01 · Timing</button>
+   <button id="strength" aria-pressed="false">02 · Strength</button>
+  </div>
+  <button id="retry">↺ Retry</button>
+ </div>
+</header>
+<p id="goal"></p>
+<section class="game" aria-label="Induction experiment">
+<div class="bench">
+<canvas id="machine" width="1360" height="832" aria-label="A copper loop slides right out of a magnetic field. Green shading shows the area still in the field. The graph measures the pulse.">Use Pull loop to start the motor.</canvas>
+</div>
+<aside>
+ <div class="row"><span class="tag">Motor control</span><span class="tag" id="phase">Ready</span></div>
+ <div>
+  <div class="row"><label for="tune" id="label">Pull speed</label><output id="tuneValue" for="tune"></output></div>
+  <div class="adjust">
+   <button id="less" aria-label="Decrease setting">−</button>
+   <input id="tune" type="range" min="6" max="30" value="10" step="1">
+   <button id="more" aria-label="Increase setting">+</button>
+  </div>
+  <p id="fixed"></p>
+ </div>
+ <button id="pull">Pull loop →</button>
+ <div class="meters">
+  <div class="row">Elapsed time <b id="time">0.00 s</b></div>
+  <div class="row">Magnetic flux <b id="flux"></b></div>
+  <div class="row">Live |EMF| <b id="emf">0.0 mV</b></div>
+  <div class="row">Peak |EMF| <b id="peak">—</b></div>
+ </div>
+ <p id="feedback" role="status"></p>
+</aside>
+</section>
+<section class="lesson" aria-label="Exam question">
+ <div class="question">
+  <a id="linkA" target="_blank" rel="noopener noreferrer" href="https://ege.fipi.ru/bank/index.php?proj=BA1F39653304A5B041B656915DC36B38&amp;qid=47DB17">FIPI 47DB17 ↗</a>
+  <a id="linkB" hidden target="_blank" rel="noopener noreferrer" href="https://ege.fipi.ru/bank/index.php?proj=BA1F39653304A5B041B656915DC36B38&amp;qid=3A606B">FIPI 3A606B ↗</a>
+  <p id="problem"></p>
+ </div>
+ <details id="solution">
+  <summary>Worked solution</summary>
+  <div class="explanation">
+   <p>A single turn loses flux at a steady rate. Faraday’s law gives the magnitude of the induced EMF. One milliweber per second equals one millivolt.</p>
+   <b id="math" class="math"></b>
+   <p id="reason"></p>
+  </div>
+ </details>
+</section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), tune=$('tune'), c=$('machine').getContext('2d');
+const mint='#77efd2', gold='#ffbe62', ivory='#fff4db', dim='#afc6d3', ink='#091824';
+let second=false, mode='ready', run, previous, frame, start;
+c.scale(2,2);
+function model(setting){
+ const speed=second?10:setting, field=second?setting/100:0.4;
+ const flux=field*0.3*0.2*1000, duration=30/speed, voltage=flux/duration;
+ return {speed,field,flux,duration,voltage,hit:Math.abs(second?voltage-5:duration-2)<1e-8};
+}
+function line(x,y,u,v,color,w=1){
+ c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); c.strokeStyle=color; c.lineWidth=w; c.stroke();
+}
+function box(x,y,w,h,color,r=0,stroke=null,width=1){
+ c.beginPath(); c.roundRect(x,y,w,h,r);
+ if(color){c.fillStyle=color;c.fill()}
+ if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}
+}
+function disc(x,y,r,color){
+ c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fillStyle=color; c.fill();
+}
+function label(text,x,y,color=dim,align='left',size=13){
+ c.font='600 '+size+'px "Segoe UI",Arial,sans-serif'; c.textAlign=align;
+ c.fillStyle=color;c.fillText(text,x,y);
+}
+function scope(t,live){
+ const base=382, max=second?10:24, X=s=>54+118*s, Y=v=>base-78*v/max;
+ box(0,265,680,151,'#0f2231');
+ label('PULSE  /  mV',19,288,ivory);
+ label(second?'TARGET   5 mV':'TARGET   2.00 s',658,288,gold,'right');
+ for(let i=0;i<=5;i++){
+  line(X(i),304,X(i),base,'#345060');
+  label(i===5?'5 s':i,X(i),403,dim,'center');
+ }
+ for(let i=0;i<=2;i++){
+  line(54,Y(i*max/2),644,Y(i*max/2),'#345060');
+  label(i*max/2,28,Y(i*max/2)+5,dim,'center');
+ }
+ c.setLineDash([6,5]);
+ if(previous){
+  label('Last   '+previous.duration.toFixed(2)+' s   /   '+previous.voltage.toFixed(1)+' mV',333,288,dim,'center');
+  const y=Y(previous.voltage),x=X(previous.duration);
+  line(54,y,x,y,'#96adbd',2);line(x,y,x,base,'#96adbd',2);
+ }
+ if(second)line(54,Y(5),644,Y(5),gold,2);
+ else line(X(2),301,X(2),base,gold,2);
+ c.setLineDash([]);
+ const x=X(t), y=Y(run.voltage);
+ if(mode!=='ready'){
+  box(54,y,x-54,base-y,'#77efd223');
+  line(54,base,54,y,mint,3);line(54,y,x,y,mint,3);
+  if(!live){line(x,y,x,base,mint,3);line(x,base,644,base,mint,2)}
+ }
+ disc(x,live?y:base,4,ivory);
+}
+function draw(t){
+ const p=t/run.duration, x=68+252*p, live=mode==='running'||mode==='replay', done=mode==='done';
+ const hit=done&&run.hit;
+ $('time').textContent=t.toFixed(2)+' s';
+ $('flux').textContent=(run.flux*(1-p)).toFixed(2)+' mWb';
+ $('emf').textContent=(live?run.voltage:0).toFixed(1)+' mV';
+ $('peak').textContent=mode==='ready'?'—':run.voltage.toFixed(1)+' mV';
+ box(0,0,680,416,ink);
+ for(let i=320;i<680;i+=28)line(i,0,i,265,'#1c3040');
+ for(let j=0;j<265;j+=28)line(320,j,680,j,'#1c3040');
+ box(0,0,320,265,'#10373f');
+ c.globalAlpha=.18+1.1*run.field;
+ for(let i=16;i<320;i+=32)for(let j=37;j<235;j+=32){
+  line(i-4,j-4,i+4,j+4,mint,1.8);line(i+4,j-4,i-4,j+4,mint,1.8);
+ }
+ c.globalAlpha=1;
+ box(x,49,320-x,168,'#62f9ca36');
+ c.setLineDash([4,4]);line(320,0,320,265,mint,1.5);c.setLineDash([]);
+ label('×   INTO PAGE    '+run.field.toFixed(2)+' T',20,22,mint);
+ label('FIELD FREE',339,22);label('30 × 20 cm LOOP',661,22,ivory,'right');
+ for(const y of [49,217]){
+  box(24,y-7,632,14,'#06111b',6);
+  box(26,y-4,628,8,'#496679',4);
+  line(31,y-2,649,y-2,'#a4c1ce',2);
+  for(const end of [36,644])disc(end,y,3,'#122734');
+ }
+ box(598,91,56,84,'#1c3345',10,'#48677d',2);
+ for(let j=152;j<169;j+=7)line(612,j,640,j,ink,3);
+ disc(626,123,21,'#536e7b');disc(626,123,19,ink);
+ c.shadowBlur=hit?42:live?18:0;c.shadowColor=hit?mint:gold;
+ disc(626,123,13,hit?mint:live?gold:'#3d5362');c.shadowBlur=0;
+ disc(622,118,4,'#ffffff77');
+ label(hit?'LOCKED':live?'RX':'RELAY',626,197,hit?mint:dim,'center');
+ const copper=c.createLinearGradient(0,49,0,217);
+ ['#ffda94','#dc853b','#ffc06a','#cc6a30'].forEach((col,i)=>copper.addColorStop(i/3,col));
+ box(x,52,252,168,null,9,'#06141c',14);
+ box(x,49,252,168,null,9,copper,11);
+ box(x,48,252,168,null,9,'#ffe5af99',2);
+ if(live){
+  c.setLineDash([5,37]);c.lineDashOffset=-t*run.voltage*8;
+  box(x,49,252,168,null,9,ivory,4);
+  c.setLineDash([]);c.lineDashOffset=0;
+ }
+ for(const y of [49,217]){
+  box(x+105,y-10,42,20,ink,5,'#4f6777');
+  box(x+108,y-7,36,14,'#638094',3);
+  disc(x+126,y,5,'#b5ced5');disc(x+126,y,3,'#142c3b');
+ }
+ box(x+239,100,26,66,'#9b5126',7,'#ffbd6c',2);
+ for(let j=116;j<151;j+=8)line(x+245,j,x+259,j,'#f6b76c',3);
+ if(!done){
+  const a=x+275, b=a+20+run.speed*2;
+  if(b<593){
+   line(a,133,b,133,mint,4);line(b-11,125,b,133,mint,4);line(b-11,141,b,133,mint,4);
+  }
+ }
+ label(Math.round((1-p)*100)+'% IN FIELD',20,251,mint);
+ label(done?'LOOP CLEAR':(live?'PULLING   ':'SET SPEED   ')+run.speed+' cm/s',661,251,ivory,'right');
+ scope(t,live);
+}
+function controls(){
+ const busy=mode==='running'||mode==='replay';
+ tune.disabled=busy;
+ $('less').disabled=busy||+tune.value<=+tune.min;
+ $('more').disabled=busy||+tune.value>=+tune.max;
+ $('pull').textContent=({ready:'Pull loop →',running:'Stop & rewind',replay:'Skip replay →',done:'Pull again →'})[mode];
+ $('phase').textContent=({ready:'Ready',running:'Sending',replay:'Replay',done:run.hit?'Locked':'Miss'})[mode];
+ $('feedback').classList.toggle('win',mode==='done'&&run.hit);
+}
+function ready(){
+ cancelAnimationFrame(frame);
+ if(mode==='done')previous=run;
+ mode='ready';run=model(+tune.value);
+ $('tuneValue').textContent=second?run.field.toFixed(2)+' T':run.speed+' cm/s';
+ tune.setAttribute('aria-valuetext',$('tuneValue').textContent);
+ $('feedback').textContent=previous?'Compare the dashed trace with your next pulse.':
+  second?'The motor takes 3 s. Change the field until the pulse reaches the amber line.':'Adjust the speed, then pull. Aim for the amber line on the time axis.';
+ controls();draw(0);
+}
+function select(next){
+ second=next;mode='ready';previous=null;
+ $('timing').setAttribute('aria-pressed',!second);
+ $('strength').setAttribute('aria-pressed',second);
+ $('linkA').hidden=second;$('linkB').hidden=!second;$('solution').open=false;
+ $('goal').innerHTML=second?'Wake the relay with a <strong>5.0 mV</strong> pulse. The loop now clears the field in <strong>3.00 s</strong>.':'Wake the relay. Pull the loop out of the field to send a pulse lasting <strong>2.00 s</strong>.';
+ $('label').textContent=second?'Magnetic field':'Pull speed';
+ $('fixed').textContent=second?'Fixed speed · 10 cm/s':'Fixed field · 0.40 T';
+ tune.min=second?10:6;tune.max=second?50:30;tune.value=second?40:10;
+ $('problem').textContent=second?'The flux through a wire loop falls uniformly to zero in 3 s, inducing an EMF of 5 mV. What was the initial flux?':'The magnetic flux through a wire loop drops uniformly from 24 mWb to zero in 2 s. Find the magnitude of the induced EMF.';
+ $('math').textContent=second?'Φ₀ = |EMF| × Δt = 5 mV × 3 s = 15 mWb = 0.015 Wb':'|EMF| = |ΔΦ| / Δt = 24 mWb / 2 s = 12 mV = 0.012 V';
+ $('reason').textContent=second?'The area under the pulse gives the lost flux. In this model the loop covers 0.060 m², so a field of 0.25 T gives 15 mWb.':'The same flux change in less time gives a taller pulse. In this model a 30 cm loop clears the field in 2 s at 15 cm/s. After the loop clears, the flux stops changing and the EMF vanishes.';
+ ready();
+}
+function finish(){
+ cancelAnimationFrame(frame);mode='done';controls();draw(run.duration);
+ $('feedback').textContent=run.hit?
+  second?'Relay locked! At 5 mV for 3 s, the flux fell by 15 mWb.':'Relay locked! The 2 s pulse peaked at 12 mV. Try Strength next.':
+  second?(run.voltage>5?'Too strong. Reduce the field for a smaller flux change.':'Too weak. Increase the field for a larger flux change.'):
+  run.duration>2?'Too long. Speed up to shorten the pulse.':'Too short. Slow down to stretch the pulse.';
+}
+function tick(now){
+ const f=Math.min(1,Math.max(0,(now-start)/(mode==='replay'?1800:run.duration*1000)));
+ if(f<1){draw(run.duration*f);frame=requestAnimationFrame(tick);return}
+ if(mode==='running'&&run.hit&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  mode='replay';start=now;controls();
+  $('feedback').textContent='Matched! Replay · Flux falls steadily while the pulse stays level.';
+  draw(0);frame=requestAnimationFrame(tick);
+ }else finish();
+}
+function pull(){
+ if(mode==='running'){ready();return}
+ if(mode==='replay'){finish();return}
+ if(mode==='done')previous=run;
+ mode='running';start=performance.now();controls();draw(0);
+ $('feedback').textContent='Watch the green area shrink. The meter tracks how fast flux changes.';
+ frame=requestAnimationFrame(tick);
+}
+$('timing').onclick=()=>select(false);
+$('strength').onclick=()=>select(true);
+$('retry').onclick=()=>select(second);
+$('pull').onclick=pull;
+$('machine').onclick=pull;
+tune.oninput=ready;
+$('less').onclick=()=>{tune.stepDown();ready()};
+$('more').onclick=()=>{tune.stepUp();ready()};
+$('solution').ontoggle=()=>{if($('solution').open)$('solution').scrollIntoView({block:'nearest'})};
+select(false);
+</script>
+</body>
+</html>

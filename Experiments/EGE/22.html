@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Photon Brake · 22 Quanta</title>
+<style>
+:root{color-scheme:dark;--navy:#101e2c;--panel:#172c3e;--line:#365166;--mint:#79f1ce;--ivory:#fff5df;--amber:#ffc268;--muted:#b0c5d4;--beam:#ff7569;font-family:"Segoe UI",system-ui,sans-serif;color:var(--ivory);background:var(--navy);font-size:15px}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:1160px;margin:auto;padding:18px clamp(12px,2.2vw,30px) 24px}
+header,.row,.buttons,.controls,.hud,.goal,.foot,.read{display:flex;align-items:center}
+header,.row,.goal,.foot{justify-content:space-between;gap:12px}
+header{margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:13px}
+.brand svg{width:53px;height:53px}
+.eyebrow,.mono,button,a,output,svg text{font-variant-numeric:tabular-nums}
+.eyebrow,.mono,output,svg text{font-family:Consolas,"Courier New",monospace}
+.eyebrow{letter-spacing:1.5px;font-weight:700;font-size:12px;text-transform:uppercase;color:var(--muted)}
+.mint,.brand .eyebrow{color:var(--mint)}
+.amber{color:var(--amber)}
+h1{font-size:30px;letter-spacing:-.8px;line-height:1.1;margin:3px 0 0}
+button,summary,input{cursor:pointer}
+button{border:1px solid var(--line);border-radius:8px;padding:9px 15px;color:var(--ivory);font:600 14px "Segoe UI",sans-serif;background:#213b50;min-height:38px;white-space:nowrap}
+button:hover,summary:hover{background:#2c4d63}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.buttons{padding:4px;background:#0a1722;gap:4px;border:1px solid #29465b;border-radius:11px}
+.buttons button{background:transparent;border-color:transparent;color:var(--muted)}
+.buttons button:hover{color:white;background:#1b3549}
+.buttons button[aria-pressed=true]{background:#204442;color:var(--mint);border-color:#407669}
+.goal{margin:0 0 12px;flex-wrap:wrap;gap:5px 18px}
+h2{margin:0;font-size:clamp(17px,2vw,22px);letter-spacing:-.3px;font-weight:600}
+.goal span{font-size:14px;color:var(--muted)}
+.panel,details{background:var(--panel);border-radius:14px;border:1px solid var(--line)}
+.panel{overflow:hidden;box-shadow:0 12px 36px #06131f38}
+.scene{position:relative;background:#0b1824}
+.scene svg{display:block;width:100%;height:auto}
+svg text{font-size:14px;fill:var(--muted)}
+svg .tag{letter-spacing:1.4px;font-weight:700;font-size:13px}
+svg .ivory{fill:var(--ivory)}
+svg .gold{fill:var(--amber)}
+svg .green{fill:var(--mint)}
+#skip{position:absolute;right:12px;bottom:9px;color:var(--mint);background:#162e40}
+.hud{border-top:1px solid var(--line);border-bottom:1px solid var(--line);min-height:72px;padding:10px 20px;gap:20px;background:#132637}
+.read{gap:17px;flex-shrink:0}
+.read strong{font-size:24px;min-width:114px;display:block;text-align:right}
+.outcome{border-left:1px solid var(--line);padding-left:19px;flex:1}
+.outcome strong{font-size:16px}
+.outcome div{margin-top:2px;color:var(--muted);font-size:14px}
+#history{font-size:13px;text-align:right;line-height:1.55;color:var(--muted)}
+.controls{gap:24px;padding:16px 20px}
+.frequency{flex:1;min-width:0}
+label{font-weight:600}
+output{font-size:22px;color:var(--mint);font-weight:700}
+#energy{font-size:15px;color:var(--ivory);font-weight:400}
+.adjust{display:flex;align-items:center;gap:12px;margin-top:7px}
+.adjust button{font-size:20px;width:39px;padding:0}
+.track{flex:1}
+input[type=range]{width:100%;margin:0;display:block;height:28px;appearance:none;background:transparent}
+input::-webkit-slider-runnable-track{height:7px;border-radius:6px;background:linear-gradient(90deg,#bf6565,#fb5d4b,#ffbb49,#cdd956,#52d6a4,#44ccf0,#8288ff,#bc8beb)}
+input::-webkit-slider-thumb{appearance:none;width:19px;height:19px;border-radius:50%;background:#0c1d2e;border:4px solid var(--ivory);margin-top:-6px;box-shadow:0 1px 7px #000}
+input::-moz-range-track{height:7px;border-radius:6px;background:linear-gradient(90deg,#bf6565,#fb5d4b,#ffbb49,#cdd956,#52d6a4,#44ccf0,#8288ff,#bc8beb)}
+input::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#0c1d2e;border:4px solid var(--ivory)}
+.scale{color:var(--muted);font-size:12px;line-height:1}
+.actions{display:flex;align-items:center;gap:10px}
+#fire{background:var(--mint);color:#0d2a2b;border-color:var(--mint);padding:14px 21px;font-size:17px;display:flex;align-items:center;gap:10px}
+#fire:hover{background:#a1ffe3}
+#reset{height:50px}
+details{margin-top:12px;background:#142739}
+summary{border-radius:13px;font-weight:600;padding:13px 18px}
+summary::marker{color:var(--mint)}
+.solution{padding:0 19px 12px;line-height:1.5}
+.solution p{margin:9px 0}
+.steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.steps div{background:#0c1d2b;padding:14px;border-radius:9px}
+.steps b{color:var(--mint)}
+.steps .mono{color:var(--amber);font-size:15px}
+.foot{padding:10px 3px 0}
+small,.foot{color:var(--muted);font-size:13px}
+a{color:var(--mint);text-underline-offset:3px}
+@media(max-width:890px){
+.controls{gap:12px;padding:14px}.hud{gap:12px;padding:10px 14px}.read{display:block}.read strong{text-align:left;font-size:20px}.outcome{padding-left:12px}.actions{gap:6px}#fire{padding:14px}header{flex-wrap:wrap}
+}
+@media(max-width:740px){
+main{padding:12px}.controls,.foot{align-items:stretch;flex-direction:column}.actions{justify-content:center}#fire{flex:1;justify-content:center}.steps{grid-template-columns:1fr}.buttons button{font-size:13px;padding:6px 8px}.hud{flex-wrap:wrap}.outcome{min-width:175px}#history{text-align:left;font-size:12px}.row{flex-wrap:wrap}.scene{overflow-x:auto}.scene svg{min-width:700px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">
+<svg viewBox="0 0 56 56" aria-hidden="true">
+<rect x="1" y="1" width="54" height="54" rx="15" fill="#203d48" stroke="#446375"/>
+<path d="M7 28q4-19 8 0t8 0t8 0h10" fill="none" stroke="#79f1ce" stroke-width="3" stroke-linecap="round"/>
+<circle cx="43" cy="28" r="5" fill="#ffc268"/><path d="M43 13v5m0 20v5" stroke="#ffc268" stroke-width="2"/>
+</svg>
+<div><div class="eyebrow">22 &nbsp;/&nbsp; Quanta</div><h1>Photon Brake</h1></div>
+</div>
+<div role="group" aria-label="Electric field preset" class="buttons">
+<button id="source" aria-pressed="true">Source · 100 V/m</button>
+<button id="strong" aria-pressed="false">Stronger field · 150 V/m</button>
+</div>
+</header>
+<div class="goal"><h2>Turn the electron around at <b class="amber">8.7 mm</b>.</h2><span>Tune the light and fire. Aim within ±0.05 mm.</span></div>
+<section class="panel" aria-label="Photoelectric experiment">
+<div class="scene">
+<svg viewBox="0 0 1000 246" role="img" aria-labelledby="title desc">
+<title id="title">Photoelectric stopping distance</title>
+<desc id="desc">Light hits a metal surface at zero. The fastest electron travels right along the electric field. The force points left. The target is 8.7 millimetres from the surface.</desc>
+<defs>
+<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse" x="2" y="2">
+<path d="M28 0H0V28" fill="none" stroke="#234159" stroke-width=".8"/>
+</pattern>
+<pattern id="stripe" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+<path d="M0 0V7" stroke="#6e99ad" stroke-width="3"/>
+</pattern>
+<linearGradient id="metal"><stop stop-color="#314d61"/><stop offset=".6" stop-color="#6e8ba0"/><stop offset="1" stop-color="#a7c0cd"/></linearGradient>
+<linearGradient id="body" x2="0" y2="1"><stop stop-color="#354e62"/><stop offset=".25" stop-color="#7796a9"/><stop offset=".52" stop-color="#345568"/><stop offset="1" stop-color="#172e42"/></linearGradient>
+<radialGradient id="light"><stop stop-color="#214c60" stop-opacity=".35"/><stop offset="1" stop-color="#214c60" stop-opacity="0"/></radialGradient>
+<filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4"/></filter>
+<g id="fieldArrow" fill="none" stroke="#598299" stroke-width="1.6"><path d="M0 0h39m-6-5 6 5-6 5"/></g>
+<g id="line"><use href="#fieldArrow"/><use href="#fieldArrow" x="112"/><use href="#fieldArrow" x="224"/><use href="#fieldArrow" x="336"/><use href="#fieldArrow" x="448"/><use href="#fieldArrow" x="560"/><use href="#fieldArrow" x="672"/></g>
+</defs>
+<rect width="1000" height="246" fill="url(#grid)"/>
+<ellipse cx="335" cy="136" rx="500" ry="175" fill="url(#light)"/>
+<g opacity=".68"><use href="#line" x="222" y="103"/><use href="#line" x="222" y="179"/></g>
+<g transform="translate(735 32)">
+<path d="M0 0h54m-7-6 7 6-7 6" fill="none" stroke="#a4c5da" stroke-width="2"/>
+<text x="68" y="5" class="ivory" id="fieldText">Field 100 V/m</text>
+<path d="M54 28H0m7-6-7 6 7 6" fill="none" stroke="#79f1ce" stroke-width="2"/>
+<text x="68" y="33" class="green">Force on electron</text>
+</g>
+<g transform="translate(86 142) rotate(-32)">
+<path id="beam" d="M0 0H174" fill="none" stroke="var(--beam)" opacity=".14" stroke-width="16" filter="url(#glow)"/>
+<path id="wave" fill="none" stroke="var(--beam)" stroke-width="2.3" opacity=".9"/>
+<g transform="translate(167)">
+<rect x="18" y="-12" width="40" height="24" rx="5" fill="url(#body)" stroke="#738d9f"/>
+<rect x="7" y="-16" width="34" height="32" rx="5" fill="url(#body)" stroke="#7c9bae"/>
+<path d="M16-14V14M22-14V14M28-14V14" stroke="#102334" stroke-width="3"/>
+<rect x="0" y="-12" width="9" height="24" rx="2" fill="#294458" stroke="#7197af"/>
+<rect x="-3" y="-9" width="5" height="18" rx="2" fill="var(--beam)"/>
+</g>
+<g id="pulse" visibility="hidden"><circle r="12" fill="var(--beam)" filter="url(#glow)"/><circle r="6" fill="#fff5df"/></g>
+</g>
+<text x="303" y="33" class="tag">PHOTON</text>
+<text id="beamValue" x="303" y="54" fill="currentColor" style="fill:var(--beam)">420 THz</text>
+<text x="23" y="33" class="tag">METAL</text>
+<text x="23" y="54" class="ivory">1.89 eV</text>
+<path d="M57 62V78" stroke="#7893a4"/>
+<rect x="36" y="80" width="49" height="121" rx="6" fill="#244052" stroke="#446479"/>
+<rect x="42" y="86" width="17" height="109" fill="url(#stripe)"/>
+<rect x="61" y="80" width="25" height="121" rx="3" fill="url(#metal)"/>
+<path d="M85 80V201" stroke="#f5edd7" stroke-width="3"/>
+<g fill="#23394c" stroke="#95aebe"><circle cx="72" cy="92" r="4"/><circle cx="72" cy="189" r="4"/></g>
+<path d="M86 142H958" stroke="#527184" stroke-width="1.4" stroke-dasharray="4 5"/>
+<g transform="translate(573.2)">
+<rect x="-2.8" y="66" width="5.6" height="135" fill="#ffc268" opacity=".3"/>
+<path d="M0 64V202" stroke="#ffc268" stroke-dasharray="5 4" stroke-width="1.6"/>
+<path d="M-8 63H8L0 72Z M-8 202H8L0 193Z" fill="#ffc268"/>
+<rect x="-58" y="14" width="116" height="44" rx="8" fill="#3a3126" stroke="#936e40"/>
+<text text-anchor="middle" y="31" class="tag gold">TARGET</text>
+<text text-anchor="middle" y="49" class="gold" style="font-weight:700;font-size:16px">8.70 mm</text>
+<path id="gate" d="M-9 121h-6v42h6M9 121h6v42H9" fill="none" stroke="#ffc268" stroke-width="2.5"/>
+</g>
+<path id="ruler" stroke="#7393a8" fill="none"/>
+<g id="numbers" text-anchor="middle"></g>
+<text x="957" y="234" class="ivory">mm</text>
+<circle id="impact" cx="86" cy="142" r="15" fill="none" stroke="var(--beam)" stroke-width="3" opacity="0"/>
+<path id="trace" fill="none" stroke="#79f1ce" stroke-width="3" opacity=".8"/>
+<g id="stop" visibility="hidden"><path d="M0 154v46" stroke="#79f1ce" stroke-dasharray="3 3" stroke-width="2"/><path d="M0 136l6 6-6 6-6-6Z" fill="#79f1ce"/></g>
+<g id="electron" visibility="hidden"><circle r="15" fill="#79f1ce" opacity=".42" filter="url(#glow)"/><circle r="9" fill="#79f1ce" stroke="#e1fff7" stroke-width="1.5"/><path d="M-4 0h8" stroke="#0a2632" stroke-width="2.5"/></g>
+</svg>
+<button id="skip" hidden>Skip replay</button>
+</div>
+<div class="hud">
+<div class="read"><div class="eyebrow">Last turn</div><strong id="distance" class="mono mint">— mm</strong></div>
+<div class="outcome">
+<strong id="status" role="status" aria-live="polite" aria-atomic="true" aria-describedby="hint distance">Ready to fire</strong>
+<div id="hint">Try the red light first. Will an electron escape?</div>
+</div>
+<div id="history" class="mono">0 shots</div>
+</div>
+<div class="controls">
+<div class="frequency">
+<div class="row"><label for="freq">Light frequency</label><div><output for="freq" id="freqValue">420 THz</output> <span class="mono" id="energy">· 1.733 eV</span></div></div>
+<div class="adjust">
+<button id="minus" aria-label="Decrease frequency by one terahertz">−</button>
+<div class="track">
+<input type="range" min="380" max="800" step="1" value="420" id="freq">
+<div class="row mono scale"><span>380 THz</span><span>590</span><span>800 THz</span></div>
+</div>
+<button id="plus" aria-label="Increase frequency by one terahertz">+</button>
+</div>
+</div>
+<div class="actions">
+<button id="fire"><svg aria-hidden="true" width="19" height="20" viewBox="0 0 20 20"><path d="M11 1 3 12h6l-1 7 9-12h-6Z" fill="currentColor"/></svg>Fire photon</button>
+<button id="reset">Reset</button>
+</div>
+</div>
+</section>
+<details id="work">
+<summary>Source problem &amp; worked solution</summary>
+<div class="solution">
+<p><b>FIPI 19794E · English paraphrase.</b> Monochromatic light frees electrons from a metal with a work function of 1.89 eV. The fastest electrons enter a uniform 100 V/m electric field along the field lines and travel 8.7 mm before stopping. What is the frequency of the light?</p>
+<div class="steps">
+<div><b>1 &nbsp; Find the braking energy</b>
+<p>The electron has negative charge. The field pushes it back until its kinetic energy reaches zero.</p>
+<span class="mono">E d = 100 V/m × 0.0087 m<br>= 0.87 V<br>Kₘₐₓ = e E d = 0.87 eV</span></div>
+<div><b>2 &nbsp; Add the escape energy</b>
+<p>One photon must supply the work function W. The fastest electron takes the remaining energy.</p>
+<span class="mono">hν = W + Kₘₐₓ<br>= 1.89 eV + 0.87 eV<br>= 2.76 eV</span></div>
+<div><b>3 &nbsp; Find the frequency</b>
+<p>Use 1 eV ≈ 1.6 × 10⁻¹⁹ J and Planck’s constant h ≈ 6.6 × 10⁻³⁴ J·s.</p>
+<span class="mono">ν = (4.416 × 10⁻¹⁹ J) / h<br>≈ 6.69 × 10¹⁴ Hz<br>≈ 669 THz</span></div>
+</div>
+<p><b>Try the stronger field.</b> At 150 V/m, braking over 8.7 mm takes 1.305 eV. The required photon energy rises to 3.195 eV, or about 775 THz.</p>
+<small>Independent calculation. The simulation uses the rounded constants above. It shows one maximum-energy electron in slow motion. Beam colors are illustrative. The tolerance and 150 V/m trial are game settings.</small>
+</div>
+</details>
+<footer class="foot"><span>1 THz = 10¹² Hz &nbsp; · &nbsp; On the slider, arrows fine-tune and Space fires.</span><a href="https://ege.fipi.ru/bank/index.php?proj=BA1F39653304A5B041B656915DC36B38&amp;qid=19794E" rel="noopener noreferrer" target="_blank">FIPI 19794E ↗</a></footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const freq = $('freq'), workFunction = 1.89, target = 8.7, tolerance = 0.05;
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+let field = 100, shots = 0, frame = 0, last = null;
+const position = d => 86 + 56*d;
+const show = (id, yes) => $(id).setAttribute('visibility',yes?'visible':'hidden');
+const place = (id,x,y=0) => $(id).setAttribute('transform','translate('+x+' '+y+')');
+const fixed = (n,p=3) => (n+1e-10).toFixed(p);
+function model(nu,E){
+  const photon = 6.6e-34 * nu * 1e12 / 1.6e-19;
+  const kinetic = photon - workFunction;
+  const distance = kinetic>0 ? 1000*kinetic/E : null;
+  return {nu,E,photon,kinetic,distance,hit:distance!==null && Math.abs(distance-target)<=tolerance+1e-10};
+}
+let ticks='M86 202H926';
+for(let i=0;i<=75;i++){
+  const x = position(i/5);
+  ticks+='M'+x+' 202v'+(i%5===0?12:5);
+  if(i%5===0){
+    const number=document.createElementNS('http://www.w3.org/2000/svg','text');
+    number.setAttribute('x',x);
+    number.setAttribute('y',234);
+    number.textContent=i/5;
+    $('numbers').appendChild(number);
+  }
+}
+$('ruler').setAttribute('d',ticks);
+function tune(){
+  if(frame && last) finish(last);
+  const n=+freq.value;
+  const data=model(n,field);
+  $('freqValue').textContent=n+' THz';
+  freq.setAttribute('aria-valuetext',n+' terahertz');
+  $('energy').textContent='· '+fixed(data.photon)+' eV';
+  $('beamValue').textContent=n+' THz';
+  $('minus').disabled=n===380;
+  $('plus').disabled=n===800;
+  const hue=Math.max(0,Math.min(272,(n-440)*.8));
+  document.documentElement.style.setProperty('--beam','hsl('+hue+' 96% 72%)');
+  let path='M0 0';
+  for(let i=1;i<=164;i++) path+='L'+i+' '+(7*Math.sin(2*Math.PI*i*n/17000)).toFixed(2);
+  $('wave').setAttribute('d',path);
+  if(!last) $('hint').textContent=n===420?'Try the red light first. Will an electron escape?':'Fire to see how far the fastest electron travels.';
+}
+function message(title,detail,color=''){
+  $('status').textContent=title;
+  $('status').className=color;
+  $('hint').textContent=detail;
+}
+function clearFlight(){
+  cancelAnimationFrame(frame);
+  frame=0;
+  $('skip').hidden=true;
+  ['impact','electron','stop','pulse'].forEach(id=>show(id,false));
+  $('trace').setAttribute('d','');
+  $('gate').setAttribute('stroke','#ffc268');
+}
+function reset(keepFrequency=false){
+  clearFlight();
+  last=null;
+  shots=0;
+  if(!keepFrequency) freq.value=420;
+  $('distance').textContent='— mm';
+  $('history').textContent='0 shots';
+  message('Ready to fire','');
+  tune();
+}
+function preset(E){
+  if(field===E) return;
+  field=E;
+  $('source').setAttribute('aria-pressed',String(field===100));
+  $('strong').setAttribute('aria-pressed',String(field===150));
+  $('fieldText').textContent='Field '+field+' V/m';
+  reset(true);
+  message('Same light, new field','Fire again at '+freq.value+' THz to compare the stopping distance.');
+}
+function trace(x){
+  $('trace').setAttribute('d','M86 142H'+x);
+}
+function mark(result){
+  const x=position(result.distance);
+  place('stop',x);
+  show('stop',true);
+  trace(x);
+  if(result.hit) $('gate').setAttribute('stroke','#79f1ce');
+}
+function finish(result){
+  clearFlight();
+  const {nu,photon,kinetic,distance,hit}=result;
+  $('distance').textContent=distance===null?'— mm':fixed(distance)+' mm';
+  if(distance===null){
+    message('No electron escaped',fixed(photon)+' eV falls below 1.89 eV. Raise the frequency.','amber');
+    return;
+  }
+  mark(result);
+  if(hit){
+    message('Target reached!',nu+' THz gave the electron '+fixed(kinetic)+' eV. Try the other field.','mint');
+  } else {
+    const short=distance<target;
+    message(short?'Turned too soon':'Passed the target',fixed(Math.abs(distance-target))+' mm '+(short?'short. Raise':'too far. Lower')+' the frequency and fire again.','amber');
+  }
+}
+function flight(result,replay=false){
+  const {distance,hit,kinetic}=result;
+  const start=performance.now();
+  const travelTime=distance===null?0:Math.max(200,620*Math.sqrt(distance/target*100/result.E))*(replay?1.8:1);
+  const arrival=replay?0:360;
+  const dwell=220;
+  if(replay){
+    $('skip').hidden=false;
+    message('Target reached!  ·  Slow replay','The field takes energy from the outgoing electron.','mint');
+  }
+  function animate(now){
+    const elapsed=Math.max(0,now-start);
+    const t=elapsed-arrival;
+    show('pulse',t<0);
+    if(t<0){
+      place('pulse',164*(1-elapsed/arrival));
+    } else {
+      show('impact',t<220 && !replay);
+      $('impact').setAttribute('r',6+Math.min(t,220)*.12);
+      $('impact').setAttribute('opacity',Math.max(0,1-t/220));
+      if(distance===null){
+        if(t>=225) return finish(result);
+      } else {
+        const outward=Math.min(1,t/travelTime);
+        const back=Math.max(0,(t-travelTime-dwell)/travelTime);
+        const fraction=back>0 ? 1-back*back : outward*(2-outward);
+        const x=position(distance*Math.max(0,fraction));
+        show('electron',true);
+        place('electron',x,142);
+        if(outward<1) trace(x);
+        else {
+          mark(result);
+          $('distance').textContent=fixed(distance)+' mm';
+        }
+        if(replay){
+          $('hint').textContent=back>0?'The force pulls the electron back toward the metal.':
+            'Kinetic energy  '+fixed(kinetic*(1-outward)**2)+' eV'+(outward===1?' · Momentarily at rest':'');
+        }
+        if(back>=1){
+          if(hit && !replay && !reduced.matches){
+            clearFlight();
+            flight(result,true);
+            return;
+          }
+          return finish(result);
+        }
+      }
+    }
+    frame=requestAnimationFrame(animate);
+  }
+  frame=requestAnimationFrame(animate);
+}
+function fire(){
+  clearFlight();
+  last=model(+freq.value,field);
+  shots++;
+  $('history').textContent='Shot '+shots+' · '+last.nu+' THz';
+  $('distance').textContent='— mm';
+  message('Photon in flight','Watch where the electron reverses direction.');
+  if(reduced.matches) finish(last);
+  else flight(last);
+}
+$('source').onclick=()=>preset(100);
+$('strong').onclick=()=>preset(150);
+$('reset').onclick=()=>reset();
+$('skip').onclick=()=>{finish(last);$('fire').focus()};
+$('fire').onclick=fire;
+freq.oninput=tune;
+for(const [id,step] of [['minus',-1],['plus',1]]){
+  $(id).onclick=()=>{freq.value=+freq.value+step;tune()};
+}
+document.addEventListener('keydown',event=>{
+  if(event.code!=='Space'||event.altKey||event.ctrlKey||event.metaKey||event.target.closest('button,summary,a')) return;
+  event.preventDefault();
+  if(!event.repeat) fire();
+});
+reset();
+</script>
+</body>
+</html>

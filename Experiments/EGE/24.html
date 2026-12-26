@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'">
+<title>Wire gauge · Measurements</title>
+<style>
+:root{color-scheme:dark;--navy:#101e2c;--ink:#0a1723;--paper:#fff4db;--mint:#77efd2;--gold:#ffbe62;--muted:#aec5d1;--line:#345060;--panel:#172b3b;--mono:Consolas,'Courier New',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:var(--paper);font:16px/1.4 'Segoe UI',Arial,sans-serif}
+main{max-width:1140px;margin:auto;padding:18px clamp(14px,2.3vw,30px)}
+h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-1px;line-height:1.1;margin-top:2px}
+h2{font-size:17px}button,summary,a,input{font:inherit;cursor:pointer}
+button{border:1px solid var(--line);border-radius:9px;background:#1b3345;color:var(--paper);padding:10px 15px;font-size:15px;font-weight:600}
+button:hover:not(:disabled),summary:hover{background:#244354}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid white;outline-offset:3px}
+header,.brand,.tools,.row,.winder,.foot,.adjust{display:flex;align-items:center;gap:12px}
+header,.row,.foot{justify-content:space-between}
+.tag{font-size:11.5px;letter-spacing:1.55px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.mint,.brand .tag,a{color:var(--mint)}.amber{color:var(--gold)}
+.presets{display:flex;gap:4px;padding:4px;background:var(--ink);border:1px solid var(--line);border-radius:12px}
+.presets button{background:transparent;border:0;padding:9px 14px;border-radius:8px;color:var(--muted)}
+.presets button[aria-pressed=true]{background:var(--mint);color:var(--ink)}
+.presets button[aria-pressed=true]:hover{background:#a1fce7}
+#retry{display:flex;align-items:center;gap:7px}
+.goal{margin:16px 0 14px;font-size:17px;color:#d7e6ea}.goal strong{color:var(--paper)}.goal b{color:var(--mint);white-space:nowrap}
+.game{display:grid;grid-template-columns:minmax(0,2.05fr) minmax(318px,1fr);gap:16px}
+.bench,.meter,.fold{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
+.bench{display:flex;flex-direction:column}
+.field{flex:1;display:grid;align-items:center;background:radial-gradient(ellipse at 48% 47%,#1b3947,#0b1b28 80%)}
+#instrument{display:block;width:100%;touch-action:none;user-select:none;cursor:crosshair;overflow:visible;font-family:var(--mono)}
+.jaw{cursor:ew-resize;outline:none}
+.jaw:hover .grip,.jaw:focus-visible .grip,.jaw.held .grip{stroke:#fff;stroke-width:3}
+.jaw.held{cursor:grabbing}
+.winder{min-height:90px;border-top:1px solid var(--line);padding:12px 20px;gap:18px}
+.setting{min-width:113px}.setting b{display:block;font-size:23px;line-height:1.3;font-variant-numeric:tabular-nums}
+.adjust{flex:1;justify-content:space-between;min-width:0}
+.adjust button{width:39px;height:39px;flex:none;padding:0;font-size:23px;font-weight:400}
+.track{flex:1;position:relative;min-width:0;height:43px}
+input[type=range]{margin:0;width:100%;height:24px;accent-color:var(--mint)}
+.ticks{display:flex;justify-content:space-between;color:var(--muted);font:13px var(--mono);position:absolute;bottom:0;width:100%;pointer-events:none;padding:0 3px}
+.meter{padding:19px 21px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.led{width:8px;height:8px;display:inline-block;background:currentColor;border-radius:50%;margin-right:7px;box-shadow:0 0 12px currentColor}
+.state{font-size:14px;font-weight:600}
+.edges{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.edge{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#102332}
+.edge b{display:block;font:600 21px/1.35 var(--mono);color:var(--paper)}
+.edge span{font-size:14px}
+.edge .label{font-size:12px;text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.span{font-size:15px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:13px}
+.span b{color:var(--paper);font:600 17px var(--mono)}
+#diameter{font:600 clamp(23px,2.4vw,28px)/1.3 var(--mono);letter-spacing:-1px;margin-top:4px;white-space:nowrap}
+.precision{font-size:14px;color:var(--muted)}
+.precision b{font:600 16px var(--mono)}
+.scale{height:11px;background:#091825;position:relative;margin:13px 0 7px;border-radius:3px}
+#zone,#fill{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+#zone{background:#214f4d}
+#fill{height:5px;top:3px;background:currentColor;transition:width .18s}
+#mark{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--mint)}
+.scaleLabels{font:12px var(--mono)}
+.feedback{background:#102331;border-radius:9px;padding:10px 12px;font-size:14px;min-height:61px;border-left:3px solid var(--gold);display:flex;align-items:center}
+.success .feedback{border-color:var(--mint);background:#143b3c;color:#b3ffea}
+.flash{animation:flash .6s ease-out}
+@keyframes flash{0%{box-shadow:inset 0 0 0 2px var(--mint),inset 0 0 30px #77efd230}100%{box-shadow:inset 0 0 0 0 transparent}}
+.foot{margin-top:14px}.fold{flex:1;border-radius:11px;align-self:flex-start}
+summary{list-style:none;padding:13px 17px;font-weight:600;display:flex;align-items:center;gap:9px;font-size:15px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';margin-left:auto;font:22px/1 var(--mono);color:var(--mint)}
+details[open] summary::after{content:'−'}
+.foot a{display:flex;align-items:center;gap:6px;align-self:flex-start;font-size:14px;font-weight:600;text-underline-offset:4px;padding:14px 5px;white-space:nowrap}
+.solution{padding:0 18px 17px;line-height:1.5;color:#dbebef}
+.solution p{margin-top:10px}
+.math{background:var(--ink);padding:12px;border-radius:9px;color:var(--mint);font:16px/1.65 var(--mono)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:950px){.game{gap:10px;grid-template-columns:minmax(0,1fr) 300px}.meter{padding:14px;gap:11px}.winder{gap:10px;padding:12px}.adjust{gap:6px}.setting{min-width:95px}.setting b{font-size:20px}.tools{gap:6px}.presets button{padding-inline:10px}.goal{font-size:16px}}
+@media(max-width:790px){header{flex-wrap:wrap}.game{grid-template-columns:1fr}.meter{display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:20px}.meter>.row:first-child,.feedback{grid-column:1/-1}.span{border:0;padding:0;flex-wrap:wrap}.feedback{min-height:44px}.tools{flex-wrap:wrap}.foot{flex-wrap:wrap}.fold{min-width:240px}.setting{min-width:80px}.tag{letter-spacing:1px}.ticks span:nth-child(even){visibility:hidden}}
+@media(max-width:545px){.meter{display:flex;align-items:stretch}.winder{flex-wrap:wrap}.adjust{flex-basis:100%}.setting{display:flex;gap:10px;align-items:center}.presets button,#retry{font-size:13px;padding:8px}.goal{margin:12px 0}.foot{gap:2px}.foot a{padding:8px}main{padding:12px}.brand svg{width:40px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 52 52" width="52" height="52" aria-hidden="true">
+   <rect x=".5" y=".5" width="51" height="51" rx="14" fill="#173747" stroke="#375768"/>
+   <g transform="rotate(-32 26 26)" fill="none" stroke-linecap="round">
+    <path stroke="#77efd2" stroke-width="6" d="M8 26H44"/>
+    <path stroke="#ffbe62" stroke-width="3.3" d="M15 18V34M22 18V34M29 18V34M36 18V34"/>
+   </g>
+  </svg>
+  <div><div class="tag">24 &nbsp;/&nbsp; Measurements</div><h1>Wire gauge</h1></div>
+ </div>
+ <div class="tools">
+  <div class="presets" role="group" aria-label="Source problem presets">
+   <button type="button" id="pencil" aria-pressed="true">Pencil · 20 turns</button>
+   <button type="button" id="ceramic" aria-pressed="false">Rheostat · 40 turns</button>
+  </div>
+  <button type="button" id="retry" title="Reset the selected source problem">
+   <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7a7 7 0 1 1 1 6M2 2v5h5"/></svg>Retry
+  </button>
+ </div>
+</header>
+<p class="goal" id="goal"><strong>Drag both jaws to the outer edges of the coil.</strong> Keep the uncertainty per turn at or below <b id="target">±0.05 mm</b>.</p>
+<div class="game">
+ <section class="bench" aria-label="Wire and ruler">
+  <div class="field">
+   <svg id="instrument" viewBox="0 0 720 346" role="group" aria-label="Movable measuring jaws over a millimetre ruler" aria-describedby="goal">
+    <defs>
+     <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#85abb8" stroke-opacity=".12"/><path d="M0 3V0H3" fill="none" stroke="#92bcc7" stroke-opacity=".3"/></pattern>
+     <linearGradient id="brass" x2="0" y2="1"><stop stop-color="#87401d"/><stop offset=".08" stop-color="#f49744"/><stop offset=".24" stop-color="#ffcc86"/><stop offset=".33" stop-color="#ffe5a6"/><stop offset=".39" stop-color="#ffb068"/><stop offset=".62" stop-color="#dd692d"/><stop offset=".85" stop-color="#833816"/><stop offset=".94" stop-color="#a44a1e"/><stop offset="1" stop-color="#5d2d1d"/></linearGradient>
+     <linearGradient id="patina"><stop stop-color="#471500" stop-opacity=".7"/><stop offset=".22" stop-color="white" stop-opacity=".18"/><stop offset=".6" stop-color="#ffa339" stop-opacity="0"/><stop offset="1" stop-color="#421608" stop-opacity=".78"/></linearGradient>
+     <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#4b6675"/><stop offset=".13" stop-color="#9db1b5"/><stop offset=".32" stop-color="#f4f6eb"/><stop offset=".55" stop-color="#a8b9b9"/><stop offset=".84" stop-color="#415765"/><stop offset="1" stop-color="#758c92"/></linearGradient>
+     <linearGradient id="china" x2="0" y2="1"><stop stop-color="#aabbb9"/><stop offset=".26" stop-color="#fff5df"/><stop offset=".59" stop-color="#d8ddcf"/><stop offset=".9" stop-color="#78909a"/><stop offset="1" stop-color="#415968"/></linearGradient>
+     <linearGradient id="rubber" x2="0" y2="1"><stop stop-color="#c76f54"/><stop offset=".26" stop-color="#ffb395"/><stop offset=".6" stop-color="#e68672"/><stop offset="1" stop-color="#8b423d"/></linearGradient>
+     <linearGradient id="ivory" x2="0" y2="1"><stop stop-color="#fff8e6"/><stop offset="1" stop-color="#e7d6b3"/></linearGradient>
+     <g id="turn"><rect width="11.25" height="109" rx="5.6" fill="url(#brass)"/><rect width="11.25" height="109" rx="5.6" fill="url(#patina)"/><path d="M3 11V6Q4 2 7 3" stroke="#ffd89d" stroke-width="1.4" fill="none"/></g>
+     <g id="post"><rect x="-11" y="95" width="22" height="99" rx="4" fill="url(#steel)"/><circle cy="144" r="16" fill="#233d4a" stroke="#b7c9c8" stroke-width="3"/><path d="M-6 150L6 138" stroke="#b7c9c8" stroke-width="4"/></g>
+    </defs>
+    <g aria-hidden="true">
+     <rect width="720" height="346" fill="url(#grid)"/>
+     <rect x="24" y="32" width="672" height="16" rx="8" fill="#091725" stroke="#395564"/>
+     <rect x="30" y="38" width="660" height="4" rx="2" fill="#526c77"/>
+     <rect x="38" y="184" width="629" height="14" rx="7" fill="#020d16" opacity=".45"/>
+     <g id="wood">
+      <rect x="14" y="105" width="49" height="78" rx="13" fill="url(#rubber)"/>
+      <path d="M90 105H626L706 144L626 183H90Z" fill="#da995b"/>
+      <path d="M90 105H626L706 144L90 122Z" fill="#ffdfa1"/>
+      <path d="M90 122H606L706 144L606 160H90Z" fill="#f3bf83"/>
+      <path d="M90 160H606L706 144L626 183H90Z" fill="#b77749"/>
+      <path d="M665 124L706 144L665 164L658 150L661 137Z" fill="#23333f"/>
+      <path d="M665 124L706 144L661 137Z" fill="#6a8088"/>
+      <path d="M90 105H626Q607 108 606 122H90Z" fill="#ffe695"/>
+      <path d="M90 122H606Q598 141 606 160H90Z" fill="#edab3f"/>
+      <path d="M90 160H606Q610 180 626 183H90Z" fill="#ac5c24"/>
+      <path d="M90 123H606" stroke="#ffcc63" stroke-width="3"/>
+      <rect x="52" y="102" width="48" height="84" rx="4" fill="url(#steel)"/>
+      <path d="M60 104V184M66 104V184M86 104V184M92 104V184" stroke="#304a58" opacity=".7" stroke-width="3"/>
+      <text x="556" y="148" font-size="20" font-weight="bold" fill="#7c471e">HB</text>
+     </g>
+     <g id="core" display="none">
+      <rect x="14" y="122" width="692" height="44" rx="8" fill="url(#steel)"/>
+      <rect x="78" y="101" width="564" height="86" rx="10" fill="url(#china)"/>
+      <rect x="61" y="93" width="33" height="102" rx="4" fill="url(#steel)"/>
+      <rect x="626" y="93" width="33" height="102" rx="4" fill="url(#steel)"/>
+      <use href="#post" x="50"/><use href="#post" x="670"/>
+     </g>
+     <g id="coil"></g>
+     <rect x="29" y="224" width="662" height="70" rx="7" fill="#060e16"/>
+     <rect x="29" y="220" width="662" height="69" rx="7" fill="url(#ivory)"/>
+     <path d="M31 223H689" stroke="white" stroke-width="2"/>
+     <g id="ticks" fill="#172735"></g>
+     <text x="44" y="253" font-size="15" text-anchor="middle" fill="#293d45" transform="rotate(-90 44 253)">mm</text>
+     <path id="bracket" fill="none" stroke="#b3cfd5" stroke-width="1.5"/>
+     <text id="spanTag" y="334" font-size="18" font-weight="bold" text-anchor="middle" fill="#fff4db"></text>
+    </g>
+    <g class="jaw" id="left" tabindex="0" role="slider" aria-label="Left jaw, millimetres" aria-describedby="hint" color="#77efd2"></g>
+    <g class="jaw" id="right" tabindex="0" role="slider" aria-label="Right jaw, millimetres" aria-describedby="hint" color="#ffbe62"></g>
+   </svg>
+  </div>
+  <div class="winder">
+   <label class="setting" for="turns"><span id="mode" class="tag">Source coil</span><b id="count">20 turns</b></label>
+   <div class="adjust">
+    <button id="less" aria-label="Unwind four turns">−</button>
+    <div class="track">
+     <input id="turns" type="range" min="4" max="40" step="4" value="20" aria-label="Turns of wire">
+     <div class="ticks" aria-hidden="true"><span>4</span><span>8</span><span>12</span><span>16</span><span>20</span><span>24</span><span>28</span><span>32</span><span>36</span><span>40</span></div>
+    </div>
+    <button id="more" aria-label="Wind four more turns">+</button>
+   </div>
+  </div>
+ </section>
+ <section id="meter" class="meter" aria-label="Live measurement">
+  <div class="row"><h2>Live reading</h2><span class="state amber" id="state"></span></div>
+  <div class="edges">
+   <div class="edge mint"><span class="label">Left jaw</span><b id="lval"></b><span id="lhint"></span></div>
+   <div class="edge amber"><span class="label">Right jaw</span><b id="rval"></b><span id="rhint"></span></div>
+  </div>
+  <div class="row span"><span>Jaw span</span><b id="span"></b></div>
+  <div><p class="tag">Wire diameter</p><div id="diameter"></div></div>
+  <div class="precision">
+   <div class="row"><span>Uncertainty per turn</span><b id="error"></b></div>
+   <div class="scale" aria-hidden="true"><span id="zone"></span><span id="fill"></span><span id="mark"></span></div>
+   <div class="row scaleLabels"><span class="mint" id="limit"></span><span>0.25 mm</span></div>
+  </div>
+  <div id="hint" class="feedback"></div>
+ </section>
+</div>
+<div class="foot">
+ <details class="fold" id="work">
+  <summary id="explain">Show worked solution</summary>
+  <div class="solution">
+   <p id="problem"></p>
+   <p>Each turn adds one diameter to the width. Assume identical wire, no gaps and an exact count. Divide both the measured width and its uncertainty by the number of turns.</p>
+   <p class="math" id="calculation"></p>
+   <p id="comparison"></p>
+   <p>The ±1 mm applies to the whole width. The two jaws only mark its ends. The target is a game rule. These calculations are our own.</p>
+  </div>
+ </details>
+ <a id="source" target="_blank" rel="noopener noreferrer"></a>
+</div>
+<p class="sr" aria-live="polite" id="announce"></p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const presets=[
+ {id:'F13F4D', turns:20, start:[6,33], goal:'0.05', description:'A student winds 20 close turns of copper wire around a pencil. The winding spans (15 ± 1) mm. What is the wire diameter, including uncertainty?', length:'15', diameter:'0.75', range:'0.70 to 0.80'},
+ {id:'617BD6', turns:40, start:[2,38], goal:'0.025', description:'A rheostat has 40 adjacent turns of wire on a ceramic cylinder. The winding spans 3 cm on a ruler with ±1 mm uncertainty. Find the wire diameter and its uncertainty in millimetres.', length:'30', diameter:'0.750', range:'0.725 to 0.775'}
+];
+const instrument=$('instrument'), jaws=[$('left'),$('right')];
+const x=mm=>60+15*mm;
+let preset, turns, edges, positions, drag=null, won=false;
+function drawRuler(){
+ let marks='';
+ for(let mm=0;mm<=40;mm++){
+  const major=mm%5===0;
+  marks+=`<path d="M${x(mm)} 220v${major?31:17}" stroke="#213845" stroke-width="${major?2.4:1.6}"/>`;
+  if(major)marks+=`<text x="${x(mm)}" y="277" text-anchor="middle" font-weight="bold" font-size="20">${mm}</text>`;
+ }
+ $('ticks').innerHTML=marks;
+ jaws.forEach((jaw,i)=>{
+  const dir=i?1:-1;
+  jaw.innerHTML=`<g aria-hidden="true">
+   <g transform="scale(${dir},1)">
+    <path d="M0 56V218" stroke="#081522" stroke-width="5" opacity=".7"/>
+    <path d="M0 56V218" stroke="currentColor" stroke-width="2.5"/>
+    <path d="M-7 208H7L0 220Z" fill="currentColor" stroke="#091720" stroke-width="1.2"/>
+    <path d="M0 220V245" stroke="#172633" stroke-width="4"/>
+    <path d="M0 220V245" stroke="currentColor" stroke-width="2"/>
+    <path class="grip" d="M-5 22Q-5 16 1 16H45Q52 16 52 23V55Q52 62 45 62H9L0 74L-5 62Z" fill="currentColor" stroke="#0b1723" stroke-width="2"/>
+    <path d="M7 39L14 32M7 39L14 46M40 32L47 39L40 46" fill="none" stroke="#152d39" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M23 30V48M27 30V48M31 30V48" stroke="#1a3e4a" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+   </g>
+   <rect x="-7" y="64" width="14" height="179" fill="transparent"/>
+   <circle id="lock${i}" cy="83" r="4" fill="currentColor" stroke="#0a1924" stroke-width="2"/>
+   </g>`;
+ });
+}
+function drawCoil(){
+ const width=turns*3/4;
+ const start=Math.floor((40-width)/2);
+ edges=[start,start+width];
+ $('coil').innerHTML=`<rect x="${x(start)-3}" y="101" width="${width*15+6}" height="85" rx="5" fill="#1c0e05" opacity=".34"/>`+
+ Array.from({length:turns},(_,i)=>`<use href="#turn" x="${x(start)+i*11.25}" y="89.5"/>`).join('');
+ $('turns').value=turns;
+ $('turns').setAttribute('aria-valuetext',turns+' turns');
+ $('count').textContent=turns+' turns';
+ $('mode').textContent=turns===preset.turns?'Source coil':'Experiment';
+ $('less').disabled=turns===4;
+ $('more').disabled=turns===40;
+}
+function aligned(){return edges.every((e,i)=>e===positions[i]);}
+function limitFor(i){return i?[positions[0]+1,40]:[0,positions[1]-1];}
+function render(){
+ const width=positions[1]-positions[0], locked=aligned(), ok=turns>=preset.turns;
+ const success=locked&&ok;
+ const uncertainty=1/turns;
+ const approx=1000%turns!==0;
+ const err=approx?uncertainty.toFixed(3):String(uncertainty);
+ const color=ok?'mint':'amber';
+ const hints=[];
+ jaws.forEach((jaw,i)=>{
+  const val=positions[i],delta=edges[i]-val;
+  const dir=delta===0?'✓ Aligned':delta>0?'Move right →':'← Move left';
+  hints.push(dir);
+  const [min,max]=limitFor(i);
+  jaw.setAttribute('transform',`translate(${x(val)} 0)`);
+  jaw.setAttribute('aria-valuemin',min);
+  jaw.setAttribute('aria-valuemax',max);
+  jaw.setAttribute('aria-valuenow',val);
+  jaw.setAttribute('aria-valuetext',`${val} mm, ${dir}`);
+  $('lock'+i).setAttribute('opacity',delta===0?1:0);
+  $((i?'r':'l')+'val').textContent=val+' mm';
+  $((i?'r':'l')+'hint').textContent=dir;
+ });
+ $('bracket').setAttribute('d',`M${x(positions[0])} 297v10H${x(positions[1])}v-10`);
+ $('spanTag').setAttribute('x',Math.max(65,Math.min(655,x((positions[0]+positions[1])/2))));
+ $('spanTag').textContent=width+' mm';
+ $('span').textContent=`(${width} ± 1) mm`;
+ $('diameter').textContent=locked?`${approx?'≈ ':''}${(width/turns).toFixed(err.length-2)} ± ${err} mm`:'— mm';
+ $('diameter').className=locked?color:'';
+ $('state').innerHTML='<i class="led"></i>'+(success?'In tolerance':locked?'Too wide':'Align jaws');
+ $('state').className='state '+(success?'mint':'amber');
+ $('error').textContent=(approx?'≈ ':'')+'±'+err+' mm';
+ $('error').className=$('fill').className=color;
+ $('fill').style.width=(uncertainty*400)+'%';
+ $('zone').style.width=$('mark').style.left=(Number(preset.goal)*400)+'%';
+ $('limit').textContent='Limit ±'+preset.goal+' mm';
+ $('hint').textContent=success
+   ?(turns===40?'Both jaws locked. Unwind a few turns and watch the uncertainty grow.':'Both jaws locked. Wind more turns to see how the uncertainty changes.')
+   :locked?'Both jaws locked. Wind more turns to reduce the uncertainty.'
+   :'Slide each grip or click the ruler. Use ← and → for fine adjustment.';
+ $('meter').classList.toggle('success',success);
+ $('meter').classList.toggle('flash',success&&!won);
+ won=success;
+ $('announce').textContent=locked?`${turns} turns, diameter ${$('diameter').textContent}. ${$('hint').textContent}`:
+  `Left ${positions[0]} mm, ${hints[0]}. Right ${positions[1]} mm, ${hints[1]}.`;
+}
+function wind(n){
+ if(n<4||n>40||n%4||n===turns)return;
+ const track=aligned();
+ turns=n;
+ drawCoil();
+ if(track)positions=edges.slice();
+ render();
+}
+function move(i,value){
+ const [min,max]=limitFor(i);
+ const next=Math.max(min,Math.min(max,Math.round(value)));
+ if(positions[i]!==next){positions[i]=next;render();}
+}
+function loadPreset(index){
+ drag=null;
+ preset=presets[index];turns=preset.turns;
+ positions=preset.start.slice();
+ won=false;
+ $('wood').setAttribute('display',index?'none':'inline');
+ $('core').setAttribute('display',index?'inline':'none');
+ $('pencil').setAttribute('aria-pressed',index===0);
+ $('ceramic').setAttribute('aria-pressed',index===1);
+ $('source').href='https://ege.fipi.ru/bank/index.php?proj=BA1F39653304A5B041B656915DC36B38&qid='+preset.id;
+ $('source').textContent='FIPI · '+preset.id+' ↗';
+ $('source').setAttribute('aria-label','Original FIPI problem '+preset.id+' (opens a new tab)');
+ $('target').textContent='±'+preset.goal+' mm';
+ $('problem').textContent=preset.description;
+ $('calculation').innerHTML=(index?'3 cm = 30 mm<br>':'')+
+  `Diameter = ${preset.length} mm ÷ ${turns} = ${preset.diameter} mm<br>Uncertainty = 1 mm ÷ ${turns} = ${preset.goal} mm<br>Result = (${preset.diameter} ± ${preset.goal}) mm`;
+ $('comparison').textContent=`The possible diameters run from ${preset.range} mm. Both coils give the same central estimate. Going from 20 to 40 turns halves the uncertainty because the ruler still contributes just ±1 mm.`;
+ $('work').open=false;
+ $('explain').textContent=`Show worked solution · ${turns} turns`;
+ drawCoil();
+ render();
+}
+function pointerMM(e){
+ const point=instrument.createSVGPoint();
+ point.x=e.clientX;point.y=e.clientY;
+ return (point.matrixTransform(instrument.getScreenCTM().inverse()).x-60)/15;
+}
+instrument.addEventListener('pointerdown',e=>{
+ if(e.button!==0||drag!==null)return;
+ e.preventDefault();
+ const mm=pointerMM(e);
+ const hit=jaws.findIndex(j=>j.contains(e.target));
+ const i=hit>=0?hit:(mm<=(positions[0]+positions[1])/2?0:1);
+ drag={i,id:e.pointerId,offset:hit>=0?mm-positions[i]:0};
+ instrument.setPointerCapture(e.pointerId);
+ jaws[i].focus({preventScroll:true});
+ jaws[i].classList.add('held');
+ move(i,mm-drag.offset);
+});
+instrument.addEventListener('pointermove',e=>{
+ if(drag&&drag.id===e.pointerId)move(drag.i,pointerMM(e)-drag.offset);
+});
+function endDrag(e){
+ if(!drag||e.pointerId!==drag.id)return;
+ jaws[drag.i].classList.remove('held');
+ drag=null;
+}
+for(const event of ['pointerup','pointercancel','lostpointercapture'])instrument.addEventListener(event,endDrag);
+jaws.forEach((jaw,i)=>jaw.addEventListener('keydown',e=>{
+ const v=positions[i];
+ const keys={ArrowRight:v+1,ArrowUp:v+1,ArrowLeft:v-1,ArrowDown:v-1,Home:0,End:40,PageDown:v-5,PageUp:v+5};
+ if(Object.hasOwn(keys,e.key)){e.preventDefault();move(i,keys[e.key]);}
+}));
+$('pencil').onclick=()=>loadPreset(0);
+$('ceramic').onclick=()=>loadPreset(1);
+$('retry').onclick=()=>loadPreset(presets.indexOf(preset));
+$('turns').oninput=e=>wind(Number(e.target.value));
+$('less').onclick=()=>wind(turns-4);
+$('more').onclick=()=>wind(turns+4);
+$('work').ontoggle=()=>{
+ $('explain').textContent=($('work').open?'Hide':'Show')+` worked solution · ${preset.turns} turns`;
+ if($('work').open)$('work').scrollIntoView({block:'nearest'});
+};
+drawRuler();
+loadPreset(0);
+</script>
+</body>
+</html>

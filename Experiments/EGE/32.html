@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Orbit Relay · 32 / Gravity</title>
+<style>
+:root{color-scheme:dark;--base:#101e2c;--card:#172c3e;--line:#355164;--mint:#70efd0;--amber:#ffc161;--paper:#fff5de;--muted:#b9ceda;--mono:Consolas,'Courier New',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--paper);font:15px/1.4 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1240px;margin:auto;padding:16px 22px}
+header,.row,.title,nav,.actions,.adjust,.line{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:33px;letter-spacing:-1.2px;line-height:1.14}h2{font-size:20px}
+small,.tag{font:600 12px/1.3 var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.mint,a{color:var(--mint)}.amber{color:var(--amber)}a{text-underline-offset:4px}
+button,input{font:600 14px "Segoe UI",Arial,sans-serif;color:inherit;background:#213c51;border:1px solid #49667a;border-radius:9px;padding:9px 14px;min-height:39px}
+button,input[type=range]{cursor:pointer}button:hover{filter:brightness(1.22)}button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+nav{background:#0b1926;border-radius:12px;padding:4px;gap:3px;border:1px solid var(--line)}
+nav button{background:transparent;border:0;color:var(--muted)}
+nav button[aria-pressed=true],.primary{background:var(--mint);border-color:var(--mint);color:#0c2a31}
+nav button.done:before{content:'✓ ';font-weight:bold}
+.goal{margin:10px 0 12px;font-size:16px;color:#dce9ef}
+.board{display:grid;grid-template-columns:1.83fr 1fr;gap:14px}
+.scope,aside,.quiz,dialog{border:1px solid var(--line);border-radius:17px;background:var(--card)}
+.scope{position:relative;overflow:hidden;min-height:408px;background:radial-gradient(ellipse at 40% 45%,#163a52,#0a1929 64%,#07141f)}
+#space{position:absolute;inset:0;width:100%;height:100%;user-select:none}
+.corner{position:absolute;left:17px;top:15px;pointer-events:none}.right{left:auto;right:17px;text-align:right}.low{top:auto;bottom:14px}
+.reading{font-size:23px;font-weight:650;letter-spacing:-.5px}.units{font-size:14px;color:var(--muted);font-weight:400}
+.key{font:600 13px/1.65 "Segoe UI",sans-serif}.key span{font-size:18px;vertical-align:middle;line-height:1}
+aside{padding:17px;display:flex;flex-direction:column;justify-content:space-between;gap:9px}
+#speedOut{color:var(--mint);font-size:26px;font-weight:650}
+.adjust button{padding:4px;min-width:34px;min-height:34px;font-size:19px}
+input[type=range]{accent-color:var(--mint);padding:0;min-height:30px;width:100%;margin:0;min-width:0}
+.actions button{flex:1;padding-inline:8px}.actions .primary{flex:1.6}
+#log{border-left:3px solid var(--amber);padding:8px 12px;background:#102334;border-radius:0 8px 8px 0;min-height:78px}
+#report{font-size:14px;margin-top:3px;color:#e7eff1}
+.ruler{border-bottom:1px solid var(--line);padding-bottom:9px}
+.ruler svg{display:block;width:100%;height:68px}
+.quiz{margin-top:13px;padding:14px 18px;display:grid;grid-template-columns:1fr 305px;gap:22px;align-items:center}
+.quiz .line{gap:17px;margin-bottom:6px;font-size:14px}
+#answer{width:95px;background:#0c1c2b;font-size:17px;padding:7px 10px}
+#unit{min-width:16px}
+#form .line{margin:0;gap:9px}#check{padding-inline:12px}
+#feedback{font-size:13px;margin-top:6px;color:var(--muted);min-height:19px}
+#why{background:none;border:none;min-height:0;padding:2px 0;color:var(--amber);text-decoration:underline;text-underline-offset:4px}
+dialog{max-width:510px;color:var(--paper);padding:24px}dialog::backdrop{background:#05101cd6}
+dialog p{margin:13px 0;line-height:1.55}.math{font:600 17px/1.6 var(--mono);color:var(--mint)}
+[hidden]{display:none!important}
+@media(max-width:980px){main{padding:12px}.board{grid-template-columns:1.6fr 1fr}aside{padding:12px}nav button{padding-inline:9px}.quiz{grid-template-columns:1fr 252px;gap:12px}.corner{left:9px}.right{left:auto;right:9px}.reading{font-size:19px}}
+@media(max-width:800px){header{flex-wrap:wrap}.board,.quiz{grid-template-columns:1fr}.scope{min-height:380px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="title">
+<svg width="53" height="53" viewBox="-26 -26 52 52" aria-hidden="true">
+<circle r="14" fill="#234e63" stroke="#70efd0" stroke-width="1.6"/>
+<path d="M-12 -6L-4 -10 1 -6 0 2 -8 2 -9 8 -13 3Z" fill="#70efd0"/>
+<ellipse rx="26" ry="9" transform="rotate(-38)" stroke="#fff5de" stroke-width="1.5" fill="none"/>
+<circle cx="15" cy="-18" r="4" fill="#ffc161"/>
+</svg>
+<div><div class="tag mint">32 / Gravity</div><h1>Orbit Relay</h1></div>
+</div>
+<nav aria-label="Flight conditions">
+<button id="s0">01 · High Earth</button><button id="s1">02 · Lower Earth</button><button id="s2">03 · Moon</button>
+</nav>
+</header>
+<p class="goal">Set the sideways speed. Fly through <b class="amber">all three gates</b> in one pass without firing the engines again.</p>
+<div class="board">
+<section class="scope" aria-label="Orbital flight display">
+<svg id="space" viewBox="-330 -210 660 420" role="img" aria-label="Satellite at the right of the body. Fly counterclockwise through the top, left and bottom gates. The dotted circle marks their radius.">
+<defs>
+ <radialGradient id="sea" cx=".25" cy=".22" r=".8"><stop stop-color="#82e4ec"/><stop offset=".46" stop-color="#268ab6"/><stop offset="1" stop-color="#194269"/></radialGradient>
+ <radialGradient id="rock" cx=".25" cy=".22" r=".8"><stop stop-color="#fff5db"/><stop offset="1" stop-color="#90a1b7"/></radialGradient>
+ <radialGradient id="shade" cx=".22" cy=".23" r=".78"><stop offset=".42" stop-color="#05132c" stop-opacity="0"/><stop offset=".74" stop-color="#061735" stop-opacity=".23"/><stop offset="1" stop-color="#041129" stop-opacity=".9"/></radialGradient>
+ <radialGradient id="halo"><stop offset=".6" stop-color="#58e4fc" stop-opacity=".34"/><stop offset="1" stop-color="#2aa6c6" stop-opacity="0"/></radialGradient>
+ <clipPath id="disk"><circle r="54"/></clipPath>
+ <g id="wing"><rect x="10" y="-6" width="15" height="12" fill="#396a9e" stroke="#b2deff"/><path d="M15 -6V6M20 -6V6M10 0H25" stroke="#b2deff" stroke-width=".75"/></g>
+ <g id="head"><path d="M0 0L-10 -5 -8 0 -10 5Z"/></g>
+</defs>
+<g id="stars"></g>
+<g fill="none" stroke="#658497" opacity=".28">
+ <circle r="108"/><circle r="162"/><path d="M-266 0H266M0 -198V198" stroke-dasharray="2 6"/>
+</g>
+<circle id="target" fill="none" stroke="#ffca70" stroke-opacity=".62" stroke-width="1.6" stroke-dasharray="4 6"/>
+<g id="gates"></g>
+<circle r="84" fill="url(#halo)"/>
+<g clip-path="url(#disk)">
+ <g id="earth">
+ <circle r="54" fill="url(#sea)"/>
+ <path fill="#83d6a3" d="M-58 -17L-34 -39 -19 -36 -14 -28 -19 -23 -13 -15 -20 -12 -20 -6 -31 -6 -29 1 -18 6 -12 4 2 14 -1 22 -10 24 -15 36 -23 44 -20 27 -26 19 -26 10 -38 -1 -52 -7Z M-8 -51L14 -53 7 -40 -5 -36Z M14 -35L32 -38 48 -26 57 -7 43 1 36 -6 29 -2 34 6 20 27 14 23 12 12 4 6 6 -8 17 -11 25 -9 25 -15 10 -14 6 -20 14 -22Z"/>
+ <path fill="#ddd78e" d="M7 -7L19 -10 28 -4 24 2 14 4 4 1Z M-28 -33L-18 -30 -23 -24 -29 -25Z"/>
+ <path fill="#f1ffff" opacity=".82" d="M-48 -33Q-26 -49 8 -44L-11 -41 -23 -36Z M-42 -15Q-30 -24 -3 -22L-17 -19 -12 -17Z M1 -28Q23 -32 34 -23L21 -25 17 -23Z M-52 16L-35 11 -23 15 -39 15Z M-8 31L14 29 28 33 5 32Z M-28 45L-6 42 17 46 33 42 21 58 -14 60Z"/>
+ </g>
+ <g id="moon"><circle r="54" fill="url(#rock)"/><g id="craters"></g></g>
+ <circle r="54" fill="url(#shade)"/>
+</g>
+<circle r="54" stroke="#9bdded" stroke-opacity=".65" fill="none"/>
+<path id="trail" fill="none" stroke="#70efd0" stroke-width="2.6" stroke-linecap="round"/>
+<g id="spoke" stroke="#fff5de" stroke-width="1.3">
+ <path id="distance" stroke-dasharray="3 3"/><circle r="3" fill="#fff5de"/>
+ <path d="M54 -6V6"/><g fill="#fff5de" stroke="#0c1e2a" stroke-width="3" paint-order="stroke" font-size="14" font-weight="bold" text-anchor="middle"><text x="27" y="-10">R</text><text id="altitude" y="-10"></text></g>
+</g>
+<g id="craft">
+ <g id="force" fill="#ffc161"><path id="pull" stroke="#ffc161" stroke-width="3"/><use id="gTip" href="#head"/></g>
+ <g id="velocity" fill="#70efd0"><path id="push" stroke="#70efd0" stroke-width="3"/><use id="vTip" href="#head"/></g>
+ <g id="bus">
+ <path d="M-16 0H16" stroke="#f4cd85" stroke-width="4"/>
+ <use href="#wing"/><use href="#wing" transform="scale(-1 1)"/>
+ <path d="M-5 6H5L7 11H-7Z" fill="#869cb0" stroke="#fff5de"/>
+ <rect x="-7" y="-10" width="14" height="18" rx="3" fill="#ffb856" stroke="#fff5de" stroke-width="1.4"/>
+ <rect x="-5" y="-7" width="10" height="6" rx="2" fill="#142c40"/>
+ <path d="M-3 -4H-1M1 -4H3" stroke="#7cffee" stroke-width="2"/>
+ </g>
+</g>
+</svg>
+<div class="corner"><small id="bodyName"></small><div class="reading" id="radius"></div></div>
+<div class="corner right"><small>Gates</small><div id="count" class="reading amber"></div></div>
+<div class="corner low key"><div class="mint"><span>↗</span> Velocity</div><div class="amber"><span>↙</span> Gravity</div></div>
+<div class="corner right low"><small>Flight speed</small><div class="reading"><span id="live"></span> <span class="units">km/s</span></div></div>
+</section>
+<aside>
+<div class="ruler">
+<div class="row"><h2 id="station"></h2><small>Launch point</small></div>
+<svg viewBox="0 0 330 68" aria-label="The launch radius runs from the center to the satellite. Altitude starts at the surface." role="img">
+<path d="M13 32H313" stroke="#5f7889" stroke-width="2"/>
+<path d="M13 32H113" stroke="#91c3ec" stroke-width="6"/>
+<path id="heightLine" stroke="#ffc161" stroke-width="6"/>
+<path d="M13 24V40M113 24V40M213 26V38M313 26V38" stroke="#fff5de" stroke-width="1.8"/>
+<circle id="pin" cy="32" r="6" fill="#70efd0" stroke="#0b1727" stroke-width="2"/>
+<g font-size="13" fill="#b9ceda" text-anchor="middle">
+<text x="63" y="17" fill="#a4d5ff">Radius R</text><text id="heightText" y="17" fill="#ffc161"></text>
+<text x="0" text-anchor="start" y="58">Center</text><text x="113" y="58">Surface</text><text id="rText" y="58" fill="#70efd0"></text>
+</g></svg>
+</div>
+<div>
+<div class="row"><label for="speed">Release speed</label><div><output id="speedOut" for="speed"></output> <span class="units">km/s</span></div></div>
+<div class="adjust"><button id="minus" aria-label="Decrease by 0.01 kilometers per second">−</button><input id="speed" type="range" step="0.01"><button id="plus" aria-label="Increase by 0.01 kilometers per second">+</button></div>
+</div>
+<div class="actions"><button class="primary" id="launch">Launch ↑</button><button id="retry">↻ Retry</button></div>
+<div id="log" role="status"><strong class="tag amber" id="phase"></strong><p id="report"></p></div>
+<div class="row"><small id="attempts"></small><button id="next">Next orbit →</button></div>
+</aside>
+</div>
+<section class="quiz" aria-label="Optional physics problem">
+<div>
+<div class="line">
+<a id="earthSource" href="https://ege.fipi.ru/bank/index.php?proj=BA1F39653304A5B041B656915DC36B38&amp;qid=AC8852" target="_blank" rel="noopener noreferrer">FIPI AC8852 ↗</a>
+<a id="moonSource" href="https://ege.fipi.ru/bank/index.php?proj=BA1F39653304A5B041B656915DC36B38&amp;qid=BA66EA" target="_blank" rel="noopener noreferrer" hidden>FIPI BA66EA ↗</a>
+<button id="why" aria-haspopup="dialog">Worked solution</button>
+</div>
+<p id="question"></p>
+</div>
+<form id="form">
+<div class="line"><label for="answer">Answer</label><input id="answer" inputmode="decimal" autocomplete="off" maxlength="15" placeholder="?"><span id="unit"></span><button id="check">Check</button></div>
+<p id="feedback" role="status"></p>
+</form>
+</section>
+</main>
+<dialog id="solution" aria-labelledby="dialogTitle">
+<div class="row"><h2 id="dialogTitle">Worked solution</h2><button id="close">Close</button></div>
+<p>For the same two masses, gravity varies with the distance <b>r from the center</b>. At altitude h above the surface, r = R + h.</p>
+<div class="math">F = GMm / r²</div>
+<div id="earthWork">
+<p>The satellite drops from h = 2R to h = R. Its distance from Earth’s center falls from 3R to 2R.</p>
+<p class="math">F₂ / F₁ = (3R / 2R)² = 2.25</p>
+<p>The force becomes <b>2.25 times</b> as strong. Halving the altitude did not halve the distance to the center.</p>
+</div>
+<div id="moonWork">
+<p>The astronaut starts at r = R. The new distance, 2R, is already measured from the Moon’s center.</p>
+<p class="math">F₂ = 120 N × (R / 2R)² = 30 N</p>
+<p>The Moon still pulls with <b>30 N</b>. The astronaut floats because the spacecraft and astronaut fall together.</p>
+</div>
+<hr><p><b>Flight tip</b> · For a circular orbit, gravity supplies the inward acceleration. GM/r² = v²/r, so v = √(GM/r).</p>
+<div id="tip" class="math"></div>
+<p class="units">Game model · Surface circular speeds of 7.90 km/s for Earth and 1.68 km/s for the Moon. No drag or thrust after release. Time is compressed. Arrow scales reset for each body. Long gravity arrows are capped.</p>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function attr(id,name,value){$(id).setAttribute(name,value)}
+function label(id,value){$(id).textContent=value}
+const PI=Math.PI, R=54, tolerance=.08;
+const settings=[
+ {title:'High Earth',r:3,base:7.90,start:3.80,min:2.4,max:7.2,hint:'Adjust the mint arrow with the slider. Launch to see how far gravity bends the path.'},
+ {title:'Lower Earth',r:2,base:7.90,start:4.56,min:2.4,max:7.2,hint:'The satellite is one Earth radius lower. Will the same sideways speed still work?'},
+ {title:'Moon',r:2,base:1.68,start:1.46,min:.55,max:1.95,hint:'Same radius ratio, weaker gravity. Tune the speed for a lunar pass.'}
+];
+const questions=[
+ 'A satellite descends from an altitude of two Earth radii to one Earth radius above the surface. By what factor does Earth’s pull on it increase?',
+ 'The Moon pulls on an astronaut with 120 N at its surface. What force acts on the same astronaut in a circular orbit two lunar radii from the Moon’s center?'
+];
+let seed=32;
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+let sky='',rock='';
+for(let n=0;n<215;n++){
+ const x=rand()*660-330,y=rand()*420-210;
+ sky+='<circle cx="'+x+'" cy="'+y+'" r="'+(.35+rand()*.95)+'" fill="#d9f7ff" opacity="'+(.14+rand()*.65)+'"/>';
+ if(n%29===0)sky+='<path transform="translate('+x+' '+y+')" d="M-4 0H4M0 -4V4" stroke="#b2dfff" opacity=".5"/>';
+}
+for(let n=0;n<26;n++){
+ const x=rand()*98-49,y=rand()*98-49,r=2+rand()*8;
+ rock+='<circle cx="'+x+'" cy="'+(y+1.3)+'" r="'+r+'" fill="#ece5cf"/><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#929fb2"/><circle cx="'+(x+1)+'" cy="'+(y+1)+'" r="'+r*.78+'" fill="#aeb9c9"/>';
+}
+$('stars').innerHTML=sky;$('craters').innerHTML=rock;
+let stage,cfg,speed,circular,mode,raf=0,frame=0,prev=0,samples=[],gateCount=0,miss=-1;
+let tries=[0,0,0],wins=[false,false,false],saved=['',''],messages=['',''];
+const slider=$('speed');
+function say(phase,message,ok=false){
+ label('phase',phase);label('report',message);
+ $('phase').className='tag '+(ok?'mint':'amber');
+ $('log').style.borderColor=ok?'var(--mint)':'var(--amber)';
+}
+function gates(){
+ let html='',half=cfg.r*R*tolerance;
+ for(let i=0;i<3;i++){
+  const color=i===miss?'#ff896e':i<gateCount?'#70efd0':'#ffc161';
+  const angle=-90*(i+1),x=cfg.r*R;
+  html+='<g transform="rotate('+angle+') translate('+x+' 0)" fill="'+color+'"><rect x="'+(-half)+'" y="-6" width="'+(2*half)+'" height="12" opacity=".19"/>';
+  for(const sign of [-1,1])html+='<path transform="scale('+sign+' 1) translate('+half+' 0)" d="M0 -7H5L8 -4V4L5 7H0Z" stroke="#132c42"/>';
+  html+='<text transform="translate('+(half+20)+' 0) rotate('+(-angle)+')" text-anchor="middle" y="4" font-size="13" font-weight="bold">'+(i===miss?'×':i<gateCount?'✓':i+1)+'</text></g>';
+ }
+ $('gates').innerHTML=html;
+ label('count',gateCount+' / 3');
+}
+function arrow(group,line,tip,angle,length){
+ attr(group,'transform','rotate('+angle+')');
+ attr(line,'d','M0 0H'+(length-6));attr(tip,'x',length);
+}
+function draw(p){
+ const x=p.r*R*Math.cos(p.a),y=-p.r*R*Math.sin(p.a);
+ attr('craft','transform','translate('+x+' '+y+')');
+ attr('bus','transform','rotate('+(p.dir+90)+')');
+ arrow('velocity','push','vTip',p.dir,p.v*(stage===2?45:11));
+ arrow('force','pull','gTip',180-p.a*180/PI,Math.min(96,285/(p.r*p.r)));
+ label('radius',p.r.toFixed(2)+' R');label('live',p.v.toFixed(2));
+}
+function cancel(){cancelAnimationFrame(raf);raf=0;prev=0}
+function ready(note){
+ cancel();mode='ready';gateCount=0;miss=-1;samples=[];gates();
+ speed=Number(slider.value);label('speedOut',speed.toFixed(2));
+ attr('trail','d','');attr('spoke','visibility','visible');
+ label('launch','Launch ↑');label('attempts','Flights · '+tries[stage]);
+ draw({a:0,r:cfg.r,v:speed,dir:-90});
+ say('Ready',note||cfg.hint);
+}
+function select(index){
+ stage=index;cfg=settings[index];circular=cfg.base/Math.sqrt(cfg.r);
+ const lunar=stage===2,j=Number(lunar),x=13+100*cfg.r;
+ for(let i=0;i<3;i++)attr('s'+i,'aria-pressed',i===stage);
+ attr('earth','display',lunar?'none':'inline');attr('moon','display',lunar?'inline':'none');
+ label('bodyName',(lunar?'Moon':'Earth')+' · Radius r');
+ label('station',cfg.title);label('next',stage===2?'High Earth ↻':'Next orbit →');
+ attr('target','r',cfg.r*R);
+ attr('heightLine','d','M113 32H'+x);attr('pin','cx',x);
+ attr('heightText','x',(x+113)/2);label('heightText','Altitude '+(cfg.r-1)+'R');
+ attr('rText','x',x-10);label('rText','r = '+cfg.r+'R');
+ attr('distance','d','M0 0H'+cfg.r*R);attr('altitude','x',R*(cfg.r+1)/2);
+ label('altitude',cfg.r===3?'2R':'R');
+ slider.min=cfg.min;slider.max=cfg.max;slider.value=cfg.start;
+ $('earthSource').hidden=$('earthWork').hidden=lunar;
+ $('moonSource').hidden=$('moonWork').hidden=!lunar;
+ label('question',questions[j]);label('unit',lunar?'N':'×');
+ $('answer').value=saved[j];label('feedback',messages[j]||'Optional · Both decimal marks work.');
+ label('tip','v ≈ '+cfg.base.toFixed(2)+' / √'+cfg.r+' ≈ '+circular.toFixed(2)+' km/s');
+ ready();
+}
+// Two-body conic in units of the body's radius. Advance using conserved angular momentum.
+function simulate(v,body){
+ const vc=body.base/Math.sqrt(body.r),q=(v/vc)**2,e=q-1;
+ const frames=[],k=vc/Math.sqrt(q);
+ let a=0,r=body.r,hits=0,result='',failed=-1;
+ function sample(){
+  const vx=-k*Math.sin(a),vy=-k*(e+Math.cos(a));
+  frames.push({a,r,v:Math.hypot(vx,vy),dir:Math.atan2(vy,vx)*180/PI,hits});
+ }
+ sample();
+ const da=radius=>Math.sqrt(q)*(body.r/radius)**2*PI/480;
+ const radius=angle=>body.r*q/(1+e*Math.cos(angle));
+ for(let n=0;n<3200&&!result;n++){
+  const gate=(hits+1)*PI/2;
+  const next=a+da(radius(a+da(r)/2));
+  a=Math.min(next,gate);
+  r=radius(a);
+  if(r<=1){result='impact';r=1}
+  else if(Math.abs(r*Math.sin(a))*R>191||Math.abs(r*Math.cos(a))*R>301){
+   result=q>=2?'escape':'wide';
+  }else if(a===gate){
+   if(Math.abs(r/body.r-1)>tolerance+1e-10){
+    failed=hits;result=r<body.r?'inside':'outside';
+   }else if(++hits===3)result='win';
+  }
+  sample();
+ }
+ return {frames,result,failed};
+}
+let flight;
+function plot(n){
+ const p=samples[n];
+ draw(p);
+ if(gateCount!==p.hits){gateCount=p.hits;gates()}
+ let d='M'+cfg.r*R+' 0';
+ for(let i=3;i<n;i+=3){
+  const point=samples[i];
+  d+='L'+(point.r*R*Math.cos(point.a)).toFixed(1)+' '+(-point.r*R*Math.sin(point.a)).toFixed(1);
+ }
+ d+='L'+p.r*R*Math.cos(p.a)+' '+(-p.r*R*Math.sin(p.a));attr('trail','d',d);
+}
+function finish(){
+ cancel();const result=flight.result;
+ if(result==='win'&&mode!=='replay'){
+  wins[stage]=true;$('s'+stage).classList.add('done');
+  if(stage===0)settings[1].start=speed;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   mode='replay';label('launch','Skip replay');
+   say('Replay · far side','Watch the mint velocity turn. The amber pull always points toward the center.',true);
+   frame=samples.findIndex(p=>p.a>=PI-.55);plot(frame);raf=requestAnimationFrame(tick);return;
+  }
+ }
+ mode='end';plot(samples.length-1);label('launch','Launch again');
+ if(result==='win'){
+  const lesson=['Try this speed one Earth radius lower.','Closer to Earth, a circular orbit needs more speed.','The crew and ship fall together. Gravity still acts.'][stage];
+  say(wins.every(Boolean)?'Relay complete':'All gates linked',speed.toFixed(2)+' km/s cleared the gates. '+lesson,true);
+ }else{
+  miss=flight.failed;gates();
+  const reasons={
+   impact:['Surface contact','Gravity pulled the satellite down before gate 1. Increase the release speed.'],
+   inside:['Inside gate '+(miss+1),'The path bent too far inward. Increase speed and launch again.'],
+   outside:['Outside gate '+(miss+1),'The satellite swung beyond the gate. Reduce speed and launch again.'],
+   escape:['Escape trajectory','The satellite has enough energy to leave. Reduce the release speed.'],
+   wide:['Beyond the display','The orbit stretches beyond the target ring. Reduce the release speed.']
+  };
+  say(...reasons[result]);
+ }
+}
+function tick(time){
+ if($('solution').open){prev=0;raf=requestAnimationFrame(tick);return}
+ if(prev)frame+=Math.min(time-prev,65)*(mode==='replay'?.085:.24);
+ prev=time;
+ const n=Math.min(samples.length-1,Math.floor(frame));
+ plot(n);
+ if(n===samples.length-1||(mode==='replay'&&samples[n].a>=PI+.55)){finish();return}
+ raf=requestAnimationFrame(tick);
+}
+function launch(){
+ if(mode==='replay'){finish();return}
+ if(mode==='flying'){cancel();mode='paused';label('launch','Resume');say('Paused','Inspect the two arrows. Resume the flight or change the release speed.');return}
+ if(mode==='paused'){mode='flying';label('launch','Pause');say('In flight','Engines off. Gravity is the only force.');raf=requestAnimationFrame(tick);return}
+ ready();tries[stage]++;label('attempts','Flights · '+tries[stage]);
+ flight=simulate(speed,cfg);samples=flight.frames;mode='flying';frame=0;
+ attr('spoke','visibility','hidden');label('launch','Pause');
+ say('In flight','Engines off. Gravity is the only force. Watch the trail cross each gate.');
+ raf=requestAnimationFrame(tick);
+}
+settings.forEach((_,i)=>$('s'+i).onclick=()=>select(i));
+$('launch').onclick=launch;$('retry').onclick=()=>ready('Launch reset. Keep this speed or adjust it for another flight.');
+$('next').onclick=()=>select((stage+1)%3);
+slider.oninput=()=>ready('Speed set. Launch to test it against the three gates.');
+for(const [name,step] of [['minus',-1],['plus',1]])$(name).onclick=()=>{
+ slider.value=(Number(slider.value)+step*.01).toFixed(2);slider.oninput();
+};
+$('why').onclick=()=>$('solution').showModal();$('close').onclick=()=>$('solution').close();
+$('answer').oninput=()=>{
+ const j=Number(stage===2);saved[j]=$('answer').value;messages[j]='';label('feedback','Press Enter or Check.');
+};
+$('form').onsubmit=event=>{
+ event.preventDefault();
+ const j=Number(stage===2),s=$('answer').value.trim().replace(',','.');
+ saved[j]=$('answer').value;
+ const expected=j?120/4:9/4;
+ messages[j]=!/^\+?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)?'Enter a number without units.':
+ Math.abs(Number(s)-expected)<1e-9?(j?'Correct · 30 N. Gravity still acts.':'Correct · The pull is 2.25 times as strong.'):
+ (j?'Try again. Double r and square the ratio.':'Try again. Add R to each altitude first.');
+ label('feedback',messages[j]);
+};
+select(0);
+</script>
+</body>
+</html>

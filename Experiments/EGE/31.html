@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>Lantern Dive · Fluids</title>
+<style>
+:root{color-scheme:dark;--navy:#101e2c;--panel:#172c3c;--edge:#344e60;--mint:#76efd1;--amber:#ffc16c;--ivory:#fff5df;--muted:#b7ccd6;--mono:Consolas,monospace}
+*{box-sizing:border-box}
+body{background:var(--navy);color:var(--ivory);margin:0;font:15px/1.4 "Segoe UI",sans-serif}
+main{max-width:1150px;margin:auto;padding:17px 21px}
+header,.row,nav,.actions,.brand,footer,summary{display:flex;align-items:center;gap:10px}
+header,.row,summary{justify-content:space-between}
+h1,h2,p{margin:0}
+h1{font-size:30px;letter-spacing:-1px;line-height:1.15}
+.tag{font:700 12px var(--mono);text-transform:uppercase;letter-spacing:1.45px;color:var(--muted)}
+.brand .tag,a,.mint{color:var(--mint)}
+.amber{color:var(--amber)}
+.brand svg{width:48px}
+button,summary,input{font:inherit;cursor:pointer}
+button{font-weight:600;border-radius:9px;padding:9px 14px;border:1px solid #436071;background:#1e384a;color:var(--ivory)}
+button:hover:enabled,summary:hover{background:#294759}
+button:active:enabled{transform:translateY(1px)}
+button:disabled,input:disabled{cursor:default;opacity:.65}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+nav{gap:4px;padding:4px;border-radius:12px;background:#0b1825;border:1px solid var(--edge)}
+nav button{background:none;border:none;color:var(--muted)}
+nav button[aria-pressed=true],nav button[aria-pressed=true]:hover{background:var(--mint);color:#0d2830}
+.goal{margin:13px 0 15px;color:#d4e4eb;font-size:16px}
+.goal b{color:var(--mint)}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px}
+figure,aside,details{border:1px solid var(--edge);border-radius:16px;overflow:hidden;margin:0;background:var(--panel)}
+figure{display:flex;flex-direction:column;min-height:454px}
+canvas{width:100%;height:0;flex:1;min-height:0;display:block;background:#0f3649}
+figcaption{padding:10px 15px;color:var(--muted);font-size:14px;border-top:1px solid var(--edge)}
+figcaption b{color:var(--ivory);font:600 15px var(--mono)}
+aside{display:flex;flex-direction:column;justify-content:space-between;padding:16px 18px;gap:11px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair output{font:700 23px/1.35 var(--mono);display:block;letter-spacing:-.7px;white-space:nowrap}
+.readings{border-block:1px solid var(--edge);padding:10px 0;display:grid;gap:6px;color:var(--muted)}
+.readings output,#kg{font:600 16px var(--mono)}
+#speed{color:var(--ivory)}
+.rail{display:flex;align-items:center;gap:9px;margin:7px 0 10px}
+.rail button{height:33px;width:36px;padding:0;font:20px var(--mono)}
+input{margin:0;flex:1;min-width:0;height:28px;accent-color:var(--mint)}
+.actions{gap:7px}
+.actions button{font-size:15px;flex:1;padding:10px 3px}
+.actions button[aria-pressed=true]{color:var(--mint);border-color:var(--mint);background:#174045}
+#dive,#next{background:var(--mint);color:#092c2b;border-color:var(--mint)}
+#dive:hover:enabled,#next:hover{background:#acffe6}
+kbd{font:12px var(--mono);opacity:.8;margin-left:3px;border:1px solid currentColor;border-radius:4px;padding:1px 4px}
+#status{background:#0d2130;border-radius:10px;padding:10px 12px;color:var(--muted);font-size:14px}
+#status h2{font-size:16px;letter-spacing:-.15px;margin-bottom:3px;color:var(--mint)}
+#tip{min-height:40px}
+.track{background:#304957;height:5px;margin-top:8px;border-radius:5px;overflow:hidden}
+#progress{height:100%;background:var(--mint);width:0}
+#next{margin-top:7px;width:100%;padding:6px}
+footer{align-items:flex-start;margin-top:13px;gap:15px}
+details{flex:1;border-radius:11px}
+summary{padding:12px 16px;list-style:none;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font:22px/1 var(--mono);color:var(--mint)}
+details[open] summary:after{content:"−"}
+.answers{padding:0 17px 15px;color:#d3e2e9;font-size:15px}
+.answers p{margin-top:10px}
+.answers b{color:var(--ivory)}
+footer a{padding:13px 2px;white-space:nowrap;font:600 14px/1.5 var(--mono);text-underline-offset:4px}
+@media(max-width:980px){.game{grid-template-columns:minmax(0,1fr) 308px}aside{padding:12px;gap:8px}main{padding:12px}.brand svg{display:none}canvas{object-fit:contain}figcaption{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">
+<svg viewBox="0 0 50 50" aria-hidden="true" fill="none" stroke="#76efd1" stroke-width="2.4" stroke-linecap="round">
+<circle cx="25" cy="25" r="22" fill="#153e47"/><path d="M10 26q6-5 15 0t15 0M13 33q5-4 12 0t12 0"/><circle cx="25" cy="17" r="5" fill="#ffc16c" stroke="#ffc16c"/>
+</svg>
+<div><div class="tag">31 / Fluids</div><h1>Lantern Dive</h1></div>
+</div>
+<div class="row">
+<nav aria-label="Dive conditions"><button id="lake" aria-pressed="true">01 · Fresh water</button><button id="brine" aria-pressed="false">02 · Brine</button></nav>
+<button id="retry">↻ Retry <kbd>R</kbd></button>
+</div>
+</header>
+<p class="goal">Photograph the lantern jelly. Hold <b>400 ± 20 kPa</b> on Trim at <b>0.35 m/s</b> or slower for <b>1 second</b>.</p>
+<div class="game">
+<figure>
+<canvas id="sea" width="1400" height="820" role="img" aria-label="A gold probe descends beside a depth scale. Line up its central light with the glowing jellyfish in the mint band."></canvas>
+<figcaption class="row"><span>Liquid <b id="fluid"></b></span><span>Hull <b>15 L</b></span><span>Total mass <b id="mass"></b></span><span id="clock">3× time</span></figcaption>
+</figure>
+<aside aria-label="Probe controls">
+<div class="pair">
+<div><span class="tag">Depth</span><output id="depth"></output></div>
+<div><span class="tag">Gauge pressure</span><output id="pressure" class="mint"></output></div>
+</div>
+<div class="readings">
+<div class="row"><span>Vertical speed</span><output id="speed"></output></div>
+<div class="row"><span>↑ Buoyancy</span><output id="lift" class="mint"></output></div>
+<div class="row"><span>↓ Weight</span><output id="weight" class="amber"></output></div>
+</div>
+<div>
+<div class="row"><label class="tag" for="tank">Water ballast</label><output id="kg" class="amber"></output></div>
+<div class="rail">
+<button id="less" aria-label="Remove one kilogram of ballast">−</button>
+<input id="tank" type="range" min="0" max="12" step="1" value="0">
+<button id="more" aria-label="Add one kilogram of ballast">+</button>
+</div>
+<div class="actions">
+<button id="rise" title="Empty the tank">↑ Rise <kbd>W</kbd></button>
+<button id="trim" title="Match weight to full buoyancy">Trim <kbd>X</kbd></button>
+<button id="dive" title="Fill the tank">↓ Dive <kbd>S</kbd></button>
+</div>
+</div>
+<div id="status">
+<div aria-live="polite"><h2 id="title"></h2><p id="tip"></p></div>
+<div class="track"><div id="progress"></div></div>
+<button id="next" hidden></button>
+</div>
+</aside>
+</div>
+<footer>
+<details id="solutions">
+<summary>Why does the probe stop? · Worked solutions</summary>
+<div class="answers">
+<p>Use g = 10 m/s² and fresh water at 1,000 kg/m³. Gauge pressure excludes atmospheric pressure.</p>
+<p><b>FIPI 176001 · Floating sphere</b><br>A hollow steel sphere of mass 10 kg and volume 15 dm³ floats on a lake. What upward force does the water exert?</p>
+<p>At rest the water supports the sphere’s weight. <b>F = mg = 10 × 10 = 100 N.</b> Only 10 L of the 15 L hull displace water. Fully submerged, the same hull displaces 0.015 m³ and gets 1,000 × 10 × 0.015 = 150 N of lift. Adding 5 kg brings its weight to 150 N.</p>
+<p><b>FIPI B08038 · Lake depth</b><br>The water alone adds 4 × 10⁵ Pa of pressure at a lake bed. How deep is the lake?</p>
+<p>From p = ρgh, <b>h = 400,000 / (1,000 × 10) = 40 m.</b> Our test basin extends deeper so you can overshoot the equivalent pressure mark.</p>
+<p><b>Brine challenge · Game variation</b><br>At 1,200 kg/m³ the same gauge pressure occurs at 400,000 / 12,000 ≈ <b>33.33 m</b>. Full lift becomes 180 N, so neutral ballast is 18 − 10 = <b>8 kg</b>. Trim sets this balance automatically. While the probe coasts, drag slows it down. Try trimming just before the target.</p>
+</div>
+</details>
+<a target="_blank" rel="noopener noreferrer" href="https://ege.fipi.ru/bank/index.php?proj=BA1F39653304A5B041B656915DC36B38&amp;qid=176001">FIPI 176001 ↗</a>
+<a target="_blank" rel="noopener noreferrer" href="https://ege.fipi.ru/bank/index.php?proj=BA1F39653304A5B041B656915DC36B38&amp;qid=B08038">FIPI B08038 ↗</a>
+</footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const V=.015, radius=Math.cbrt(3*V/(4*Math.PI)), g=10, dt=1/120, scale=3;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let rho,d,v,b,hold,mode,t,historyFrames,elapsed,phase,carry,previous,seen=[false,false];
+const mass=()=>10+b, balance=()=>rho*V-10, pressure=z=>Math.max(0,z)*rho*g/1000;
+function fraction(z){
+  const h=clamp(1+z/radius,0,2);
+  return h*h*(3-h)/4;
+}
+function liftAt(z){return rho*g*V*fraction(z)}
+function surface(m){
+  let lo=-radius,hi=radius;
+  for(let i=0;i<48;i++){
+    const mid=(lo+hi)/2;
+    if(liftAt(mid)<m*g) lo=mid; else hi=mid;
+  }
+  return (lo+hi)/2;
+}
+function reset(i){
+  mode=i;rho=i?1200:1000;b=0;d=surface(10);v=0;t=0;hold=0;carry=0;
+  historyFrames=[];elapsed=0;phase="ready";previous=null;
+  $("lake").setAttribute("aria-pressed",!i);
+  $("brine").setAttribute("aria-pressed",!!i);
+  $("fluid").textContent=(i?"1,200":"1,000")+" kg/m³";
+  $("solutions").open=false;
+  paint();
+}
+function adjust(value){
+  if(phase==="won"||phase==="replay")return;
+  b=clamp(value,0,12);phase="live";
+  if(b!==balance())hold=0;
+  paint();
+}
+function step(){
+  const drag=(27+(d<radius?(v<0?205:112):0))*v;
+  v+=(mass()*g-liftAt(d)-drag)*dt/mass();
+  d+=v*dt;
+  if(d>=50){d=50;v=Math.min(v,0)}
+  t++;
+  const stable=Math.abs(pressure(d)-400)<=20 && b===balance() && Math.abs(v)<=.35;
+  hold=stable?hold+1:0;
+  if(t%4===0){
+    historyFrames.push({d,v,b,hold});
+    if(historyFrames.length>240)historyFrames.shift();
+  }
+  if(hold>=scale/dt){
+    phase=reduce?"won":"replay";seen[mode]=true;
+    historyFrames.push({d,v,b,hold});elapsed=0;
+  }
+}
+function tick(delta){
+  if(phase==="live"){
+    carry+=delta*scale;
+    while(carry>=dt&&phase==="live"){step();carry-=dt}
+  }else if(phase==="replay"){
+    elapsed+=delta;
+    if(elapsed>=2.35)phase="won";
+  }
+}
+function drawFrame(now){
+  const delta=previous===null?0:Math.min(.08,(now-previous)/1000);
+  previous=now;
+  tick(delta);
+  if(!reduce||phase==="live"||(phase==="won"&&$("next").hidden))paint(now/1000);
+  requestAnimationFrame(drawFrame);
+}
+function tell(title,tip){
+  if($("title").textContent!==title)$("title").textContent=title;
+  if($("tip").textContent!==tip)$("tip").textContent=tip;
+}
+function guide(){
+  const p=pressure(d);
+  if(phase==="replay")return tell("Replay · Your approach","Weight and lift matched. Drag slowed the probe into a steady hover.");
+  if(phase==="won")return tell(seen.every(Boolean)?"Both photos secured!":"Photo secured!",mode?"Denser brine pushes harder. The same pressure occurs closer to the surface.":"Try the same pressure in brine. Will the jelly be higher or lower?");
+  if(phase==="ready")return tell(mode?"A denser liquid":"Find the glow","Press Dive to fill the tank. Press Trim near the band to coast to a stop.");
+  if(hold)return tell("Hold steady…","The shutter fires automatically. Leave the ballast where it is.");
+  if(d>=50)return tell("Resting on the bed","Press Rise to empty the tank, then Trim as you approach the band from below.");
+  if(d<=radius&&b<balance())return tell("Floating at the surface","Only part of the hull displaces liquid. Add more ballast to dive.");
+  if(Math.abs(p-400)<=20&&b!==balance())return tell("In the band · Trim now","Match buoyancy and weight. The lamp on the probe marks its depth.");
+  if(b===balance()){
+    if(Math.abs(v)>.05)return tell("Coasting","Trim balances weight and lift. Drag takes a moment to slow you down.");
+    return tell("Hovering "+(p<380?"too high":"too low"),p<380?"Tap Dive, then Trim closer to the jelly.":"Tap Rise, then Trim closer to the jelly.");
+  }
+  if((p>420&&b>balance())||(p<380&&b<balance()))return tell("Reverse course",p>420?"Press Rise to return to the band. Trim a little earlier on the way up.":"Press Dive to go deeper, then Trim just before the band.");
+  return tell(b>balance()?"Sinking":"Rising","Watch the central lamp. Trim just before it reaches the middle of the band.");
+}
+const controls=["rise","dive","trim","tank","less","more"];
+function paint(now=performance.now()/1000){
+  const replay=phase==="replay",locked=replay||phase==="won";
+  const s=replay?historyFrames[Math.floor(elapsed/2.35*(historyFrames.length-1))]:{d,v,b,hold};
+  const set=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value};
+  set("depth",s.d.toFixed(2)+" m");set("pressure",pressure(s.d).toFixed(1)+" kPa");
+  set("speed",(Math.abs(s.v)<.005?"":s.v>0?"↓ ":"↑ ")+Math.abs(s.v).toFixed(2)+" m/s");
+  set("lift",liftAt(s.d).toFixed(1)+" N");set("weight",(10+s.b)*10+" N");
+  set("kg",s.b+" kg");set("mass",10+s.b+" kg");set("clock",replay?"Replay":locked?"Photo":"3× time");
+  if(+$("tank").value!==s.b)$("tank").value=s.b;
+  for(const id of controls)$(id).disabled=locked||(id==="less"&&s.b===0)||(id==="more"&&s.b===12);
+  for(const [id,val] of [["rise",0],["trim",balance()],["dive",12]])$(id).setAttribute("aria-pressed",s.b===val);
+  $("progress").style.width=(100*s.hold*dt/scale)+"%";
+  $("next").hidden=!locked;
+  set("next",replay?"Skip replay":mode?"Back to fresh water":"Dive in brine →");
+  guide();
+  render(s,reduce?0:now);
+}
+$("tank").oninput=e=>adjust(+e.target.value);
+$("less").onclick=()=>adjust(b-1);$("more").onclick=()=>adjust(b+1);
+$("rise").onclick=()=>adjust(0);$("trim").onclick=()=>adjust(balance());$("dive").onclick=()=>adjust(12);
+$("retry").onclick=()=>reset(mode);$("lake").onclick=()=>reset(0);$("brine").onclick=()=>reset(1);
+$("next").onclick=()=>{if(phase==="replay"){phase="won";paint()}else reset(1-mode)};
+$("solutions").ontoggle=()=>{if($("solutions").open)$("solutions").scrollIntoView({block:"nearest"})};
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+  const id={w:"rise",s:"dive",x:"trim",r:"retry"}[e.key.toLowerCase()];
+  if(id){e.preventDefault();$(id).click()}
+});
+const c=$("sea").getContext("2d"),mint="#80ffdc",ivory="#fff7df",ink="#0b2333",gold="#ffba4b";
+c.scale(2,2);
+function box(x,y,w,h,color,r=0){
+  c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();
+}
+function oval(x,y,w,h,color){
+  c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fill();
+}
+function path(pts,color,line=0){
+  c.beginPath();c.moveTo(pts[0],pts[1]);
+  for(let i=2;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);
+  if(line){c.lineWidth=line;c.strokeStyle=color;c.stroke()}else{c.fillStyle=color;c.fill()}
+}
+function label(txt,x,y,color=ivory,size=14){
+  c.font="bold "+size+"px Consolas,monospace";c.textAlign="center";c.fillStyle=color;c.fillText(txt,x,y);
+}
+function fade(y,end,...colors){
+  const f=c.createLinearGradient(0,y,0,end);
+  colors.forEach((col,i)=>f.addColorStop(i/(colors.length-1),col));return f;
+}
+function glow(x,y,r,col){
+  const f=c.createRadialGradient(x,y,0,x,y,r);f.addColorStop(0,col);f.addColorStop(1,"transparent");oval(x,y,r,r,f);
+}
+function landscape(now){
+  box(0,0,700,55,fade(0,54,"#78c8d6","#ffdfa4"));
+  oval(478,31,21,21,"#fff2bd");
+  path([0,25,46,9,102,31,133,17,172,29,208,11,260,37,344,29,396,47,430,29,514,48,563,14,598,31,646,2,700,22,700,57,0,57],"#6997a3");
+  path([0,10,95,39,160,34,231,54,500,53,572,32,640,39,700,10,700,55,0,55],"#326273");
+  for(let i=0;i<34;i++){
+    const x=i<17?i*10:700-(i-17)*10,h=11+Math.abs(Math.sin(13*i))*18;
+    path([x-7,54,x,54-h,x+7,54],"#214858");
+  }
+  box(0,53,700,357,fade(53,409,mode?"#438cac":"#2fa699",mode?"#235478":"#155571","#0b2c48","#071928"));
+  for(let i=0;i<8;i++){
+    const x=67+i*85+6*Math.sin(i+now*.4);
+    path([x,54,x+14+i%3*16,54,x-46,332,x-126,332],fade(54,332,"#c9ffeb26","#c9ffeb00"));
+  }
+  for(let i=0;i<44;i++){
+    const x=(i*73+now*3)%740-20,y=56+(i*19)%22;
+    path([x,y,x+4+i%5*4,y],"#c1ffef44",1.6);
+  }
+  path([0,53,700,53],"#ddffef",2.3);
+  path([0,137,102,181,121,241,186,280,225,369,343,393,700,387,700,410,0,410],"#09263970");
+  path([700,125,624,175,593,229,542,247,519,287,449,366,391,410,700,410],"#09263980");
+  for(let i=0;i<83;i++){
+    const x=(i*207.9+Math.sin(i)*18)%700,y=62+((i*61.73+350-now*(i%5+1)*1.55)%350+350)%350;
+    oval(x,y,.65+i%3*.3,.65+i%3*.3,"#b6ffe96b");
+  }
+  for(let i=0;i<9;i++){
+    const x=(i<6?157:520)+i%3*31+9*Math.sin(now*.75+i),y=(i<6?155:60)+i*9+Math.sin(now+i)*3;
+    path([x-7,y,x-16,y-6,x-14,y,x-16,y+6],"#12394c");oval(x,y,10,4.4,"#12394c");oval(x+5,y-1,1,1,"#baffeb");
+  }
+  path([0,319,63,356,127,355,186,378,292,385,387,390,454,378,496,380,574,361,647,358,700,332,700,410,0,410],"#0e3e4a");
+  path([0,350,87,369,121,362,190,385,271,390,340,400,503,386,542,371,640,369,700,350,700,410,0,410],"#09212e");
+  for(let i=0;i<27;i++){
+    const x=i<14?i*11+74:700-(i-14)*12;
+    const y=382-Math.abs(x-360)*.045,h=17+Math.sin(i*41)*14+(i%5)*8;
+    const k=Math.sin(now*.65+i)*6;
+    path([x-4,y,x-8,y-h*.42,x+k,y-h,x+3+k,y-h*.55,x+4,y],["#17615e","#14737a","#105062"][i%3]);
+    oval(x+4,y+2,12+i%9,5+i%6,i%2?"#122d41":"#1b4454");
+  }
+  for(let i=0;i<6;i++){
+    const x=480+i*10,y=369-i%3*4;
+    path([x,385,x-3,y+8,x,y],"#3caaa2",2);
+    glow(x,y,10,"#81e8bc80");oval(x,y,2.8,2.8,"#acf0bc");
+  }
+}
+const yFor=z=>53+Math.min(z/radius,1)*30+5.7*z;
+function target(now,s){
+  const y=yFor(400000/(rho*g)),half=5.7*20000/(rho*g);
+  const inside=Math.abs(pressure(s.d)-400)<=20;
+  box(64,y-half,636,2*half,inside?"#6effcd50":"#64ffd222");
+  c.setLineDash([7,6]);
+  for(const j of [-1,1])path([64,y+j*half,700,y+j*half],"#88fadaac",1.4);
+  c.setLineDash([]);
+  box(567,y-15,120,30,"#0c343f",8);label("400 kPa",627,y+5,mint,17);
+  const x=500,dy=reduce?0:Math.sin(now*2.4)*2;
+  glow(x,y,69,"#34ffcec0");
+  c.save();c.translate(x,y+dy);
+  for(let i=-2;i<=2;i++){
+    c.beginPath();c.moveTo(i*7,1);const w=Math.sin(now*2.7+i)*7;
+    c.bezierCurveTo(i*7+w,14,i*7-w,16,i*8+w,32-3*Math.abs(i));
+    c.strokeStyle=i%2?"#68e2c7":"#adffe0";c.lineWidth=3;c.stroke();
+  }
+  c.beginPath();c.arc(0,1,23,Math.PI,2*Math.PI);
+  c.quadraticCurveTo(16,10,9,4);c.quadraticCurveTo(0,12,-9,4);c.quadraticCurveTo(-18,10,-23,1);
+  c.fillStyle=fade(-23,7,"#fcffdb","#80ffe0","#1cbea6");c.fill();
+  oval(-8,-5,2.2,3,ink);oval(6,-5,2.2,3,ink);
+  path([-4,0,-1,2,2,0],ink,1.4);oval(-8,-15,4,2,ivory);c.restore();
+  const k=35-7*s.hold/360;
+  for(const dx of [-1,1])for(const sy of [-1,1]){
+    path([x+dx*(k-10),y+sy*k,x+dx*k,y+sy*k,x+dx*k,y+sy*(k-10)],s.hold?ivory:mint,2);
+  }
+}
+function probe(s,now){
+  const y=yFor(s.d),x=325;
+  c.save();c.translate(x,y);
+  if(s.d>=radius){
+    const beam=c.createLinearGradient(27,0,230,0);
+    beam.addColorStop(0,"#ffef9a77");beam.addColorStop(1,"#ffef9a00");
+    path([29,-4,236,-50,236,50,29,4],beam);
+  }
+  if(Math.abs(s.v)>.1){
+    for(let i=0;i<8;i++){
+      const a=(now*1.75+i*.27)%1,py=-Math.sign(s.v)*(13+a*48);
+      if(y+py<55)continue;
+      const px=-32-i%3*7+Math.cos(a*6+i)*5;
+      oval(px,py,3-a*2,3-a*2,"#bdfff991");oval(px,py,2-a*2,2-a*2,"#206284");
+    }
+  }
+  path([-24,-8,-46,-16,-43,-1,-46,15,-24,8],"#f2893d");
+  box(-43,-5,22,10,ink,3);box(-43,-3,15,6,"#75949c",2);
+  path([-10,-28,-10,-38,-2,-38],ink,4);oval(-1,-38,4,4,"#ff905b");
+  box(-21,21,42,9,ink,4);
+  oval(0,0,32,32,ink);oval(0,0,29,29,fade(-29,29,"#ffe496","#ffad3c","#d1622f"));
+  oval(6,-2,22,21,"#a75123");oval(6,-3,21,21,"#ffe5a0");oval(6,-3,18,18,"#102f40");
+  oval(6,-5,15,13,"#15516a");
+  for(const i of [2,14])oval(i,-4,2.6,Math.abs(s.v)>2?5:3.6,mint);
+  path([5,3,8,5,11,3],mint,1.6);oval(-2,-14,4,2,"#b2f0ec88");
+  box(-16,19,32,6,ink,3);if(s.b)box(-15,20,30*s.b/12,4,mint,2);
+  box(26,-6,10,12,ink,2);box(32,-4,5,8,ivory,2);glow(36,0,15,"#ffffbeaa");
+  if(s.d<radius){
+    const line=53-y;
+    box(-48,line,98,35-line,"#268e9c55");
+    path([-53,line,-17,line,-6,line+2,46,line],"#beffed",1.6);
+  }
+  c.restore();
+  const tagY=clamp(y,88,365);
+  box(369,tagY-13,88,26,"#082439e8",7);label(s.d.toFixed(1)+" m",413,tagY+5,ivory,15);
+}
+function render(s,now){
+  landscape(now);
+  box(0,36,64,374,"#081d2dd4");
+  for(let i=0;i<=50;i++){
+    const y=i?yFor(i):53;
+    path([i%5?58:51,y,64,y],"#afd9df",i%5?1:2);
+    if(i%10===0)label(i+" m",25,y+5);
+  }
+  target(now,s);probe(s,now);
+  const py=yFor(s.d);
+  path([65,py,76,py-6,76,py+6],gold);
+  if(phase==="replay"||phase==="won"){
+    box(75,64,160,30,ink,8);label(phase==="replay"?"◀ REPLAY":"✓ PHOTO TAKEN",155,84,mint,15);
+    if(phase==="replay"&&elapsed<.2)box(0,0,700,410,"rgba(255,255,230,"+(.35-elapsed*1.75)+")");
+  }
+}
+reset(0);
+requestAnimationFrame(drawFrame);
+</script>
+</body>
+</html>

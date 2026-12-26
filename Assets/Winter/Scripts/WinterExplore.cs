@@ -23,8 +23,10 @@ namespace Meadow.Winter
         int place;
         bool driving, help = true;
 
+#if !PHYSGAME_TRIALS
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Boot()
+#endif
+        internal static void Boot()
         {
             var map = FindAnyObjectByType<WinterMap>();
             if (map) map.gameObject.AddComponent<WinterExplore>().map = map;
