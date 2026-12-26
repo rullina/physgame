@@ -1,6 +1,6 @@
 # Game references
 
-**Human: Fall Flat** (Human Fall Flat, “Flat Human”) is the owner's primary reference for physical control. **RV There Yet?** anchors the journey and the look. Use each for its stated purpose. No reference licenses its assets or commits us to its implementation.
+**Human: Fall Flat** (Human Fall Flat, “Flat Human”) is the owner's primary reference for physical control. **RV There Yet?** anchors the journey and the look. Use each for its stated purpose. Choose the implementation through playtests.
 
 [Decisions and changes](DecisionHistory.md) · [Current design](Design.md) · [Original studies](Studies/README.md)
 
