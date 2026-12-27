@@ -21,7 +21,8 @@ namespace Meadow.Benchmark
         double start, last;
         ExplorerRagdoll hero;
         Camera view;
-        bool finished;
+        bool finished, paced;
+        int previousFrameRate;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void CommandLine()
@@ -53,7 +54,14 @@ namespace Meadow.Benchmark
             hero = FindAnyObjectByType<ExplorerRagdoll>();
             view = Camera.main;
             if (!hero || !view) throw new InvalidOperationException("Meadow must be active.");
-            if (!Application.isEditor)
+            if (Application.isEditor)
+            {
+                // Keep the Game view close to the intended play rate on a shared GPU.
+                previousFrameRate = Application.targetFrameRate;
+                Application.targetFrameRate = 60;
+                paced = true;
+            }
+            else
             {
                 Application.runInBackground = true;
                 QualitySettings.vSyncCount = 0;
@@ -135,6 +143,7 @@ namespace Meadow.Benchmark
 
         void OnDisable()
         {
+            if (paced) Application.targetFrameRate = previousFrameRate;
             Application.logMessageReceived -= OnLog;
             EndInput();
         }

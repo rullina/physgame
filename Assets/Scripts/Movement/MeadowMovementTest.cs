@@ -61,7 +61,7 @@ namespace Meadow.Movement
                 if (rocks) solid.Add(MakeSolid(rocks));
             }
             var trees = GameObject.Find("Norway spruce");
-            if (trees) solid.Add(MakeSolid(trees));
+            if (trees) solid.Add(Trunks(trees));
             RemoveStartingShade(pasture.GetComponent<MeshFilter>());
             solid.Add(ContinueRidge(pasture));
 
@@ -75,6 +75,7 @@ namespace Meadow.Movement
             orbit = view.gameObject.AddComponent<OrbitCamera>();
             orbit.Meadow = true;
             orbit.Follow(explorer, solid);
+            if (trees) orbit.Foliage = trees.GetComponent<MeshRenderer>();
             Go(0);
         }
 
@@ -88,6 +89,31 @@ namespace Meadow.Movement
             var collider = item.AddComponent<MeshCollider>();
             collider.sharedMesh = item.GetComponent<MeshFilter>().sharedMesh;
             return collider;
+        }
+
+        // MeadowStudio.Fir paints the bark brown and the crowns green. Needles yield to
+        // the player and the camera. The trunk mesh still stops both bodies and sight lines.
+        static Collider Trunks(GameObject grove)
+        {
+            var source = grove.GetComponent<MeshFilter>().sharedMesh;
+            var colors = source.colors;
+            var faces = source.triangles;
+            var bark = new List<int>();
+            for (int i = 0; i < faces.Length; i += 3)
+            {
+                var c = colors[faces[i]];
+                if (c.g > c.r) continue;
+                bark.Add(faces[i]);
+                bark.Add(faces[i + 1]);
+                bark.Add(faces[i + 2]);
+            }
+            if (bark.Count == 0) return MakeSolid(grove);
+            var mesh = new Mesh { name = "Spruce trunks", indexFormat = source.indexFormat };
+            mesh.vertices = source.vertices;
+            mesh.SetTriangles(bark, 0);
+            var trunks = grove.AddComponent<MeshCollider>();
+            trunks.sharedMesh = mesh;
+            return trunks;
         }
 
         // The camera can look past the last grass triangle behind the start. Continue the three

@@ -1,5 +1,6 @@
 Shader "Meadow/Alpine"
 {
+ Properties { [HideInInspector] _MeadowSight ("Sight target", Vector) = (0,0,0,0) }
  SubShader
  {
   Tags {"RenderType"="Opaque" "RenderPipeline"="UniversalPipeline"}
@@ -14,6 +15,9 @@ Shader "Meadow/Alpine"
    #pragma multi_compile_fragment _ _SHADOWS_SOFT
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+   CBUFFER_START(UnityPerMaterial)
+   float4 _MeadowSight;
+   CBUFFER_END
    struct In {float3 p:POSITION; float3 n:NORMAL; float4 c:COLOR;};
    struct V {float4 p:SV_POSITION; float3 w:TEXCOORD0; float3 n:TEXCOORD1; float4 c:COLOR;};
    V vert(In k) {
@@ -22,6 +26,18 @@ Shader "Meadow/Alpine"
    }
    half4 frag(V i) : SV_Target {
     float3 ray=i.w-_WorldSpaceCameraPos;float d=length(ray);ray/=max(.001,d);
+    // Only the spruce renderer receives this property block. Keep the bark solid and
+    // feather needles that pass between the camera and the explorer's silhouette.
+    if(_MeadowSight.w > .5 && i.c.g > i.c.r) {
+      float3 boom=_WorldSpaceCameraPos-_MeadowSight.xyz;
+      float3 relative=i.w-_MeadowSight.xyz;
+      float along=dot(relative,boom)/max(.01,dot(boom,boom));
+      float width=length(relative-boom*along);
+      float visible=max(smoothstep(.97,1.62,width),smoothstep(.22,.84,-along*length(boom)));
+      visible=min(visible,smoothstep(.35,1.05,d));
+      float threshold=frac(52.982 * frac(dot(floor(i.p.xy),float2(.06711056,.00583715))));
+      clip(visible-max(.001,threshold));
+    }
     float3 n=normalize(i.n);
     float3 haze=float3(.62,.815,1);
     if(i.c.a<.05) {

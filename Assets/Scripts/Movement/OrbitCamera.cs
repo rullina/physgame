@@ -16,6 +16,8 @@ namespace Meadow.Movement
         public Transform Subject { get; set; }
         public float Distance { set => distance = shown = Mathf.Clamp(value, 2.5f, 9); }
 
+        internal Renderer Foliage { get; set; }
+        MaterialPropertyBlock foliageProperties;
         ExplorerRagdoll target;
         HashSet<Collider> blockers;
         readonly RaycastHit[] hits = new RaycastHit[16];
@@ -141,12 +143,13 @@ namespace Meadow.Movement
                 var end = focus + back * space;
                 if (Blocked(torso, end) || Blocked(end, torso) || Blocked(end, head)) return false;
                 float cost = Mathf.Abs(side) * .010f + Mathf.Abs(angle - pitch) * .012f +
-                             Mathf.Abs(side - shoulder) * .004f + Mathf.Abs(angle - pitch - lift) * .004f;
+                             Mathf.Abs(Mathf.DeltaAngle(shoulder, side)) * .023f +
+                             Mathf.Abs(angle - pitch - lift) * .018f;
                 // Start the detour before the explorer runs underneath a branch. Clearance at
                 // the current pose is authoritative, even when the predicted path is clear.
                 float ahead = anticipate ? Clearance(focus + lead, back, min) : min;
                 float score = Mathf.Min(space, min) - cost - .52f * Mathf.Max(0, min - ahead);
-                if (space < 2.35f) score -= 5;
+                score -= Mathf.InverseLerp(2.45f, 1.70f, space) * 3;
                 if (score > best)
                 {
                     best = score;
@@ -159,13 +162,23 @@ namespace Meadow.Movement
 
             if (!Try(0, 0))
             {
-                // A low limb can be overhead. Check underneath as well as above the requested view.
+                // Prefer a short slide along the current side of an obstacle. Switching sides
+                // just because the other side offers a longer boom flips the view abruptly.
+                Try(lift, shoulder);
+                for (int i = 1; i <= 3 && room < 2.55f; ++i)
+                {
+                    Try(lift, Mathf.Clamp(shoulder - i * 12, -90, 90));
+                    Try(lift, Mathf.Clamp(shoulder + i * 12, -90, 90));
+                    Try(lift + i * 9, shoulder);
+                    Try(lift - i * 9, shoulder);
+                }
+                // Test above and below the requested view before looking farther to either side.
                 for (int i = 1; i <= 6 && (room < min || best < min - .18f); i++)
                 {
                     if (pitch + i * 9 <= 72) Try(i * 9, 0);
                     if (pitch - i * 9 >= -12) Try(-i * 9, 0);
                 }
-                for (int i = 1; i <= 6 && room < 2.72f; i++)
+                for (int i = 1; i <= 4 && room < 2.57f; i++)
                 {
                     for (int sign = -1; sign <= 1; sign += 2)
                     {
@@ -178,7 +191,7 @@ namespace Meadow.Movement
                 if (room < 2.3f)
                 {
                     Try(68 - pitch, 0);
-                    Try(10 - pitch, 180);
+                    Try(48 - pitch, shoulder < 0 ? -110 : 110);
                 }
             }
 
@@ -226,6 +239,12 @@ namespace Meadow.Movement
                 point = focus + rotation * Vector3.back * shown;
             }
             transform.SetPositionAndRotation(point, rotation);
+            if (Foliage)
+            {
+                foliageProperties ??= new MaterialPropertyBlock();
+                foliageProperties.SetVector("_MeadowSight", new Vector4(focus.x, focus.y, focus.z, 1));
+                Foliage.SetPropertyBlock(foliageProperties);
+            }
         }
 
         float Clearance(Vector3 origin, Vector3 direction, float length)

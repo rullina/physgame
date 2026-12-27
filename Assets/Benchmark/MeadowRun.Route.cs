@@ -332,7 +332,7 @@ namespace Meadow.Benchmark
 
         int nextShot, alarmShots, nextSoak = 334;
         float alarmTime;
-        readonly float[] shotTimes = { .48f, 1.08f, 2.78f, 3.64f, 5.18f, 6.83f, 7.46f, 8.05f, 11.34f, 14.44f, 15.27f, 18.24f, 20.34f,
+        readonly float[] shotTimes = { .48f, 1.08f, 2.78f, 3.64f, 5.18f, 6.83f, 7.46f, 8.05f, 11.34f, 14.44f, 15.27f, 15.55f, 16.46f, 17.09f, 17.27f, 17.47f, 18.24f, 20.34f,
             30.88f, 38.64f, 62.1f, 91.2f, 117.45f, 147.8f, 183.33f, 226.88f, 257.1f, 296.25f };
 
         void EditorShots(bool alarm)
