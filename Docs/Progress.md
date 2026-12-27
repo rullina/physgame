@@ -148,3 +148,11 @@ Pass conditions set before implementing hands
 3. The new angle separated aim from the view center. Add a small bearing dot during the wind-up and test immediate turns.
 4. Pressing throw during pickup was lost, and recapturing the mouse could throw. Buffer early input and consume the click after Escape.
 5. A zero-length free sprint sample and a 0/0 collision count could hide failures. Sprint on flat ground as well as the slope, check child colliders and end on a full lap.
+
+**[M2C](Progress/M2C.jpg) · a7fa938 · 312.02 s**. 26/26, reach ≤0.287 s, glove gap at closure ≤0.068 m. Carry p95 fell to 0.106 m. Level sprint 5.737 vs 6.398 m/s, 10.3% slower. Backing 2.22°. 20 accurate throws, tap ≤5.588, full and buffered turn 10.600 m/s, carrier error <0.001 m/s, 0/76 collision faults. 13 clean jumps and falls. No camera loss, unintended inversion, early drop or error. Editor stalled once for 1.09 s under shared load. Counted only 0.1 s for that frame. The shell disconnected during Play. Recovered the finished report, Game view and clean console from the same editor.
+
+1. Sprint starts still stretched the grip to 0.158 m in the trace. Let a light load follow the first stride.
+2. Center visibility 1,786/1,988. Move the camera a few degrees farther around the arm.
+3. The throw prompt never changed with effort. Differentiate a full wind-up and a tap.
+4. Gamepad movement still showed a keyboard prompt on approach. Track the device before the first grab and show how to resume after Escape.
+5. The walk statistic included the new sprint. Exclude sprint laps. Check restored contacts and pick up the same dropped ball again before resetting.
