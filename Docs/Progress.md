@@ -140,3 +140,11 @@ Pass conditions set before implementing hands
 3. Full effort looked like idle. Lift the ball and rock the torso back under load.
 4. The arms snapped down. Extend through release and hold the shot through the first bounce.
 5. The controls nearly vanished against grass. Enlarge and shade them, and compare speeds on level ground separately.
+
+**[M2B](Progress/M2B.jpg) · 47fc7e6 · 305.00 s**. Frames 13–16 now show wind-up, flight and bounce. The ball center was visible in 2,349 of 2,876 sampled carry frames. 25 pickups completed. The 26th input came at 304.98 s, just before the clock expired. 16 throws, unchanged launch accuracy. Backing 3.66°, 13 clean jumps and falls, no unrequested drops, camera loss or errors. The CLI lost authentication during hot reload. Verified the new domain and clean console before starting Play.
+
+1. Palm p95 still 0.156 m. In sprint starts the gap peaked at 0.25 m. Add a damped wrist correction and reduce the loaded torso lean.
+2. A chest-distance shortcut could grab before contact. Require the nearest glove center within 96 mm of the physical surface.
+3. The new angle separated aim from the view center. Add a small bearing dot during the wind-up and test immediate turns.
+4. Pressing throw during pickup was lost, and recapturing the mouse could throw. Buffer early input and consume the click after Escape.
+5. A zero-length free sprint sample and a 0/0 collision count could hide failures. Sprint on flat ground as well as the slope, check child colliders and end on a full lap.
