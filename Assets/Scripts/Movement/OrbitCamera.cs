@@ -10,6 +10,7 @@ namespace Meadow.Movement
         const float MouseDegreesPerPixel = .12f, StickDegreesPerSecond = 160, FollowDelay = 2.5f;
 
         public float Yaw { get; private set; }
+        public bool Meadow { get; set; }
         public bool AutoFollow { get; set; } = true;
         /// <summary>Something to keep in frame with the explorer while it is nearby.</summary>
         public Transform Subject { get; set; }
@@ -18,6 +19,7 @@ namespace Meadow.Movement
         ExplorerRagdoll target;
         HashSet<Collider> blockers;
         readonly RaycastHit[] hits = new RaycastHit[16];
+        float lift, shoulder;
         float pitch = 10, distance = 4.6f, shown = 4.6f, sinceManual, focusY;
 
         public void Follow(ExplorerRagdoll explorer, HashSet<Collider> solid)
@@ -32,6 +34,8 @@ namespace Meadow.Movement
             pitch = startPitch;
             sinceManual = 0;
             focusY = target.Feet.y;
+            lift = shoulder = 0;
+            shown = distance;
         }
 
         void Update()
@@ -52,7 +56,7 @@ namespace Meadow.Movement
             if (look.sqrMagnitude > 0)
             {
                 Yaw += look.x;
-                pitch = Mathf.Clamp(pitch - look.y, -20, 65);
+                pitch = Mathf.Clamp(pitch - look.y, Meadow ? -6 : -20, Meadow ? 58 : 65);
                 sinceManual = 0;
             }
             else sinceManual += Time.deltaTime;
@@ -75,6 +79,12 @@ namespace Meadow.Movement
                 // Running toward the camera must not swing it around.
                 if (Mathf.Abs(Mathf.DeltaAngle(Yaw, travel)) < 120)
                     Yaw = Mathf.LerpAngle(Yaw, travel, 1 - Mathf.Exp(-.8f * Time.deltaTime));
+            }
+
+            if (Meadow)
+            {
+                FrameExplorer();
+                return;
             }
 
             var feet = target.Feet;
@@ -101,6 +111,93 @@ namespace Meadow.Movement
             // Pull in at once, ease back out.
             shown = free < shown ? free : Mathf.Lerp(shown, free, 1 - Mathf.Exp(-4 * Time.deltaTime));
             transform.SetPositionAndRotation(focus + back * shown, Quaternion.Euler(pitch, Yaw, 0));
+        }
+
+        // Aim stays under the player's control. Only the camera boom deflects around scenery.
+        void FrameExplorer()
+        {
+            var torso = target.Chest;
+            var head = target.Skull;
+            var focus = Vector3.Lerp(torso, head, .52f) + Vector3.up * .09f;
+            float dt = Time.unscaledDeltaTime;
+            focusY = Mathf.Clamp(Mathf.Lerp(focusY, focus.y, 1 - Mathf.Exp(-12 * dt)),
+                focus.y - .14f, focus.y + .14f);
+            focus.y = focusY;
+            float min = Mathf.Min(3.25f, distance);
+            float best = -1000, nextLift = 0, nextSide = 0;
+            float room = 0;
+
+            bool Try(float vertical, float side)
+            {
+                float angle = Mathf.Min(74, pitch + vertical);
+                var back = Quaternion.Euler(angle, Yaw + side, 0) * Vector3.back;
+                float space = Clearance(focus, back, distance);
+                var end = focus + back * space;
+                if (Blocked(torso, end) || Blocked(end, torso) || Blocked(end, head)) return false;
+                float cost = Mathf.Abs(side) * .017f + (angle - pitch) * .011f;
+                float score = Mathf.Min(space, min) - cost;
+                if (space < 2.2f) score -= 4;
+                if (score > best)
+                {
+                    best = score;
+                    nextLift = angle - pitch;
+                    nextSide = side;
+                    room = space;
+                }
+                return space >= min;
+            }
+
+            if (!Try(0, 0))
+            {
+                for (int i = 1; i <= 6 && room < min; i++)
+                    if (Try(9 * i, 0)) break;
+                for (int i = 1; i <= 5 && room < min; i++)
+                {
+                    Try(10, 28 * i);
+                    Try(10, -28 * i);
+                }
+                if (room < 2.2f) Try(80, 0);
+            }
+
+            // Return softly. Always recheck the blended pose, including back-facing mesh triangles.
+            float blend = 1 - Mathf.Exp(-6 * dt);
+            lift = nextLift > lift ? nextLift : Mathf.Lerp(lift, nextLift, blend);
+            shoulder = Mathf.Lerp(shoulder, nextSide, blend);
+            var rotation = Quaternion.Euler(Mathf.Min(74, pitch + lift), Yaw + shoulder, 0);
+            var dir = rotation * Vector3.back;
+            float free = Clearance(focus, dir, distance);
+            var cameraPoint = focus + dir * free;
+            if (free < Mathf.Min(room, 2.85f) || Blocked(torso, cameraPoint) ||
+                Blocked(cameraPoint, torso) || Blocked(cameraPoint, head))
+            {
+                lift = nextLift;
+                shoulder = nextSide;
+                rotation = Quaternion.Euler(pitch + lift, Yaw + shoulder, 0);
+                free = room;
+            }
+            free = Mathf.Max(1.45f, free);
+            shown = Mathf.Min(free, Mathf.Lerp(shown, free, blend));
+            transform.SetPositionAndRotation(focus + rotation * Vector3.back * shown, rotation);
+        }
+
+        float Clearance(Vector3 origin, Vector3 direction, float length)
+        {
+            int count = Physics.SphereCastNonAlloc(origin, .19f, direction, hits, length,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; ++i)
+                if (blockers.Contains(hits[i].collider))
+                    length = Mathf.Min(length, Mathf.Max(0, hits[i].distance - .04f));
+            return length;
+        }
+
+        bool Blocked(Vector3 from, Vector3 to)
+        {
+            var path = to - from;
+            int count = Physics.RaycastNonAlloc(from, path.normalized, hits, path.magnitude - .035f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; ++i)
+                if (blockers.Contains(hits[i].collider)) return true;
+            return false;
         }
 
         void OnDisable() => Lock(false);

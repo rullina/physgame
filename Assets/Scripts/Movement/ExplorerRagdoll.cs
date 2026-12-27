@@ -25,6 +25,9 @@ namespace Meadow.Movement
         public float SlopeAngle { get; private set; }
         public float LastImpact { get; private set; }
         public float Facing { get; private set; }
+        internal bool Meadow { get; set; }
+        internal Vector3 Chest => torso.Body.transform.TransformPoint(0, .2f, 0);
+        internal Vector3 Skull => head.Body.transform.TransformPoint(0, .21f, 0);
         public bool Lean { get; set; } = true;
         /// <summary>Point under the hips, interpolated for the camera.</summary>
         public Vector3 Feet => torso.Body.transform.position + Vector3.down * HipHeight;
@@ -94,7 +97,7 @@ namespace Meadow.Movement
             skull.center = new Vector3(0, .23f, 0);
             skull.radius = .27f;
             Register(skull);
-            Join(head, 90, 9, 35, 40, 30);
+            Join(head, Meadow ? 116 : 90, Meadow ? 12 : 9, 35, 40, Meadow ? 24 : 30);
         }
 
         void BuildPieces(Transform hero, Vector3 feet)
@@ -359,7 +362,8 @@ namespace Meadow.Movement
             if (float.IsNaN(axis.x) || float.IsInfinity(axis.x)) return;
             // Past a stumble the assist grows, so running over rough ground does not turn the explorer over.
             // Not while getting up, where the large angle would fling the body.
-            float firm = recovering || !Grounded ? 1 : 1 + Mathf.Max(0, Mathf.Abs(angle) - StumbleAngle) / 10;
+            float inclination = Meadow ? Vector3.Angle(torso.Body.rotation * Vector3.up, Vector3.up) : Mathf.Abs(angle);
+            float firm = recovering || !Grounded ? 1 : 1 + Mathf.Max(0, inclination - StumbleAngle) / 10;
             var turn = axis * (angle * Mathf.Deg2Rad * Profile.UprightSpring * firm) -
                        torso.Body.angularVelocity * (Profile.UprightDamping * Mathf.Sqrt(firm));
             torso.Body.AddTorque(turn * (strength * (Grounded ? 1 : .4f)), ForceMode.Acceleration);
@@ -372,7 +376,7 @@ namespace Meadow.Movement
             float swing = Grounded && speed > .2f ? Mathf.Min(42, speed * 8) : 0;
             if (swing > 0)
             {
-                float stride = 1.8f * Mathf.Sin(Mathf.Max(swing, 8) * Mathf.Deg2Rad);
+                float stride = (Meadow ? 2.55f : 1.8f) * Mathf.Sin(Mathf.Max(swing, 8) * Mathf.Deg2Rad);
                 step += dt * Mathf.Min(3.5f, speed / stride) * 2 * Mathf.PI;
             }
             float cycle = Mathf.Sin(step) * swing;
@@ -387,7 +391,7 @@ namespace Meadow.Movement
                     float bend;
                     if (!Grounded) bend = part.Leg ? 45 : 35;
                     else if (!part.Leg) bend = Mathf.Clamp(speed * 10, 12, 65); // Never stiff-armed.
-                    else bend = swing > 0 ? 6 + Mathf.Max(0, -part.Side * Mathf.Cos(step)) * swing * 1.4f : 0;
+                    else bend = swing > 0 ? 6 + Mathf.Max(0, -part.Side * Mathf.Cos(step)) * swing * 1.4f : Meadow ? 9 : 0;
                     // Positive X folds a shin backward, negative X folds a forearm forward.
                     pose = Quaternion.AngleAxis(part.Leg ? bend : -bend, Vector3.right);
                 }
@@ -403,6 +407,7 @@ namespace Meadow.Movement
                     {
                         forward = -part.Side * cycle * (part.Leg ? 1 : -.8f);
                         if (!part.Leg) outward = Mathf.Min(20, speed * 3);
+                        if (Meadow && part.Leg) forward += 5;
                     }
                     // Negative X swings a hanging limb forward. Positive Z raises the right arm.
                     pose = Quaternion.AngleAxis(part.Side * outward, Vector3.forward) *

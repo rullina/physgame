@@ -57,18 +57,19 @@ namespace Meadow.Movement
                 var rocks = GameObject.Find(name);
                 if (rocks) solid.Add(MakeSolid(rocks));
             }
-            // Trees stop the explorer but not the camera, so foliage does not make it jump.
             var trees = GameObject.Find("Norway spruce");
-            if (trees) MakeSolid(trees);
+            if (trees) solid.Add(MakeSolid(trees));
             RemoveStartingShade(pasture.GetComponent<MeshFilter>());
 
             Physics.SyncTransforms();
             var feet = Ground(Spots[0]);
             hero.transform.SetPositionAndRotation(feet, Quaternion.identity);
             explorer = new GameObject("Explorer").AddComponent<ExplorerRagdoll>();
+            explorer.Meadow = true;
             explorer.Build(hero.transform, feet);
             explorer.Teleport(feet, Spots[0].Facing);
             orbit = view.gameObject.AddComponent<OrbitCamera>();
+            orbit.Meadow = true;
             orbit.Follow(explorer, solid);
             Go(0);
         }
