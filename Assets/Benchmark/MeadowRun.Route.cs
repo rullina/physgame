@@ -31,7 +31,19 @@ namespace Meadow.Benchmark
         OrbitCamera orbit;
         bool scripting;
         bool movementBlock;
-        float segment;
+        float segment, fixedInversion, worstFixedInversion;
+        int physicalSteps, freeFlips;
+        bool previousFlip;
+        void FixedUpdate()
+        {
+            if (!scripting || finished) return;
+            physicalSteps++;
+            bool over = (core.rotation * Vector3.up).y < 0;
+            if (over && !previousFlip && !hero.Limp && !hero.Rising) freeFlips++;
+            fixedInversion = over ? fixedInversion + Time.fixedDeltaTime : 0;
+            worstFixedInversion = Mathf.Max(worstFixedInversion, fixedInversion);
+            previousFlip = over;
+        }
         int cycle;
 
         partial void BeginInput()
@@ -92,7 +104,13 @@ namespace Meadow.Benchmark
 
         void MoveRoute(float t)
         {
-            Press(GamepadButton.Select, t < .16f);
+            bool continuous = module == 1 && length >= 600;
+            if (continuous && t >= 12.63f)
+            {
+                Roam(t);
+                return;
+            }
+            Press(GamepadButton.Select, t < .16f && (!continuous || cycle == 0));
             Press(GamepadButton.South, t >= .65f && t < .79f);
             if (t >= 2.1f && t < 3.75f)
             {
@@ -134,6 +152,49 @@ namespace Meadow.Benchmark
             }
         }
 
+        // No position writes or resets between laps. The explorer must come home under pad input.
+        void Roam(float t)
+        {
+            int side = (cycle & 1) == 0 ? 1 : -1;
+            int course = cycle % 8;
+            Press(GamepadButton.North, (cycle & 2) == 2 &&
+                (t is >= 12.75f and < 12.91f || t is >= 22.20f and < 22.36f));
+            Press(GamepadButton.DpadLeft, cycle % 3 == 0 && t is >= 13 and < 13.16f);
+            Press(GamepadButton.DpadRight, cycle % 3 == 1 && t is >= 13 and < 13.16f);
+            var toHome = new Vector3(-.84f, 0, 0) - hero.Feet;
+            toHome.y = 0;
+            var wish = toHome.normalized;
+            if (t < 13.2f) wish = Vector3.zero;
+            else if (t < 16.05f)
+            {
+                wish = course switch
+                {
+                    0 or 1 => new Vector3(side, 0, .45f),
+                    2 or 3 => new Vector3(side * .15f, 0, -1),
+                    4 or 5 => new Vector3(side, 0, -.32f),
+                    _ => new Vector3(side * .22f, 0, 1)
+                };
+                Press(GamepadButton.South, t is >= 14.15f and < 14.31f);
+            }
+            else if (toHome.magnitude < .35f) wish = Vector3.zero;
+            else if (t > 18.35f && hero.Velocity.sqrMagnitude < .36f && toHome.sqrMagnitude > 2)
+            {
+                Press(GamepadButton.South, t % .85f < .22f);
+                wish = Quaternion.Euler(0, side * 46, 0) * wish;
+            }
+            var local = Quaternion.Euler(0, -orbit.Yaw, 0) * wish.normalized;
+            sample.leftStick = new Vector2(local.x, local.z);
+            sample.rightTrigger = t < 16.05f || toHome.magnitude > 2.3f ? 1 : 0;
+            if (t is > 14.5f and < 18.85f)
+                sample.rightStick = new Vector2(-side * .76f, t < 16.7f ? 1 : -.83f);
+            else if (t >= 19)
+            {
+                float error = Mathf.DeltaAngle(orbit.Yaw, 0);
+                float pitch = Mathf.Asin(-view.transform.forward.y) * Mathf.Rad2Deg;
+                sample.rightStick = Vector2.ClampMagnitude(new Vector2(error, pitch - 9) / 23f, 1);
+            }
+        }
+
         bool Offscreen(Vector3 p)
         {
             var v = view.WorldToViewportPoint(p);
@@ -159,7 +220,7 @@ namespace Meadow.Benchmark
             previousReset = reset;
             bool down = hero.Limp || hero.Rising;
             var feet = hero.Feet;
-            if (!reset && Vector3.Distance(previousFeet, feet) > 2.5f && dt < .2f) teleports++;
+            if (!reset && Vector3.Distance(previousFeet, feet) > 2.5f) teleports++;
             previousFeet = feet;
             if (!float.IsFinite(feet.sqrMagnitude) || joints.Length != 9) badPose++;
             var hip = chest.TransformPoint(0, .2f, 0);
@@ -244,14 +305,19 @@ namespace Meadow.Benchmark
             }
         }
 
-        int nextShot, alarmShots;
+        int nextShot, alarmShots, nextSoak = 334;
         float alarmTime;
         readonly float[] shotTimes = { .48f, 1.08f, 2.78f, 3.64f, 5.18f, 6.83f, 7.46f, 8.05f, 11.34f, 14.44f, 15.27f, 18.24f, 20.34f,
             30.88f, 38.64f, 62.1f, 91.2f, 117.45f, 147.8f, 183.33f, 226.88f, 257.1f, 296.25f };
 
         void EditorShots(bool alarm)
         {
-            if (nextShot < shotTimes.Length && elapsed >= shotTimes[nextShot])
+            if (elapsed > nextSoak)
+            {
+                nextSoak += 61;
+                Capture("late-" + F(elapsed));
+            }
+            else if (nextShot < shotTimes.Length && elapsed >= shotTimes[nextShot])
             {
                 nextShot++;
                 Capture("play-" + F(elapsed));
@@ -274,6 +340,7 @@ namespace Meadow.Benchmark
             results.Add($"Falls {trips}, recovered {recovered}, late {missedTrip}, longest {F(worstRise)}, other falls {unexpected}");
             results.Add($"Max tilt {F(maxTilt)}, inverted {F(maxInverted)} s, joint gap {F(maxGap)} m, invalid {badPose}, resets {resets}, discontinuities {teleports}");
             results.Add($"Outside {outside} frames, occluded max {F(maxBlocked)} s");
+            results.Add($"Physics {physicalSteps} steps, uncommanded inversions {freeFlips}, longest physical inversion {F(worstFixedInversion)} s");
             ActionResults();
         }
     }

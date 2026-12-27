@@ -56,7 +56,7 @@ namespace Meadow.Movement
             if (look.sqrMagnitude > 0)
             {
                 Yaw += look.x;
-                pitch = Mathf.Clamp(pitch - look.y, Meadow ? -6 : -20, Meadow ? 58 : 65);
+                pitch = Mathf.Clamp(pitch - look.y, Meadow ? -6 : -20, Meadow ? 52 : 65);
                 sinceManual = 0;
             }
             else sinceManual += Time.deltaTime;
@@ -73,7 +73,8 @@ namespace Meadow.Movement
             if (!target) return;
             var velocity = target.Velocity;
             velocity.y = 0;
-            if (AutoFollow && sinceManual > FollowDelay && velocity.magnitude > 1.5f)
+            if (AutoFollow && sinceManual > FollowDelay && velocity.magnitude > 1.5f &&
+                (!Meadow || target.Wish.sqrMagnitude < .04f))
             {
                 float travel = Mathf.Atan2(velocity.x, velocity.z) * Mathf.Rad2Deg;
                 // Running toward the camera must not swing it around.
@@ -118,7 +119,7 @@ namespace Meadow.Movement
         {
             var torso = target.Chest;
             var head = target.Skull;
-            var focus = Vector3.Lerp(torso, head, .52f) + Vector3.up * .09f;
+            var focus = Vector3.Lerp(torso, head, .52f) + Vector3.up * (target.Limp ? .17f : .09f);
             float dt = Time.unscaledDeltaTime;
             focusY = Mathf.Clamp(Mathf.Lerp(focusY, focus.y, 1 - Mathf.Exp(-12 * dt)),
                 focus.y - .14f, focus.y + .14f);

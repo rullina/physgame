@@ -63,6 +63,7 @@ namespace Meadow.Movement
             var trees = GameObject.Find("Norway spruce");
             if (trees) solid.Add(MakeSolid(trees));
             RemoveStartingShade(pasture.GetComponent<MeshFilter>());
+            solid.Add(ContinueRidge(pasture));
 
             Physics.SyncTransforms();
             var feet = Ground(Spots[0]);
@@ -87,6 +88,64 @@ namespace Meadow.Movement
             var collider = item.AddComponent<MeshCollider>();
             collider.sharedMesh = item.GetComponent<MeshFilter>().sharedMesh;
             return collider;
+        }
+
+        // The camera can look past the last grass triangle behind the start. Continue the three
+        // dry edges, matching the height and colour of the authored mesh. Keep the lake open.
+        Collider ContinueRidge(GameObject pasture)
+        {
+            const int columns = 116, rows = 16;
+            var points = new List<Vector3>();
+            var colors = new List<Color>();
+            var indices = new List<int>();
+            var source = ((MeshCollider)terrain).sharedMesh;
+            var triangles = source.triangles;
+            var shades = source.colors;
+            var ridge = new GameObject("Meadow ridgeline");
+            ridge.transform.SetParent(transform, false);
+            for (int side = -1; side <= 1; ++side)
+            {
+                var outwards = side == 0 ? Vector3.back : Vector3.right * side;
+                var across = Vector3.Cross(outwards, Vector3.up);
+                bool connected = false;
+                for (int i = 0; i <= columns; ++i)
+                {
+                    float f = i * 2f / columns - 1;
+                    var edge = (side == 0 ? Vector3.zero : Vector3.forward * 1.6f) +
+                        outwards * (side == 0 ? 13.47f : 18.46f) + across * (f * (side == 0 ? 18.5f : 15.1f));
+                    var ray = new Ray(edge + Vector3.up * 30, Vector3.down);
+                    if (!terrain.Raycast(ray, out var contact, 60))
+                    {
+                        connected = false;
+                        continue;
+                    }
+                    var color = shades[triangles[contact.triangleIndex * 3]];
+                    for (int row = 0; row <= rows; ++row)
+                    {
+                        float d = row * .68f;
+                        var v = contact.point + (outwards + across * f) * d;
+                        float noise = Mathf.PerlinNoise(31 + v.x * .23f, 12 + v.z * .18f);
+                        v.y += d * (.16f + noise * .31f) - .09f;
+                        points.Add(v);
+                        var shade = Color.Lerp(color, new Color(.072f, .26f, .059f, .55f), Mathf.Min(1, d * .23f));
+                        shade.a = .55f;
+                        colors.Add(shade);
+                        if (row == 0 || !connected) continue;
+                        int a = points.Count - 1, b = a - rows - 1;
+                        indices.Add(b - 1); indices.Add(a - 1); indices.Add(a);
+                        indices.Add(b - 1); indices.Add(a); indices.Add(b);
+                    }
+                    connected = true;
+                }
+            }
+            var mesh = new Mesh { name = "Pasture extension" };
+            mesh.SetVertices(points);
+            mesh.SetColors(colors);
+            mesh.SetTriangles(indices, 0);
+            mesh.RecalculateNormals();
+            ridge.AddComponent<MeshFilter>().sharedMesh = mesh;
+            ridge.AddComponent<MeshRenderer>().sharedMaterial = pasture.GetComponent<MeshRenderer>().sharedMaterial;
+            return MakeSolid(ridge);
         }
 
         // MeadowStudio bakes a contact shadow where the explorer stood. Undo it on a runtime copy.

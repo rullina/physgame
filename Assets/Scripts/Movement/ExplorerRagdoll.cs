@@ -208,7 +208,7 @@ namespace Meadow.Movement
             if (recovering) return;
             Flop();
             stumbleSide *= -1;
-            var axis = Quaternion.Euler(0, Facing, 0) * new Vector3(.84f, 0, .55f * stumbleSide);
+            var axis = Quaternion.Euler(0, Facing, 0) * new Vector3(.50f, 0, .87f * stumbleSide);
             torso.Body.AddTorque(axis * 5.3f, ForceMode.VelocityChange);
             head.Body.AddForce(Vector3.Cross(axis, Vector3.up) * 1.85f, ForceMode.VelocityChange);
         }
@@ -320,7 +320,9 @@ namespace Meadow.Movement
                 else if (walkable)
                 {
                     push = MovementCore.GroundAcceleration(velocity, Wish, Sprint, normal, Profile, grip, gravity, dt);
-                    float lift = MovementCore.SpringAcceleration(height, torso.Body.linearVelocity.y, follow);
+                    // Settle the boots into slopes instead of carrying their downhill side in midair.
+                    float sole = Meadow ? .018f + .042f * Mathf.InverseLerp(6, 28, SlopeAngle) : 0;
+                    float lift = MovementCore.SpringAcceleration(height + sole, torso.Body.linearVelocity.y, follow);
                     // Rising from the ground is capped so the spring does not launch the body.
                     lift = gravity + Mathf.Min(lift, recovering ? 10 : 60);
                     torso.Body.AddForce((push + Vector3.up * lift) * (mass * strength), ForceMode.Force);
@@ -408,10 +410,11 @@ namespace Meadow.Movement
             if (swing > 0)
             {
                 float stride = (Meadow ? 2.55f : 1.8f) * Mathf.Sin(Mathf.Max(swing, 8) * Mathf.Deg2Rad);
-                step += dt * Mathf.Min(3.5f, speed / stride) * 2 * Mathf.PI;
+                float cadence = Meadow ? Mathf.Min(2.48f, speed / stride) : Mathf.Min(3.5f, speed / stride);
+                step += dt * cadence * 2 * Mathf.PI;
             }
             float cycle = Mathf.Sin(step) * swing;
-            float drive = Mathf.Lerp(.12f, 1, strength) * Profile.Stiffness;
+            float drive = Mathf.Lerp(Meadow ? .055f : .12f, 1, strength) * Profile.Stiffness;
             foreach (var part in parts)
             {
                 if (!part.Joint) continue;
@@ -439,6 +442,7 @@ namespace Meadow.Movement
                         forward = -part.Side * cycle * (part.Leg ? 1 : -.8f);
                         if (!part.Leg) outward = Mathf.Min(20, speed * 3);
                         if (Meadow && part.Leg) forward += 5;
+                        else if (Meadow) outward += Mathf.Abs(cycle) * .17f;
                     }
                     // Negative X swings a hanging limb forward. Positive Z raises the right arm.
                     pose = Quaternion.AngleAxis(part.Side * outward, Vector3.forward) *
