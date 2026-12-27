@@ -244,3 +244,11 @@ The mix uses the project's procedural sound approach. Live air pressure and body
 3. The grass step had a rigid, papery rhythm. Add boot roll, alternate weight and vary pitch and level slightly.
 4. The jump and the fall sounded alike. Raise the strain on a tumble and add a muted landing only on support.
 5. Wind filled the middle with constant hiss. Lower its level and vary the direction. Start matching first ground contacts to the event log and listen through the heavy throw.
+
+**[M4B](Progress/M4B.jpg) · 1c65ae7 · 312.02 s**. Listened through boot, glove, barrel and stone contacts. All 20 first landings had a cue within 0.15 s. 349 supported steps, 36/36 effort responses, 26/26 pickups, 19/19 throws. One stereo listener, 48 kHz, peak 0.3958, RMS 0.01819. No clipped or invalid samples. 13 jumps and recoveries, 114 protected checks. No inversion, camera loss or error.
+
+1. Walk and sprint both topped out at 4.96 steps/s. The straightaway sounded mechanical. Scale the walking limit with ground speed and keep the sprint limit.
+2. The new low boot layer overpowered the grass. Soften the heel and let the toe roll longer.
+3. A full throw still snapped like a board. Replace the sharp transient with a moving air band and log the actual material on release.
+4. The barrel turned a single roll into six knocks in 1.63 s. Reduce closely spaced weak contacts at the hoop and retain strong secondary impacts.
+5. The first response when falling was still similar to a jump. Give the fall a brief falling pitch. Verify all five materials again after adjustment.
