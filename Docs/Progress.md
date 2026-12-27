@@ -283,3 +283,11 @@ The hand and the flower release identical free rigidbodies before the same PhysX
 3. The high view makes equal release heights hard to compare. Lower the pitch, adapt distance to aspect ratio and soften the transition when moving away.
 4. The leaf cup resembles a green cone. The petal response nearly disappears against the grass. Vary the stems and spread the petals.
 5. Identical impact samples mask one another. Raise the dropped ball's pitch while keeping its actual time and impulse.
+
+**[M5B](Progress/M5B.jpg) · 4b274cb · 312.02 s**. All five level pairs hit on the same step with no measurable drift. Three matches, two short misses. The rising shot took 1.08 s versus 0.40 and missed. No ball cropped, blocked at its centre or overlapping in 83 flight frames. 26/26 pickups, 20/20 first impact sounds, no camera loss, uncommanded inversions or errors. The longest deliberate inversion was 0.62 s.
+
+1. The barrel dominates the foreground. An independent look took it for the goal. Move it clear.
+2. The crate appears to attach to the throwing hand. Shift its starting position behind the explorer.
+3. The board appears to support the dropped ball. Move it off that line, then repeat all pickups.
+4. The left ball still looks bigger. Align the two centres in depth and bring the view closer to perpendicular. Measure apparent size and height at release.
+5. The flower folds instantly and the second ball vanishes. Fold the leaves over several frames and draw the spent ball down into its cup after settling.
