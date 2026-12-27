@@ -121,6 +121,8 @@ Five remaining findings
 4. Needle transparency shows a dotted edge near the player in frame 24. Review in motion when refining materials.
 5. A snag on a rock briefly extends an arm. The body recovers and the visible mesh stays connected. Keep this contact in subsequent loaded routes.
 
+**Control and Windows.** Unity Pipeline reported a main-thread error while checking an already completed compile. Reopened the GUI editor cleanly. The 80 s isolated-pad control after b93ad69 had 0 unsolicited movements in 4,691 events, 0.006 m/s brake residual and zero errors. Ended partway through the fourth trip. [M01 Windows](Progress/M01.jpg) release at a2d8a7f built in 52.0 s, zero build warnings or errors. 1920 × 1080, D3D12, RTX 3060, uncapped. 19,763 frames over 45.001 s after warm-up. **439.17 FPS**, p95 4.03 ms, p99 5.76 ms, max 23.88 ms, no stalls over 50 ms. Three jumps and three falls passed, no clipping, inversion or runtime error. Sampled braking residual 0.007 m/s. Independent human play pending.
+
 ## 2. Grab, carry and throw
 
 Pass conditions set before implementing hands
