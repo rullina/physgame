@@ -166,3 +166,5 @@ Pass conditions set before implementing hands
 5. The ball still overlaps the helmet when the explorer pitches on a slope. Center visibility rose to 1,702/1,760 frames. Review longer shapes under the same camera in module 3.
 
 Shared CPU load slowed the editor to 33.31 FPS with a 1.09 s worst frame. The real-time run took 333.76 s. Report standalone performance separately.
+
+**[M2E partial](Progress/M2E.jpg) · 5d18287 · excluded**. The shader worker timed out during Play on the shared host. Last saved report at 70.192 s, 2,678 frames. The GUI stopped responding, then exited. Verified the scene source was unchanged and saved a copy of the temporary backup. No completed fixed-step report or build. Repeat this fifth round from a fresh GUI editor.
