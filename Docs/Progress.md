@@ -132,3 +132,11 @@ Pass conditions set before implementing hands
 3. Repeated level releases from rest hit the requested heading within 2°. Speed spread at full charge ≤5%. A full wind-up adds ≥25% over a tap. A moving release adds the carrier velocity once, within 0.3 m/s.
 4. Drop, fall and reset release both grips. Restore passive contacts after separation. No self-hit during the launch grace period, detached limb, hidden player over 0.20 s or console error.
 5. Re-run unloaded movement, jumps, trips, recovery and orbit in Meadow. No uncommanded reset or sustained inversion. Test in both editor and Windows.
+
+**[M2A](Progress/M2A.jpg) · e3c48bd · 305.00 s**. 26/26 pickups, ≤0.235 s. 16 releases. Seven full throws at 10.600 m/s, tap ≤5.589, moving carrier error 0.000 m/s, aim error <0.001°. Loaded peak 6.279 vs free 6.960 m/s including descent. Backing error 3.77°. No early drop, limp hold, camera obstruction, inversion or console error. 13/13 jumps and recoveries.
+
+1. The backpack swallowed the entire ball in frames 11–13. Offset the boom over the shoulder and count visible centers.
+2. Low carry lost palm contact. Both hands together missed by 0.152 m at p95. Raise the ball toward the elbow line.
+3. Full effort looked like idle. Lift the ball and rock the torso back under load.
+4. The arms snapped down. Extend through release and hold the shot through the first bounce.
+5. The controls nearly vanished against grass. Enlarge and shade them, and compare speeds on level ground separately.
