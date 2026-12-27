@@ -189,3 +189,11 @@ Pass conditions set before introducing the new props
 2. With the same full charge on level aim, launch speed relative to the carrier decreases strictly with mass (6, 9, 12, 35, 80 kg). The stone travels at less than 40% of ball speed. Carry the plank through a turn without a forced release.
 3. Each material has a distinct friction and bounce. The ball rebounds at least 0.10 m on grass after a clean release, the crate and stone stay below half its rebound speed on their base. Check visible mesh contact, and ensure the plank and barrel settle without runaway spin.
 4. Repeat the movement course and hand checks. No sustained inversion, missing hero, accidental early drop, release contact fault or error. Windows at ≥60 FPS.
+
+**[M3A](Progress/M3A.jpg) · 3c00fa8 · 312.00 s**. 4/4 for each prop except the plank. 22/26 overall including six ball regressions. Full speeds 10.60, 7.50, 4.39 and 2.91 m/s for ball, crate, barrel and stone. No wrong grip, early drop, release fault, player obstruction or console error. 13 clean jumps and recoveries.
+
+1. Four plank attempts failed. The gloves hovered by the knees. Bend lower and apply the wrist drive on the way down.
+2. The boots stepped onto the board. Walk to the near edge and grip there.
+3. From behind it was hard to see what missed. Raise the boom during a low reach and log palm distances on approach.
+4. The crate hid a glove at its corner and the weight looked too easy. Move the hands to the near face and brace around the metal band.
+5. First impact alone could miss long spins. Measure residual motion 1.89 s after setting down and separate those trials from thrown impacts.
