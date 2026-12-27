@@ -273,3 +273,13 @@ Pass conditions set before the paired release
 2. Use equal radii, gravity and release heights (within 0.005 m). For a stationary level throw start both with zero vertical velocity, keep the dropped ball within 0.01 m horizontally and the thrown ball's planar velocity within 0.01 m/s of its release vector until first contact.
 3. Exercise at least four level throws, including a tap and a full charge. Each pair must touch down on the same step or within 0.0201 s. Never move a ball in flight. Require a genuine two-target hit and genuine misses, with one response per success and no reward on a miss or bounce.
 4. Keep both balls in frame through the opening pair and keep the explorer visible. Retest the five props, gait, falls, grabs, audio and console. Check Windows at ≥60 FPS. Human recognition and unprompted retries remain open.
+
+The hand and the flower release identical free rigidbodies before the same PhysX step. The landing check reads each first supporting contact on the pasture. It neither moves the balls nor times the impacts. The test saves positions, velocities and contact times in `flight.csv`. It also repeats the heavier recovery with a full orbit.
+
+**[M5A](Progress/M5A.jpg) · 8185e09 · 312.00 s**. Three full throws at 10.60 m/s, two taps at 5.54–5.59. Full pairs hit together at 0.40 s. Short pairs hit together at 0.34 s and missed the far patch. The loft took 1.22 s versus 0.40, no reward. No measured planar drift or drop drift. 26/26 grips, 20/20 first impact sounds. No camera loss, control mismatch, uncommanded inversion or console error.
+
+1. Ball outlines overlap in 34 of 91 frames. An independent view of the tap looked like a collision. Move the drop behind the boots.
+2. Perspective makes the near ball look much bigger, as if the two have different masses. Swing further to the side and check the complete silhouettes.
+3. The high view makes equal release heights hard to compare. Lower the pitch, adapt distance to aspect ratio and soften the transition when moving away.
+4. The leaf cup resembles a green cone. The petal response nearly disappears against the grass. Vary the stems and spread the petals.
+5. Identical impact samples mask one another. Raise the dropped ball's pitch while keeping its actual time and impulse.
