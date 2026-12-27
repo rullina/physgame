@@ -223,3 +223,16 @@ Pass conditions set before introducing the new props
 5. The grass and overlay still compete with the gloves in bright areas, especially at the trunk shadows. Address ground values and type contrast in the look pass. The controls pass this route.
 
 **[M03 Windows](Progress/M03.jpg) · 8203f0c**. Win64 release built in 70.57 s. No errors, one future compatibility warning about convex pre-baking for the two imported hulls. Both worked in this build. Player exited 0. RTX 3060, DX12, 1920 × 1080 uncapped, **346.96 FPS** over 23,941 frames in 69.002 s. Median 2.569 ms, p95 5.462, p99 8.248, max 65.569. One frame above 50 ms. Shared CPU samples of 76–100% during play make this a loaded run. All five objects thrown, six grips and restorations, zero wrong props, four jumps and recoveries, no lost camera or launch error.
+
+The postprocessor now enables collision baking on the collider mesh only. A clean reimport and direct queries of the two prefabs reported convex and pre-bake true for both Barrel and StoneWeight. Check the warning count again on the next build.
+
+## 4. Sound
+
+Pass conditions set before adding sound to Meadow
+
+1. Trigger steps from alternating gait phases on support. Require ≥60 steps in a full Editor round and zero in flight or while limp. Wind remains audible during stillness.
+2. Each confirmed grip and release gets exactly one matching grab or throw cue. Hear a separate character effort on at least ten jumps, falls or heavy lifts per round.
+3. All five props produce distinct impacts. Check the gain against measured contact impulse, require a stronger impact to be louder, and suppress repeated resting contacts.
+4. Check the actual stereo listener output. No clipping, nonfinite samples, duplicate listeners or silent test. Listen to a captured pass. Keep earlier movement, throw and prop checks clean. Windows ≥60 FPS.
+
+The mix uses the project's procedural sound approach. Live air pressure and body velocity drive the character's nonverbal response. There is no actor recording. Four grass steps come from the owner's Kvartal 01 checkout at `b456f2d`, `audio/sfx/step_grass0..3.wav`. Its `credits/sound.md` identifies these as original synthesis from `tools/sound/steps.py` under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Keep the source samples separate from any commercial asset packs.
