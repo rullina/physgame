@@ -110,3 +110,23 @@ Five remaining faults, in priority order, for F
 3. The player remains technically visible at 15.27 s but the nearest crown consumes the view. Fade intervening needles around the line of sight. Keep hard geometry in the occlusion check. Judge actual foliage coverage from images.
 4. The pitch changes by 58.8° in 0.1 s at 17.118 s. Prefer nearby corrections before trying a distant angle. Add five targeted shots of the transition.
 5. Uncapped editor rendering competes with other local projects. Request 60 FPS during scripted editor tests only. Restore on exit and leave the Windows performance measurement uncapped.
+
+**[1F](Progress/M1F.jpg) · 277e0b7** 605.034 active seconds, 610.952 wall, 30,363 frames, 30,257 physics steps. All 26 jumps and 25 deliberate falls passed. Longest recovery 1.944 s, longest physical inversion 0.180 s. Zero uncommanded inversions, resets after the initial placement, offscreen markers or obstructed frames. Foliage coverage was also reviewed in actual frames. Peak fixed-step gap 0.163 m on the right forearm. Editor errors 0.
+
+Five remaining findings
+
+1. On lap 1 an additional input source requested full sideways motion during the scripted release. Reject its brake sample. The other 25 neutral windows stopped at 0–0.034 m/s. Reserve a dedicated pad before the next test.
+2. Raw sprint peak 7.271 m/s includes downhill motion. On neutral-start laps sampled walk/sprint peaks were 3.384–3.400 and 6.843–7.224 m/s. Keep the control state alongside velocity for comparisons.
+3. The explorer stayed visible beside the wood and granite, including frames 11–16 and 24. An emergency orbit correction still reached 138.4° at 518.84 s. Keep this camera comfort issue open for art polish.
+4. Needle transparency shows a dotted edge near the player in frame 24. Review in motion when refining materials.
+5. A snag on a rock briefly extends an arm. The body recovers and the visible mesh stays connected. Keep this contact in subsequent loaded routes.
+
+## 2. Grab, carry and throw
+
+Pass conditions set before implementing hands
+
+1. Collect the ground ball at least ten times through ordinary controls. Reach starts immediately. Settle in ≤0.75 s. Each closed hand stays within 0.14 m of its contact patch at the 95th percentile while carrying on level ground.
+2. A loaded sprint is ≥5% slower than running free. Keep facing the ball within 20° while backing away. No surprise release through a turn or jump.
+3. Repeated level releases from rest hit the requested heading within 2°. Speed spread at full charge ≤5%. A full wind-up adds ≥25% over a tap. A moving release adds the carrier velocity once, within 0.3 m/s.
+4. Drop, fall and reset release both grips. Restore passive contacts after separation. No self-hit during the launch grace period, detached limb, hidden player over 0.20 s or console error.
+5. Re-run unloaded movement, jumps, trips, recovery and orbit in Meadow. No uncommanded reset or sustained inversion. Test in both editor and Windows.
