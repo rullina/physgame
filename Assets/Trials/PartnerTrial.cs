@@ -121,6 +121,7 @@ namespace Physgame.Trials
 
         void Restart()
         {
+            if (Link) Link.ResetGuest();
             StopInput();
             one.Teleport(Spawn(-.71f), 0);
             two.Teleport(Spawn(.71f), 0);
@@ -313,6 +314,11 @@ namespace Physgame.Trials
         }
         void FixedUpdate()
         {
+            if (Link && Link.ConsumeRelease()){
+                wantB=false;
+                if(grip || blocked) Drop(false);
+                return;
+            }
 #if TRIAL_CHECK
             if (!wantA || !wantB || grip) offerSteps = 0;
 #endif

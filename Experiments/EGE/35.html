@@ -244,7 +244,9 @@ function tick(now){
  frameId=requestAnimationFrame(tick);
 }
 function setValue(raw,reset=false){
- const steps=Math.round((raw-cfg.min)/cfg.step);
+ // Snap half steps upward. Resolve pointer positions to one millionth of the input unit.
+ const units=n=>Math.round(n*1e6);
+ const steps=Math.round((units(raw)-units(cfg.min))/units(cfg.step));
  const v=+Math.min(cfg.max,Math.max(cfg.min,cfg.min+steps*cfg.step)).toFixed(2);
  if(!reset&&v===value)return;
  cancelAnimationFrame(frameId);$('skip').hidden=true;

@@ -13,8 +13,8 @@ namespace Physgame.Trials
     [DefaultExecutionOrder(200)]
     public sealed class DuoLink : MonoBehaviour
     {
-        const int Port = 42561, InputSize = 17, PoseSize = 9 + 4 * 12 + 23 * 16;
-        const int InputTag = 0x50474901, PoseTag = 0x50475001;
+        const int Port = 42561, InputSize = 21, PoseSize = 13 + 4 * 12 + 23 * 16;
+        const int InputTag = 0x50474902, PoseTag = 0x50475002;
         const byte Reach = 1, Sprint = 2, Jump = 4, Flop = 8;
         const byte Held = 1, P1 = 2, P2 = 4, Slipped = 8, Limp = 16;
         enum Phase { Lobby, Listening, Dialing, Sync, Live, End }
@@ -33,6 +33,31 @@ namespace Physgame.Trials
         BinaryWriter writer;
         byte status;
         Control local, remote;
+        int epoch;
+        bool expired, waitForRelease, releaseStep, sendRelease;
+        internal void ResetGuest()
+        {
+            if (!Host || !Playing) return;
+            ++epoch;
+            remote = default;
+            waitForRelease = releaseStep = true;
+        }
+        // Keep a release visible for at least one physics step, even after a batched re-press.
+        internal bool ConsumeRelease()
+        {
+            Expire(Now - lastRead);
+            if (!Host || !releaseStep) return false;
+            releaseStep = false;
+            return true;
+        }
+        void Expire(double silence)
+        {
+            if (Host && Playing && !expired && silence > .33)
+            {
+                ResetGuest();
+                expired = true;
+            }
+        }
         readonly Transform[] points = new Transform[4], bones = new Transform[23];
         readonly Vector3[] from = new Vector3[4], to = new Vector3[4];
         readonly Quaternion[] prior = new Quaternion[23], next = new Quaternion[23];
@@ -71,7 +96,7 @@ namespace Physgame.Trials
             string role = TrialDeck.Arg("-duo");
 #if TRIAL_CHECK
             string check = TrialDeck.Arg("-multicheck");
-            if (check == "host" || check == "guest") { proof = true; role = check; }
+            if (check == "host" || check == "guest") { proof = true; role = check; stall = TrialDeck.Arg("-stall")=="test"; }
 #endif
             if (!Bind(a, 0, 0) || !Bind(b, 2, 10)) { End("Explorer skeleton mismatch."); return; }
             if (role == "host" || role == "guest") Begin(role == "host");
@@ -206,6 +231,8 @@ namespace Physgame.Trials
                     else if (now - dialed > 8) { End("Host unreachable."); return; }
                 }
                 if (!Playing && phase != Phase.Sync) return;
+                if (now - lastRead > 5) { End("Connection timed out."); return; }
+                Expire(now - lastRead);
                 int size = Host ? InputSize : PoseSize;
                 // Bound both work per frame and buffered bytes, even if the peer stalls mid-packet.
                 for (int i = 0; i < 8; i++)
@@ -225,8 +252,6 @@ namespace Physgame.Trials
                     }
                     lastRead = now;
                 }
-                if (now - lastRead > 5) { End("Connection timed out."); return; }
-                if (Host && now - lastRead > .33) remote = default;
                 if (!Host && Playing) Render(Mathf.Clamp01((float)(now - lastRead) * 30));
             }
             catch (SocketException ex) { End("Connection ended. " + ex.SocketErrorCode); }
@@ -238,6 +263,7 @@ namespace Physgame.Trials
             if (reader.ReadInt32() != (Host ? InputTag : PoseTag) || reader.ReadInt32() != ++received)
                 return false;
             byte flags = reader.ReadByte();
+            int echoed = reader.ReadInt32();
 #if TRIAL_CHECK
             if (proof)
             {
@@ -249,10 +275,21 @@ namespace Physgame.Trials
             {
                 Vector3 d = new Vector3(reader.ReadSingle(), 0, reader.ReadSingle());
                 if (flags > 15 || !(d.sqrMagnitude <= 1.001f)) return false;
+                if(echoed != epoch) return echoed >= 0 && echoed < epoch;
+                expired = false;
+                if ((flags & Reach) == 0)
+                {
+                    if ((remote.bits & Reach) != 0) releaseStep = true;
+                    waitForRelease = false;
+                }
+                if (waitForRelease) flags &= unchecked((byte)~Reach);
                 remote.dir = d;
                 remote.bits = (byte)(flags | (remote.bits & (Jump | Flop)));
                 return true;
             }
+            if (echoed < epoch) return false;
+            if (echoed != epoch) { local = default; sendRelease = false; }
+            epoch = echoed;
             if (flags > 31) return false;
             status = flags;
             for (int i = 0; i < points.Length; i++)
@@ -288,6 +325,7 @@ namespace Physgame.Trials
         internal void Play(float yaw, out bool a, out bool b)
         {
             var k = Keyboard.current;
+            bool wasReaching=(local.bits & Reach)!=0;
             local.dir = Vector3.zero;
             local.bits &= Jump | Flop;
             if (k != null && Application.isFocused)
@@ -309,11 +347,12 @@ namespace Physgame.Trials
                 local.Drive(one);
                 remote.Drive(two);
                 a = (local.bits & Reach) != 0;
-                b = (remote.bits & Reach) != 0;
+                b = !releaseStep && (remote.bits & Reach) != 0;
                 status = (byte)((a ? P1 : 0) | (b ? P2 : 0));
             }
             else
             {
+                if(wasReaching && (local.bits & Reach)==0) sendRelease=true;
                 a = (status & P1) != 0;
                 b = (status & P2) != 0;
             }
@@ -325,10 +364,12 @@ namespace Physgame.Trials
             writer.Write(Host ? PoseTag : InputTag);
             writer.Write(++sent);
             byte flags = Host ? status : local.bits;
+            if(!Host && sendRelease){ flags &= unchecked((byte)~Reach); sendRelease=false; }
 #if TRIAL_CHECK
             if (proof && verified) flags |= 128;
 #endif
             writer.Write(flags);
+            writer.Write(epoch);
             if (!Host)
             {
                 writer.Write(local.dir.x);
@@ -364,6 +405,7 @@ namespace Physgame.Trials
 #if TRIAL_CHECK
             if (done) return;
             if (proof && Playing) Evaluate(Now - first);
+            if (stall && !Host && Playing && Now-first>1.75 && Now-first<2.5) return;
 #endif
             if (outgoing == 0 && Now >= nextWrite)
             {
@@ -418,18 +460,23 @@ namespace Physgame.Trials
         {
             var r=new Rect(w*.5f-267,h-92,534,81);
             MeadowUi.Plate(r);
-            string label=(status&Held)!=0?"HOLDING":blocked || (status&Slipped)!=0?"RELEASE E":a&&b?"MOVE CLOSER":"BOTH HOLD E";
+            string label=(status&Held)!=0?"HOLDING":blocked || (status&Slipped)!=0 || (Host && waitForRelease) || (!Host && (local.bits&Reach)!=0 && !b)?"RELEASE E":a&&b?"MOVE CLOSER":"BOTH HOLD E";
             MeadowUi.Head(new Rect(r.x+15,r.y+11,510,26),(Host?"HOST   P1":"GUEST   P2")+"     /     "+label,20,MeadowUi.Amber);
             MeadowUi.Text(new Rect(r.x+15,r.y+43,511,24),"WASD  move     Space  jump     Q  flop     E  grip     R  host reset",16,MeadowUi.Paper);
         }
 #if TRIAL_CHECK
         bool proof,done,verified,peerOK,seenReach,seenGrip,seenRelease,started;
+        bool stall,expiredClean,regripped,staleHold;
         double leaveAt;
         float initialZ,travel;
         void Script(double t)
         {
             local.bits=t>=.7 && t<2.7 ? Reach : (byte)0;
             local.dir=!Host && t>3.2 && t<4.6 ? Vector3.forward : Vector3.zero;
+            if(stall){
+                local.bits=(t>=.7 && t<3.35 || t>=3.8 && t<5.3) ? Reach : (byte)0;
+                local.dir=!Host && t>5.7 && t<7 ? Vector3.forward : Vector3.zero;
+            }
         }
         void Evaluate(double t)
         {
@@ -439,9 +486,18 @@ namespace Physgame.Trials
             if(seenGrip && (status&(P1|P2|Held))==0)seenRelease=true;
             travel=Mathf.Max(travel,points[2].position.z-initialZ);
             verified=t>5 && received>35 && seenReach && seenGrip && seenRelease && travel>.45f;
+            if(stall){
+                if(t>2.7 && t<3.2 && epoch>0 && seenGrip){
+                    if((status & (Held|P2))!=0) staleHold=true;
+                    else expiredClean=true;
+                }
+                if(expiredClean && t>3.85 && t<5.3 && (status&Held)!=0) regripped=true;
+                verified &= t>7.25 && expiredClean && regripped && !staleHold;
+            }
         }
         void Report(bool passed)
         {
+            if(stall) Debug.Log($"[Stall] epoch={epoch} clear={expiredClean} stale={staleHold} regrip={regripped}");
             Debug.Log($"[Duo] {(passed?"PASS":"FAIL")} host={Host} sent={sent} received={received} reach={seenReach} grip={seenGrip} release={seenRelease} guestMotion={travel:F2} m");
         }
 #endif

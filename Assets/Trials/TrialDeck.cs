@@ -74,6 +74,7 @@ namespace Physgame.Trials
         public int selected=StartOfAdventures, active=-1;
         public bool menu=true, busy;
         float initialFixed;
+        string atlas;
         static readonly Color Navy=new Color32(13,28,40,255), Ink=new Color32(24,45,59,255);
         static readonly Color Amber=new Color32(255,191,82,255), Mint=new Color32(111,229,198,255);
         static readonly Color White=new Color32(245,244,232,255), Slate=new Color32(171,195,201,255);
@@ -94,6 +95,9 @@ namespace Physgame.Trials
         }
         void Start()
         {
+            // The offline atlas sits next to the player folder in a local bundle.
+            var pathToAtlas=Path.GetFullPath(Path.Combine(Application.dataPath,"..","..","Physgame Atlas.html"));
+            if(File.Exists(pathToAtlas)) atlas=new Uri(pathToAtlas).AbsoluteUri;
             initialFixed=Time.fixedDeltaTime;
             Cursor.lockState=CursorLockMode.None;
             Cursor.visible=true;
@@ -247,6 +251,12 @@ namespace Physgame.Trials
                 if (GUI.Button(r,GUIContent.none,GUIStyle.none)){Open(i);break;}
             }
             MeadowUi.Text(new Rect(44,845,1185,38),"Tab    Switch page       /       WASD    Move       /       R    Reset       /       F1    Menu",20,Slate);
+            if(atlas!=null){
+                var map=new Rect(969,831,255,49);
+                MeadowUi.Fill(map,map.Contains(Event.current.mousePosition)?Amber:Mint);
+                MeadowUi.Head(map,"ATLAS   /   REPORTS",21,Navy,TextAnchor.MiddleCenter);
+                if(GUI.Button(map,GUIContent.none,GUIStyle.none))Application.OpenURL(atlas);
+            }
             var close=new Rect(1244,831,149,49);
             MeadowUi.Fill(close,close.Contains(Event.current.mousePosition)?new Color(.25f,.3f,.35f):Ink);
             MeadowUi.Head(close,"ESC    EXIT",20,White,TextAnchor.MiddleCenter);
