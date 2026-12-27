@@ -303,3 +303,12 @@ The hand and the flower release identical free rigidbodies before the same PhysX
 **[M05 Windows](Progress/M05.jpg) · ab9b16e**. Zero warnings or errors in the build. RTX 3060, D3D12, 1920×1080, VSync off. 21,576 frames over 69.00 s, 312.70 FPS. Median 2.86 ms, p95 5.78, p99 10.40, max 40.37, no stalls above 50 ms. Both first contacts at 0.400 s, one match, no drift, overlap or clipping in 100 frames. Maximum depth ratio error 2.6% and vertical separation 1.2% of frame height in 15 release samples. All six sounds within 0.04 s of first contact, plank offset zero. Exit 0.
 
 A separate M04 recording captured 540/540 frames at 1600×900 and 30 fps with 48 kHz stereo. The readback requires a vertical flip. Capture was off during the measured Player samples. The 6000.7 diagnostic on editor shutdown traced a remaining JobTempAlloc to native shader variant compilation. No such warning appeared during play.
+
+## 6. Last throw
+
+Pass conditions set before implementing replay
+
+1. Record real position, orientation and linear velocity every 0.020 s through release, first impact and a short rebound. Include the dropped partner whenever the flower released it. Test the ball, crate, board, barrel and stone. A new throw replaces the previous recording.
+2. Play the first success once automatically. Also replay the last throw on demand, including a miss. Use quarter speed. Skip, finish or disable without changing the saved velocities, moving any live body or losing the controls. Require a complete play and an early exit in each full round.
+3. Draw a fading trail of only the path already travelled. Draw separate thin horizontal and vertical velocity arrows with no numbers. During a level flight the horizontal vector changes by less than 0.01 m/s before impact. The downward component must grow and change sign on the first substantial bounce. Check both ball centres and the explorer in the automatic view.
+4. Repeat the paired experiment, five pickups, sprint, jumps, falls and sound checks. Read first-contact timing from `contacts.csv`. No Play Mode or Player errors, no leaked pause, Windows ≥60 FPS. A human still needs to describe the replay without prompting.
