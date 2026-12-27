@@ -28,7 +28,7 @@ namespace Meadow.Movement
         ExplorerRagdoll target;
         HashSet<Collider> blockers;
         readonly RaycastHit[] hits = new RaycastHit[16];
-        float lift, shoulder, carrying, lowReach;
+        float lift, shoulder, carrying, lowReach, weight;
         float pitch = 10, distance = 4.6f, shown = 4.6f, sinceManual, focusY;
 
         public void Follow(ExplorerRagdoll explorer, HashSet<Collider> solid)
@@ -43,7 +43,7 @@ namespace Meadow.Movement
             pitch = startPitch;
             sinceManual = 0;
             focusY = target.Feet.y;
-            lift = shoulder = carrying = lowReach = 0;
+            lift = shoulder = carrying = lowReach = weight = 0;
             shown = distance;
         }
 
@@ -142,10 +142,13 @@ namespace Meadow.Movement
             bool framing = grip && (grip.Active || grip.ShoulderTime > 0);
             carrying = Mathf.MoveTowards(carrying, framing ? 1 : 0, dt * (framing ? 2.25f : 1.55f));
             float bias = Mathf.SmoothStep(0, 1, carrying);
-            float boomYaw = Yaw - 27 * bias;
+            float load = grip && grip.Active ? Mathf.InverseLerp(12, 80, grip.Item.Body.mass) : 0;
+            if (!framing || load > 0 || grip.Active)
+                weight = Mathf.MoveTowards(weight, load, dt * 3);
+            float boomYaw = Yaw - (27 + 12 * weight) * bias;
             bool lookDown = grip && grip.Active && grip.Item.Kind == PropKind.Plank && grip.State == MeadowGrip.Phase.Reaching;
             lowReach = Mathf.MoveTowards(lowReach, lookDown ? 1 : 0, dt * 3.5f);
-            float boomPitch = Mathf.Lerp(pitch, Mathf.Min(pitch + 9 + 12 * lowReach, 55), bias);
+            float boomPitch = Mathf.Lerp(pitch, Mathf.Min(pitch + 9 + 12 * lowReach + 6 * weight, 55), bias);
             var offset = Quaternion.Euler(0, boomYaw, 0) * Vector3.right * (1.10f * bias * Mathf.Min(1, shown / 3.6f));
             if (bias > 0) focus += offset.normalized * Clearance(focus, offset.normalized, offset.magnitude);
             float min = Mathf.Min(2.95f, distance);

@@ -31,12 +31,23 @@ namespace Meadow.Movement
             Home = Body.position;
             homeTurn = Body.rotation;
             Body.interpolation = RigidbodyInterpolation.Interpolate;
-            Body.collisionDetectionMode = Shape is MeshCollider || kind == PropKind.Plank
+            Body.collisionDetectionMode = Shape is MeshCollider
                 ? CollisionDetectionMode.ContinuousSpeculative : CollisionDetectionMode.ContinuousDynamic;
             Body.linearDamping = 0;
             Body.angularDamping = rolling;
             Body.maxDepenetrationVelocity = 5;
             Body.solverIterations = 12;
+            if (kind == PropKind.Plank)
+            {
+                // Sweep the thin box against the grass triangles. The raised nail heads and
+                // uneven plank edges need a little more contact area than the timber core.
+                Body.solverVelocityIterations = 6;
+                if (Shape is BoxCollider box)
+                {
+                    box.size += new Vector3(0, .018f, 0);
+                    box.center += Vector3.up * .004f;
+                }
+            }
             surface = new PhysicsMaterial(name)
             {
                 bounciness = bounce,

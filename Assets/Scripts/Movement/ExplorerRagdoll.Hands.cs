@@ -97,7 +97,7 @@ namespace Meadow.Movement
                 var relative = Grip.Item.Body.GetPointVelocity(goal) - forearm.GetPointVelocity(palm);
                 // Bias the glove into the grip through sudden starts and landings.
                 var correction = (goal - palm) * 510 + relative * 17;
-                forearm.AddForceAtPosition(Vector3.ClampMagnitude(correction, low ? 48 : 72), palm, ForceMode.Force);
+                forearm.AddForceAtPosition(Vector3.ClampMagnitude(correction, low ? 64 : 72), palm, ForceMode.Force);
             }
         }
     }

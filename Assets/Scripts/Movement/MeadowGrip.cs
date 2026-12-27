@@ -19,7 +19,7 @@ namespace Meadow.Movement
         internal bool PoseArms => Active || FollowThrough > 0;
         internal float ShoulderTime { get; private set; }
         internal float Effort => !Active ? 14 * FollowThrough :
-            (Item.Kind == PropKind.Plank ? 40 : 7) * (1 - lift) + Strain * 8 - 11 * extension;
+            (Item.Kind == PropKind.Plank ? 44 : 7) * (1 - lift) + Strain * 8 - 11 * extension;
         public float Crouch => !Active ? 0 : Mathf.Lerp(Item.Kind == PropKind.Plank ? .231f : .115f,
             Mathf.Lerp(.024f, .126f, Strain), lift);
         float Strain => Active ? Mathf.Clamp01((Item.Body.mass - 6) / 74) : 0;
@@ -213,6 +213,7 @@ namespace Meadow.Movement
             var centre = hero.PhysicalChest + Vector3.up * (.185f - sag * .31f + extension * (.245f - .155f * sag));
             centre += Heading * (.285f + radius - .055f * extension + (Item.Kind == PropKind.Plank ? .075f : 0));
             if (Item.Kind == PropKind.Barrel) centre += Heading * .075f;
+            if (Item.Kind == PropKind.Stone) centre += Heading * .068f;
             if (Item.Kind == PropKind.Crate) centre += Heading * .078f;
             var error = centre - Item.Centre;
             var speedError = hero.Velocity - rb.linearVelocity;

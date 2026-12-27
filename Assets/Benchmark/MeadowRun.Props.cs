@@ -9,15 +9,15 @@ namespace Meadow.Benchmark
     {
         sealed class ItemStats
         {
-            public int Tries, Catches, Shots, Drops, Hits, Still;
-            public float FullSpeed, Rebound, Rise, PeakSpin, Turn, Travel, EndSpin;
+            public int Tries, Catches, Shots, Drops, Hits, Still, Framed, Visible;
+            public float FullSpeed, Rebound, Rise, SoftBounce, DropRise, PeakSpin, Turn, Travel, EndSpin, Reach, Hidden;
         }
 
         readonly Dictionary<PropKind, ItemStats> byKind = new();
         CarryProp intended, airborne;
         bool propTrial, setDown, clearedBall, greeted, measuredEnd;
         int currentTrial = -1, propImage, wrongItem, launchContacts, launchReturns;
-        float headingAtLift, landY, after;
+        float headingAtLift, landY, after, blockedSince;
         Vector3 carriedFrom;
 
         ItemStats For(CarryProp p)
@@ -88,7 +88,10 @@ namespace Meadow.Benchmark
         void CheckPickup(CarryProp p)
         {
             if (p != intended) { wrongItem++; return; }
-            For(p).Catches++;
+            var stats = For(p);
+            stats.Catches++;
+            stats.Reach = Mathf.Max(stats.Reach, hands.LastReachTime);
+            blockedSince = -1;
             headingAtLift = orbit.Yaw;
             carriedFrom = hero.Feet;
         }
@@ -120,6 +123,25 @@ namespace Meadow.Benchmark
             {
                 stats.Turn = Mathf.Max(stats.Turn, Mathf.Abs(Mathf.DeltaAngle(headingAtLift, orbit.Yaw)));
                 stats.Travel = Mathf.Max(stats.Travel, Vector3.Distance(carriedFrom, hero.Feet));
+                // Score sustained sight of each load after the reach, including turning and charging.
+                if (t > 3.12f)
+                {
+                    stats.Framed++;
+                    var eye = view.transform.position;
+                    var direction = p.Centre - eye;
+                    if (!Offscreen(p.Centre) && Physics.Raycast(eye, direction.normalized, out var hit,
+                        direction.magnitude + .02f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
+                        hit.rigidbody == p.Body)
+                    {
+                        stats.Visible++;
+                        blockedSince = -1;
+                    }
+                    else
+                    {
+                        if (blockedSince < 0) blockedSince = elapsed;
+                        stats.Hidden = Mathf.Max(stats.Hidden, elapsed - blockedSince);
+                    }
+                }
             }
             if (setDown && !hands.Active && t > 4.67f && !airborne && pad.buttonWest.wasPressedThisFrame)
             {
@@ -135,9 +157,13 @@ namespace Meadow.Benchmark
                     stats.Hits++;
                     landY = p.GroundY;
                     stats.Rebound = Mathf.Max(stats.Rebound, p.GroundSpeed);
+                    if (setDown) stats.SoftBounce = p.GroundSpeed;
                 }
                 if (after >= 0 && elapsed - after < .50f)
+                {
                     stats.Rise = Mathf.Max(stats.Rise, p.Centre.y - landY);
+                    if (setDown) stats.DropRise = Mathf.Max(stats.DropRise, p.Centre.y - landY);
+                }
                 if (setDown && t > 6.56f && !measuredEnd)
                 {
                     stats.EndSpin = Mathf.Max(stats.EndSpin, p.Body.angularVelocity.magnitude);
@@ -146,8 +172,9 @@ namespace Meadow.Benchmark
                     measuredEnd = true;
                 }
             }
-            if (!Application.isEditor || trial >= 10 || propImage >= 4) return;
+            if (!Application.isEditor || (trial >= 10 && !setDown) || propImage >= 4) return;
             float shot = propImage switch { 0 => 1.98f, 1 => 3.55f, 2 => 4.68f, _ => 5.30f };
+            if (setDown && propImage == 3) shot = 6.40f;
             if (t >= shot)
             {
                 Capture(p.Kind + "-" + F(elapsed));
@@ -160,7 +187,7 @@ namespace Meadow.Benchmark
             foreach (var pair in byKind)
             {
                 var s = pair.Value;
-                results.Add($"{pair.Key} caught {s.Catches}/{s.Tries}, turn {F(s.Turn)} deg, travel {F(s.Travel)} m, full {F(s.FullSpeed)} m/s, released {s.Shots}+{s.Drops}, first contacts {s.Hits}, rebound {F(s.Rebound)} m/s and {F(s.Rise)} m, spin {F(s.PeakSpin)}, still after drop {s.Still}/{s.Drops} peak end {F(s.EndSpin)}");
+                results.Add($"{pair.Key} caught {s.Catches}/{s.Tries}, turn {F(s.Turn)} deg, travel {F(s.Travel)} m, full {F(s.FullSpeed)} m/s, released {s.Shots}+{s.Drops}, first contacts {s.Hits}, rebound {F(s.Rebound)} m/s and {F(s.Rise)} m, spin {F(s.PeakSpin)}, drop rebound {F(s.SoftBounce)} m/s and {F(s.DropRise)} m, still after drop {s.Still}/{s.Drops} peak end {F(s.EndSpin)}, reach {F(s.Reach)} s, visible {s.Visible}/{s.Framed} max hidden {F(s.Hidden)} s");
             }
             results.Add($"Wrong prop {wrongItem}");
         }
