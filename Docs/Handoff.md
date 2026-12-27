@@ -1,5 +1,11 @@
 # Continue from Meadow
 
+**Meadow playtest, December 27.** Start with the [controls, measured results and captures](Progress.md). The owner requested integration of the tested slice. Unity 6000.7.0f1 Play Mode and Win64 runs cover movement, carrying and throwing five props, sound and the paired landing. The latest Windows game revision is `ab9b16e`. Only the movement route ran for ten continuous minutes. Human play, learning and owner acceptance remain open.
+
+Recheck the camera turn by the granite and the plank sound diagnostic before testing replay. The separate replay draft still needs Play Mode and Windows tests. The art pass is pending. The older notes below describe earlier builds.
+
+## Earlier milestones
+
 **Gated plan (2026-12-27).** The owner agreed to the [gated plan](Plan.md). Stage 0 is active. Trials, two-player co-op and exam pages are no longer on main. They are on branch `archive/trials-2026-12-27`. A fresh editor build and FPS measurement on the owner's PC are still pending. Unverified lead: before #30 the movement code reset the rigged model's root rotation, so a Z-up FBX import would lie on its side. Check it in the editor against the reported flipping.
 
 **Current state.** The owner accepted Meadow's demo look. [PR #16](https://github.com/rullina/physgame/pull/16) removed the sled, pumpkin and catapult levels. [PR #17](https://github.com/rullina/physgame/pull/17) changed collision and balance handling after the owner reported repeated flips. The change is on main. Unity verification and owner feedback on movement are still pending.

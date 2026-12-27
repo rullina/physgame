@@ -2,6 +2,17 @@
 
 This branch starts at PR 32 (`34372c0`). Open `Assets/Scenes/Meadow.unity` in Unity 6000.7.0f1. All play and builds here use a windowed editor. The project’s static-camera benchmark does not measure this slice.
 
+## Play M05
+
+The last Windows build uses game revision `ab9b16e`. The owner requested integration at the end of the session on December 27. Modules 1–5 are playable together. The replay draft has only been compiled separately. The final art pass and a human ten-minute playtest are still open.
+
+Use WASD to move, the mouse to look, Shift to run, Space to jump and Q to go limp. E picks up or drops a nearby object. Hold the left mouse button and release to throw. R resets the scene and Escape frees the pointer.
+
+Try the striped ball at the start. Keep the initial aim and try a quick throw. Reset, take the ball again and hold for at least 0.72 s before releasing. Watch the two flower patches. Try an upward throw too.
+
+- [M5C flight samples](Progress/M5C-flight.csv) record positions in metres, velocity in m/s and contact times in seconds. A negative contact time means the impact is still ahead. All five level pairs landed on the same physics step. The upward throw landed 0.70 s later than the drop.
+- [M05 contact sounds](Progress/M05-contacts.csv) list first contact and the nearest cue in seconds. Recheck the corrected plank diagnostic in Play Mode. It passed in Windows. The emergency camera turn near granite still needs a comfort check.
+
 ## Method
 
 - Measure elapsed time with a real clock. Each counted editor round runs scripted controls for at least 300 seconds in Play Mode. Inspect actual Game view frames. Keep failures, changes and verification separate.
@@ -306,7 +317,7 @@ A separate M04 recording captured 540/540 frames at 1600×900 and 30 fps with 48
 
 ## 6. Last throw
 
-Pass conditions set before implementing replay
+Planned checks only. Replay is absent from M05.
 
 1. Record real position, orientation and linear velocity every 0.020 s through release, first impact and a short rebound. Include the dropped partner whenever the flower released it. Test the ball, crate, board, barrel and stone. A new throw replaces the previous recording.
 2. Play the first success once automatically. Also replay the last throw on demand, including a miss. Use quarter speed. Skip, finish or disable without changing the saved velocities, moving any live body or losing the controls. Require a complete play and an early exit in each full round.
