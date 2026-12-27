@@ -236,3 +236,11 @@ Pass conditions set before adding sound to Meadow
 4. Check the actual stereo listener output. No clipping, nonfinite samples, duplicate listeners or silent test. Listen to a captured pass. Keep earlier movement, throw and prop checks clean. Windows ≥60 FPS.
 
 The mix uses the project's procedural sound approach. Live air pressure and body velocity drive the character's nonverbal response. There is no actor recording. Four grass steps come from the owner's Kvartal 01 checkout at `b456f2d`, `audio/sfx/step_grass0..3.wav`. Its `credits/sound.md` identifies these as original synthesis from `tools/sound/steps.py` under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Keep the source samples separate from any commercial asset packs.
+
+**[M4A](Progress/M4A.jpg) · 921346f · 312.02 s**. Listened to the opening lap from the stereo listener at 48 kHz. Peak 0.3097, RMS 0.01574. No clipping or invalid samples. 338 supported steps, 35 audible pressure responses, 26/26 grab cues and 20/20 throw cues. The editor was unfocused for 16,378 frames. All 18,347 input events still drove the controls. Clean 13 jumps and recoveries, 26/26 pickups, all 120 protected steps and no console errors.
+
+1. The stone lost most of its impacts. Two cues over four trials. The 62.67 s throw had a visible stop around 62.98 s and no matching cue. Check sustained contact for hulls and use normal momentum change when the impulse is missing.
+2. Pickup and throw sounded like two hard slaps. Soften the leather, stretch the rush and reduce the levels.
+3. The grass step had a rigid, papery rhythm. Add boot roll, alternate weight and vary pitch and level slightly.
+4. The jump and the fall sounded alike. Raise the strain on a tumble and add a muted landing only on support.
+5. Wind filled the middle with constant hiss. Lower its level and vary the direction. Start matching first ground contacts to the event log and listen through the heavy throw.
