@@ -168,3 +168,13 @@ Pass conditions set before implementing hands
 Shared CPU load slowed the editor to 33.31 FPS with a 1.09 s worst frame. The real-time run took 333.76 s. Report standalone performance separately.
 
 **[M2E partial](Progress/M2E.jpg) · 5d18287 · excluded**. The shader worker timed out during Play on the shared host. Last saved report at 70.192 s, 2,678 frames. The GUI stopped responding, then exited. Verified the scene source was unchanged and saved a copy of the temporary backup. No completed fixed-step report or build. Repeat this fifth round from a fresh GUI editor.
+
+**[M2E2](Progress/M2E2.jpg) · adc6820 · 312.01 s**. Reopened the saved Meadow with a clean console. 30/30 pickups including four second grabs, ≤0.269 s. Palm p95 0.081 m, nearest glove at capture ≤0.079 m. 5.759 vs 6.398 m/s on level ground, 10.0% slower. Backing 2.55°. Six full throws 10.600 m/s, tap ≤5.589, three running releases with carrier error <0.001 m/s and heading error <0.001°. 19 throws, no early release, 13 clean jumps and recoveries. No camera loss, uncommanded inversion or console error.
+
+1. The apparent launch fault from M2D did not recur. All 114 protected physics ticks kept every contact suppressed. All 26 completed restoration checks passed.
+2. Re-grabbing after the bounce could strand the ball. Four real second pickups succeeded.
+3. A release in a fast turn could miss the bearing. The buffered turn retained 10.600 m/s with no measurable heading loss.
+4. Landing used to leave a 0.30 m hand gap. The new wrist and first-stride corrections passed. Keep stress cases when changing mass.
+5. The helmet still briefly hides the ball center. Visible in 2,599/2,661 settled frames (97.7%). Retain the manual camera and audit long shapes separately.
+
+The editor gate passed. Human comfort and fun remain open.
