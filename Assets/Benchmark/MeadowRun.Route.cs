@@ -20,7 +20,7 @@ namespace Meadow.Benchmark
         readonly StringBuilder trace = new(256000);
         readonly RaycastHit[] blockers = new RaycastHit[40];
         Rigidbody core;
-        int inputSamples, moveSamples, mismatches, unsupported, outside, resets, badPose;
+        int inputSamples, moveSamples, mismatches, unsupported, neutralDrift, outside, resets, badPose;
         Rigidbody[] jointParts;
         float nextRow, previousTime, manualLook, maxGap, maxTilt, inverted, maxInverted, blocked, maxBlocked;
         int jumps, trips, unexpected, recovered, missedJump, missedTrip, teleports;
@@ -80,6 +80,7 @@ namespace Meadow.Benchmark
 #endif
             pad = InputSystem.AddDevice<Gamepad>();
             pad.MakeCurrent();
+            orbit.AssignedPad = pad;
             InputSystem.onBeforeUpdate += QueueControls;
             scripting = true;
             trace.AppendLine("sec,sim,frame,cycle,t,x,y,z,vx,vy,vz,tilt,down,rise,ground,profile,yaw,camDist,blocked,outside,gap,wishX,wishZ,sprint,focus,yawError,spin,leanX,leanZ,orbitY,vxCore,vyCore,vzCore");
@@ -90,6 +91,7 @@ namespace Meadow.Benchmark
             if (!scripting) return;
             scripting = false;
             InputSystem.onBeforeUpdate -= QueueControls;
+            if (orbit && orbit.AssignedPad == pad) orbit.AssignedPad = null;
             if (pad != null && pad.added) InputSystem.RemoveDevice(pad);
             InputSystem.settings.backgroundBehavior = previousFocus;
 #if UNITY_EDITOR
@@ -263,7 +265,8 @@ namespace Meadow.Benchmark
             foreach (var j in joints)
                 gap = Mathf.Max(gap, Vector3.Distance(j.transform.TransformPoint(j.anchor), j.connectedBody.transform.TransformPoint(j.connectedAnchor)));
             maxGap = Mathf.Max(maxGap, gap);
-            if (!pad.enabled || pad != Gamepad.current) unsupported++;
+            if (!pad.enabled || pad != orbit.Pad) unsupported++;
+            if (sample.leftStick.sqrMagnitude < .01f && hero.Wish.sqrMagnitude > .04f) neutralDrift++;
             if (sample.leftStick.sqrMagnitude > .8f)
             {
                 moveSamples++;
@@ -359,7 +362,7 @@ namespace Meadow.Benchmark
         {
             if (!scripting) return;
             File.WriteAllText(Path.Combine(folder, "motion.csv"), trace.ToString());
-            results.Add($"Input events {inputSamples}, strong movement {moveSamples}, wish mismatch {mismatches}, unavailable {unsupported}, manual stick seconds {F(manualLook)}");
+            results.Add($"Input events {inputSamples}, strong movement {moveSamples}, wish mismatch {mismatches}, unsolicited moves {neutralDrift}, unavailable {unsupported}, manual stick seconds {F(manualLook)}");
             results.Add($"Walk peak {F(walkPeak)}, sprint peak {F(runPeak)}, brake residual {F(brakePeak)}");
             results.Add($"Jumps {jumps}, bad {missedJump}, height {F(minJump)}..{F(maxJump)}, air max {F(maxAir)}");
             results.Add($"Falls {trips}, recovered {recovered}, late {missedTrip}, longest {F(worstRise)}, other falls {unexpected}");

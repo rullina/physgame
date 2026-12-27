@@ -16,6 +16,12 @@ namespace Meadow.Movement
         public Transform Subject { get; set; }
         public float Distance { set => distance = shown = Mathf.Clamp(value, 2.5f, 9); }
 
+        // A scripted run can reserve one pad without taking mouse or keyboard ownership from
+        // another window. With no reservation, preserve normal device switching.
+        internal Gamepad AssignedPad { get; set; }
+        internal Gamepad Pad => AssignedPad ?? Gamepad.current;
+        internal Keyboard Keys => AssignedPad == null ? Keyboard.current : null;
+        internal Mouse Pointer => AssignedPad == null ? Mouse.current : null;
         internal Renderer Foliage { get; set; }
         MaterialPropertyBlock foliageProperties;
         ExplorerRagdoll target;
@@ -42,8 +48,8 @@ namespace Meadow.Movement
 
         void Update()
         {
-            var mouse = Mouse.current;
-            var keyboard = Keyboard.current;
+            var mouse = Pointer;
+            var keyboard = Keys;
             var look = Vector2.zero;
             if (mouse != null)
             {
@@ -53,8 +59,12 @@ namespace Meadow.Movement
                 if (wheel != 0) distance = Mathf.Clamp(distance - Mathf.Sign(wheel) * .5f, 2.5f, 9);
             }
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) Lock(false);
-            if (Gamepad.current != null)
-                look += Gamepad.current.rightStick.ReadValue() * (StickDegreesPerSecond * (Meadow ? Mathf.Min(.1f, Time.unscaledDeltaTime) : Time.unscaledDeltaTime));
+            var pad = Pad;
+            if (pad != null)
+            {
+                float dt = Meadow ? Mathf.Min(.1f, Time.unscaledDeltaTime) : Time.unscaledDeltaTime;
+                look += pad.rightStick.ReadValue() * (StickDegreesPerSecond * dt);
+            }
             if (look.sqrMagnitude > 0)
             {
                 Yaw += look.x;

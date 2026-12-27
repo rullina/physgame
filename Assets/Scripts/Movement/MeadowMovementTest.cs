@@ -219,8 +219,8 @@ namespace Meadow.Movement
 
         void Update()
         {
-            var keys = Keyboard.current;
-            var pad = Gamepad.current;
+            var keys = orbit.Keys;
+            var pad = orbit.Pad;
             var move = Vector2.zero;
             bool sprint = false, jump = false, flop = false, swap = false, reset = false;
             if (keys != null)
