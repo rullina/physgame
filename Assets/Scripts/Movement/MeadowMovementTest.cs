@@ -28,6 +28,7 @@ namespace Meadow.Movement
         OrbitCamera orbit;
         Collider terrain;
         int spot;
+        float previousStepLimit;
 
 #if !MEADOW_BENCH // The frame-time capture measures the static scene with its own camera.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -50,6 +51,8 @@ namespace Meadow.Movement
                 return;
             }
 
+            previousStepLimit = Time.maximumDeltaTime;
+            Time.maximumDeltaTime = Mathf.Min(previousStepLimit, .10f);
             terrain = MakeSolid(pasture);
             var solid = new HashSet<Collider> { terrain };
             foreach (var name in new[] { "Granite", "Valley walls" })
@@ -72,6 +75,11 @@ namespace Meadow.Movement
             orbit.Meadow = true;
             orbit.Follow(explorer, solid);
             Go(0);
+        }
+
+        void OnDestroy()
+        {
+            if (previousStepLimit > 0) Time.maximumDeltaTime = previousStepLimit;
         }
 
         static Collider MakeSolid(GameObject item)
@@ -166,7 +174,7 @@ namespace Meadow.Movement
             explorer.Wish = Quaternion.Euler(0, orbit.Yaw, 0) * new Vector3(move.x, 0, move.y);
             explorer.Sprint = sprint;
             if (jump) explorer.RequestJump();
-            if (flop) explorer.Flop();
+            if (flop) explorer.Trip();
             if (swap)
                 explorer.Use(explorer.Profile.Name == "Nimble" ? MovementProfile.Heavy() : MovementProfile.Nimble());
 

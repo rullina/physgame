@@ -61,6 +61,8 @@ namespace Meadow.Movement
         PhysicsMaterial skin;
         float jumpRequest, coyote, jumpLock, limp, strength = 1, grip = 1, step, stuck, hop;
         bool recovering;
+        float tumble;
+        int stumbleSide = 1;
 
         /// <summary>
         /// Builds the bodies for the rigged model, which takes the hero's place. Without that model the
@@ -200,9 +202,22 @@ namespace Meadow.Movement
 
         public void RequestJump() => jumpRequest = JumpBuffer;
 
+        // A missed step shifts the shoulders past the boots, even from a stationary start.
+        internal void Trip()
+        {
+            if (recovering) return;
+            Flop();
+            stumbleSide *= -1;
+            var axis = Quaternion.Euler(0, Facing, 0) * new Vector3(.84f, 0, .55f * stumbleSide);
+            torso.Body.AddTorque(axis * 5.3f, ForceMode.VelocityChange);
+            head.Body.AddForce(Vector3.Cross(axis, Vector3.up) * 1.85f, ForceMode.VelocityChange);
+        }
+
         /// <summary>Goes fully floppy, then gets up after the body settles.</summary>
         public void Flop()
         {
+            if (Meadow && recovering) return;
+            tumble = 0;
             limp = LimpTime;
             strength = 0;
             recovering = true;
@@ -248,15 +263,17 @@ namespace Meadow.Movement
             }
             var velocity = Velocity = momentum / mass;
 
+            if (Meadow) StayOnPasture(velocity);
             bool wasGrounded = Grounded;
             jumpLock -= dt;
             jumpRequest -= dt;
             grip = Mathf.MoveTowards(grip, 1, dt / GripRecovery);
             if (limp > 0)
             {
+                tumble += dt;
                 limp -= dt;
                 // Stay down while still sliding or tumbling.
-                if (limp <= 0 && velocity.magnitude > 1.5f) limp = .1f;
+                if (limp <= 0 && velocity.magnitude > 1.5f && (!Meadow || tumble < 1.88f)) limp = .1f;
             }
             else strength = Mathf.MoveTowards(strength, 1, dt / RiseTime);
 
@@ -320,12 +337,26 @@ namespace Meadow.Movement
             MoveLimbs(velocity, dt);
         }
 
+        // The authored terrain ends at the water and the back ridge. Brake uphill before
+        // the last triangle, preserving both tangential motion and the body's angular momentum.
+        void StayOnPasture(Vector3 velocity)
+        {
+            var at = torso.Body.position;
+            float Resist(float edge, float speed) =>
+                edge <= 0 ? 0 : Mathf.Min(58, 21 * edge + Mathf.Max(0, speed) * 4.8f);
+            float x = Resist(-15.6f - at.x, -velocity.x) - Resist(at.x - 15.6f, velocity.x);
+            float z = Resist(-10.5f - at.z, -velocity.z) - Resist(at.z - 11.6f, velocity.z);
+            if (x == 0 && z == 0) return;
+            var brake = new Vector3(x, 0, z);
+            foreach (var part in parts) part.Body.AddForce(brake, ForceMode.Acceleration);
+        }
+
         // Draped over a rock or wedged under branches, the legs find no ground to push up from.
         // After lying still for a while, hop free. Each try goes a different way unless the player steers.
         void Unstick(Vector3 velocity, float dt)
         {
             stuck = recovering && velocity.sqrMagnitude < .25f ? stuck + dt : 0;
-            if (stuck < StuckTime) return;
+            if (stuck < (Meadow ? 1f : StuckTime)) return;
             stuck = 0;
             hop += HopTurn;
             var across = Wish.sqrMagnitude > .01f ? Wish.normalized : Quaternion.Euler(0, hop, 0) * Vector3.forward;

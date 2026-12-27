@@ -52,7 +52,7 @@ namespace Meadow.Movement
             }
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) Lock(false);
             if (Gamepad.current != null)
-                look += Gamepad.current.rightStick.ReadValue() * (StickDegreesPerSecond * Time.unscaledDeltaTime);
+                look += Gamepad.current.rightStick.ReadValue() * (StickDegreesPerSecond * (Meadow ? Mathf.Min(.1f, Time.unscaledDeltaTime) : Time.unscaledDeltaTime));
             if (look.sqrMagnitude > 0)
             {
                 Yaw += look.x;
@@ -123,18 +123,18 @@ namespace Meadow.Movement
             focusY = Mathf.Clamp(Mathf.Lerp(focusY, focus.y, 1 - Mathf.Exp(-12 * dt)),
                 focus.y - .14f, focus.y + .14f);
             focus.y = focusY;
-            float min = Mathf.Min(3.25f, distance);
+            float min = Mathf.Min(2.95f, distance);
             float best = -1000, nextLift = 0, nextSide = 0;
             float room = 0;
 
             bool Try(float vertical, float side)
             {
-                float angle = Mathf.Min(74, pitch + vertical);
+                float angle = Mathf.Min(68, pitch + vertical);
                 var back = Quaternion.Euler(angle, Yaw + side, 0) * Vector3.back;
                 float space = Clearance(focus, back, distance);
                 var end = focus + back * space;
                 if (Blocked(torso, end) || Blocked(end, torso) || Blocked(end, head)) return false;
-                float cost = Mathf.Abs(side) * .017f + (angle - pitch) * .011f;
+                float cost = Mathf.Abs(side) * .017f + (angle - pitch) * .012f + Mathf.Abs(side - shoulder) * .006f;
                 float score = Mathf.Min(space, min) - cost;
                 if (space < 2.2f) score -= 4;
                 if (score > best)
@@ -161,19 +161,35 @@ namespace Meadow.Movement
 
             // Return softly. Always recheck the blended pose, including back-facing mesh triangles.
             float blend = 1 - Mathf.Exp(-6 * dt);
-            lift = nextLift > lift ? nextLift : Mathf.Lerp(lift, nextLift, blend);
+            lift = nextLift > lift ? Mathf.MoveTowards(lift, nextLift, 130 * dt) : Mathf.Lerp(lift, nextLift, blend);
             shoulder = Mathf.Lerp(shoulder, nextSide, blend);
             var rotation = Quaternion.Euler(Mathf.Min(74, pitch + lift), Yaw + shoulder, 0);
             var dir = rotation * Vector3.back;
             float free = Clearance(focus, dir, distance);
             var cameraPoint = focus + dir * free;
-            if (free < Mathf.Min(room, 2.85f) || Blocked(torso, cameraPoint) ||
+            if (free < Mathf.Min(room, 2.48f) || Blocked(torso, cameraPoint) ||
                 Blocked(cameraPoint, torso) || Blocked(cameraPoint, head))
             {
+                // Prefer the smallest safe correction to a full jump to the next preset.
+                if (Mathf.Abs(nextSide - shoulder) < .5f && nextLift > lift + 4)
+                {
+                    float high = nextLift, low = lift;
+                    for (int i = 0; i < 4; ++i)
+                    {
+                        float mid = (low + high) * .5f;
+                        var ray = Quaternion.Euler(pitch + mid, Yaw + nextSide, 0) * Vector3.back;
+                        float length = Clearance(focus, ray, distance);
+                        var eye = focus + ray * length;
+                        if (length >= 2.65f && !Blocked(eye, torso) && !Blocked(torso, eye) && !Blocked(eye, head))
+                            high = mid;
+                        else low = mid;
+                    }
+                    nextLift = high;
+                }
                 lift = nextLift;
                 shoulder = nextSide;
                 rotation = Quaternion.Euler(pitch + lift, Yaw + shoulder, 0);
-                free = room;
+                free = Clearance(focus, rotation * Vector3.back, distance);
             }
             free = Mathf.Max(1.45f, free);
             shown = Mathf.Min(free, Mathf.Lerp(shown, free, blend));
