@@ -79,6 +79,7 @@ namespace Meadow.Movement
             if (trees) orbit.Foliage = trees.GetComponent<MeshRenderer>();
             grip = gameObject.AddComponent<MeadowGrip>();
             grip.Initialise(explorer, orbit, terrain);
+            gameObject.AddComponent<MeadowSound>().Begin(explorer, view, grip);
             Go(0);
         }
 

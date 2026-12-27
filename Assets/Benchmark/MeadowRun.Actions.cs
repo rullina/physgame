@@ -215,6 +215,7 @@ namespace Meadow.Benchmark
                     File.WriteAllText(Path.Combine(folder, "actions.csv"), actions.ToString());
             }
             if (module >= 3) WatchProps();
+            MonitorSound();
             ObserveExtra(dt);
             if (Application.isEditor && !propTrial && !movementBlock && elapsed > nextPicture && snapshots < 18 && trial < 8)
             {
@@ -265,6 +266,7 @@ namespace Meadow.Benchmark
             results.Add($"Initial glove distance max {F(glove)} m, pickup press and turn speed {F(bufferedSpeed)} m/s");
             results.Add($"Passive contact checks {checkedReset}, still ignored {stuck}, repeat grips {regains}");
             if (module >= 3) PropResults();
+            SoundResults();
             ExtraResults();
         }
     }

@@ -26,6 +26,7 @@ namespace Meadow.Movement
         public float LastImpact { get; private set; }
         public float Facing { get; private set; }
         internal bool Meadow { get; set; }
+        internal MeadowSound Sound;
         internal Vector3 Chest => torso.Body.transform.TransformPoint(0, .2f, 0);
         internal Vector3 Skull => head.Body.transform.TransformPoint(0, .21f, 0);
         public bool Lean { get; set; } = true;
@@ -225,6 +226,7 @@ namespace Meadow.Movement
             if (Meadow && recovering) return;
             tumble = 0;
             limp = LimpTime;
+            if (Sound) Sound.Effort(1.11f);
             strength = 0;
             recovering = true;
             jumpRequest = coyote = stuck = 0;
@@ -300,6 +302,7 @@ namespace Meadow.Movement
             {
                 LastImpact = Mathf.Max(0, follow - velocity.y);
                 grip = MovementCore.LandingGrip(LastImpact);
+                if (Sound) Sound.Land(LastImpact);
                 if (LastImpact > Profile.FlopSpeed) Flop();
             }
             if (limp <= 0 && !recovering && Vector3.Angle(torso.Body.transform.up, Vector3.up) > 75) Flop();
@@ -321,6 +324,7 @@ namespace Meadow.Movement
                     foreach (var part in parts) part.Body.AddForce(kick, ForceMode.VelocityChange);
                     jumpRequest = coyote = 0;
                     jumpLock = .15f;
+                    if (Sound) Sound.Effort(1.04f);
                     Grounded = false;
                 }
                 else if (walkable)
@@ -422,7 +426,10 @@ namespace Meadow.Movement
             {
                 float stride = (Meadow ? 2.55f : 1.8f) * Mathf.Sin(Mathf.Max(swing, 8) * Mathf.Deg2Rad);
                 float cadence = Meadow ? Mathf.Min(2.48f, speed / stride) : Mathf.Min(3.5f, speed / stride);
+                int previous = Mathf.FloorToInt(step / Mathf.PI + .16f);
                 step += dt * cadence * 2 * Mathf.PI;
+                if (Sound && Mathf.FloorToInt(step / Mathf.PI + .16f) != previous)
+                    Sound.Step(speed, previous % 2 == 0 ? -1 : 1);
             }
             PoseGrips();
             float cycle = Mathf.Sin(step) * swing;

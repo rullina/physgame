@@ -21,6 +21,8 @@ namespace Meadow.Movement
         public Vector3 Home { get; private set; }
         Quaternion homeTurn;
         PhysicsMaterial surface;
+        internal MeadowSound Sound;
+        float nextHit;
 
         public void Prepare(PropKind kind, float radius, float bounce, float friction, float rolling)
         {
@@ -65,6 +67,7 @@ namespace Meadow.Movement
         public void ReturnHome()
         {
             Returns++;
+            nextHit = Time.fixedTime + .24f;
             Body.position = Home;
             Body.rotation = homeTurn;
             Body.linearVelocity = Vector3.zero;
@@ -81,7 +84,19 @@ namespace Meadow.Movement
 
         void OnCollisionEnter(Collision collision)
         {
-            if (Held || collision.rigidbody || collision.contactCount == 0) return;
+            if (Held || collision.contactCount == 0) return;
+            if (Sound && Time.fixedTime >= nextHit && collision.relativeVelocity.sqrMagnitude > .64f)
+            {
+                // A collision between two loose props notifies both bodies. Sound it once.
+                var other = collision.rigidbody ? collision.rigidbody.GetComponent<CarryProp>() : null;
+                float impulse = collision.impulse.magnitude;
+                if ((!other || other.Held || Kind < other.Kind) && impulse > .75f)
+                {
+                    Sound.Impact(this, collision.GetContact(0).point, impulse);
+                    nextHit = Time.fixedTime + .10f;
+                }
+            }
+            if (collision.rigidbody) return;
             for (int i = 0; i < collision.contactCount; ++i)
             {
                 var c = collision.GetContact(i);

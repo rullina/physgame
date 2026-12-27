@@ -35,6 +35,7 @@ namespace Meadow.Movement
         public float LastCharge { get; private set; }
         public CarryProp LastThrown { get; private set; }
 
+        internal MeadowSound Sound;
         ExplorerRagdoll hero;
         OrbitCamera orbit;
         Collider pasture;
@@ -198,6 +199,7 @@ namespace Meadow.Movement
                 hero.PropContacts(Item.Shape, false);
                 LastReachTime = stateTime;
                 Grabs++;
+                if (Sound) Sound.Grip(Item);
                 State = Phase.Carrying;
                 stateTime = 0;
             }
@@ -283,6 +285,7 @@ namespace Meadow.Movement
             LastLaunch = LastCarrier + aim * speed;
             LastThrown = prop;
             Throws++;
+            if (Sound) Sound.Toss(prop, LastCharge);
             learned++;
             FollowThrough = 1;
             ShoulderTime = .73f;
