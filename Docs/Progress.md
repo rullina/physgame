@@ -197,3 +197,11 @@ Pass conditions set before introducing the new props
 3. From behind it was hard to see what missed. Raise the boom during a low reach and log palm distances on approach.
 4. The crate hid a glove at its corner and the weight looked too easy. Move the hands to the near face and brace around the metal band.
 5. First impact alone could miss long spins. Measure residual motion 1.89 s after setting down and separate those trials from thrown impacts.
+
+**[M3B](Progress/M3B.jpg) · 5608160 · 312.01 s**. 26/26 grips. Each prop 4/4 and no wrong choice. The plank completed 79° of turn with nearly 1 m of travel. Palm p95 0.096 m. Full launch speeds 10.602, 8.657, 7.498, 4.393, 2.910 m/s in ascending mass order. 13 clean jumps and falls. All 114 protected ticks and 26 contact restorations passed. No camera loss, early drop or console error.
+
+1. The long board shivered on the grass. At 239.66 s it still alternated horizontal direction with vertical velocity near −0.19 m/s, 1.23 rad/s at the check. Switch from speculative contacts to box sweeps, fit the raised edges, and increase velocity iterations.
+2. Slowest reach took 1.284 s. Deepen the low bend and help the glove through the final centimeters.
+3. The counterweight hid behind the torso. Pull the heavy load clear and use a wider camera angle.
+4. The highest rebound mixed boulder strikes and gentle drops. Track the first set-down separately.
+5. The early shots missed the settling period. Capture each dropped prop again 1.7 s after release.
