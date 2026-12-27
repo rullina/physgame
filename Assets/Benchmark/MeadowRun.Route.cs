@@ -11,7 +11,10 @@ namespace Meadow.Benchmark
     public sealed partial class MeadowRun
     {
         Gamepad pad;
-        InputSettings previous, testSettings;
+        InputSettings.BackgroundBehavior previousFocus;
+#if UNITY_EDITOR
+        InputSettings.EditorInputBehaviorInPlayMode previousInput;
+#endif
         Transform chest, skull;
         ConfigurableJoint[] joints;
         readonly StringBuilder trace = new(256000);
@@ -40,13 +43,12 @@ namespace Meadow.Benchmark
             core = chest.GetComponent<Rigidbody>();
             previousFeet = hero.Feet;
             joints = hero.GetComponentsInChildren<ConfigurableJoint>();
-            previous = InputSystem.settings;
-            testSettings = Instantiate(previous);
-            testSettings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            previousFocus = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
 #if UNITY_EDITOR
-            testSettings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            previousInput = InputSystem.settings.editorInputBehaviorInPlayMode;
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
 #endif
-            InputSystem.settings = testSettings;
             pad = InputSystem.AddDevice<Gamepad>();
             pad.MakeCurrent();
             InputSystem.onBeforeUpdate += QueueControls;
@@ -60,8 +62,10 @@ namespace Meadow.Benchmark
             scripting = false;
             InputSystem.onBeforeUpdate -= QueueControls;
             if (pad != null && pad.added) InputSystem.RemoveDevice(pad);
-            if (previous) InputSystem.settings = previous;
-            if (testSettings) Destroy(testSettings);
+            InputSystem.settings.backgroundBehavior = previousFocus;
+#if UNITY_EDITOR
+            InputSystem.settings.editorInputBehaviorInPlayMode = previousInput;
+#endif
         }
 
         void Press(GamepadButton button, bool when)
