@@ -1,16 +1,11 @@
 using System.Collections.Generic;
-using Meadow.Demo;
-using Meadow.Ui;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace Meadow.Movement
 {
-    /// <summary>
-    /// Turns the saved Meadow scene into the first ragdoll movement test when Play starts.
-    /// The scene, prefab and mesh assets are not edited.
-    /// </summary>
+    /// <summary>Boots the playable Meadow without changing the saved art or the winter scene.</summary>
     public sealed class MeadowMovementTest : MonoBehaviour
     {
         const string SceneName = "Meadow", HeroName = "25+  |  Alpine rescue";
@@ -24,7 +19,7 @@ namespace Meadow.Movement
         // Positions use the existing terrain. No test geometry is added.
         static readonly Spot[] Spots =
         {
-            new Spot { Name = "Meadow", X = -.84f, Z = 0, Facing = 16, CameraYaw = 0, CameraPitch = 10 },
+            new Spot { Name = "Meadow", X = -.84f, Z = 0, Facing = 12, CameraYaw = 0, CameraPitch = 8 },
             new Spot { Name = "Gentle slope", X = 7, Z = -.5f, Facing = -90, CameraYaw = -90, CameraPitch = 28 },
             new Spot { Name = "Steep slope", X = -6.5f, Z = 0, Facing = 90, CameraYaw = 90, CameraPitch = 38 }
         };
@@ -32,16 +27,14 @@ namespace Meadow.Movement
         ExplorerRagdoll explorer;
         OrbitCamera orbit;
         Collider terrain;
-        BoxDemo demo;
         int spot;
-        bool help = true;
 
 #if !MEADOW_BENCH // The frame-time capture measures the static scene with its own camera.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
             if (SceneManager.GetActiveScene().name == SceneName)
-                new GameObject("Movement test").AddComponent<MeadowMovementTest>();
+                new GameObject("Meadow play").AddComponent<MeadowMovementTest>();
         }
 #endif
 
@@ -77,8 +70,6 @@ namespace Meadow.Movement
             explorer.Teleport(feet, Spots[0].Facing);
             orbit = view.gameObject.AddComponent<OrbitCamera>();
             orbit.Follow(explorer, solid);
-            demo = new GameObject("Box demo").AddComponent<BoxDemo>();
-            demo.Begin(explorer, orbit, terrain);
             Go(0);
         }
 
@@ -130,7 +121,6 @@ namespace Meadow.Movement
             spot = index;
             explorer.Teleport(Ground(Spots[spot]), Spots[spot].Facing);
             orbit.Snap(Spots[spot].CameraYaw, Spots[spot].CameraPitch);
-            if (demo) demo.Place(spot); // The box demo sets its own start, side on to the camera.
         }
 
         void Update()
@@ -156,7 +146,6 @@ namespace Meadow.Movement
                 if (keys.digit3Key.wasPressedThisFrame) Go(2);
                 if (keys.fKey.wasPressedThisFrame) orbit.AutoFollow = !orbit.AutoFollow;
                 if (keys.lKey.wasPressedThisFrame) explorer.Lean = !explorer.Lean;
-                if (keys.hKey.wasPressedThisFrame) help = !help;
                 if (keys.cKey.wasPressedThisFrame) explorer.NextExplorer();
                 if (keys.xKey.wasPressedThisFrame) explorer.NextOutfit();
             }
@@ -183,34 +172,6 @@ namespace Meadow.Movement
             // Water below, or past the edge of the terrain.
             var at = explorer.Feet;
             if (reset || at.y < -2.8f || Mathf.Abs(at.x) > 18.5f || at.z < -13.5f || at.z > 17) Go(spot);
-        }
-
-        void OnGUI()
-        {
-            if (!explorer || demo) return; // The box demo draws its own panel.
-            GUI.skin.font = MeadowUi.Body;
-            var velocity = explorer.Velocity;
-            velocity.y = 0;
-            string state = explorer.Limp ? "flopped"
-                : explorer.Rising ? "getting up"
-                : explorer.Grounded ? $"slope {explorer.SlopeAngle:0}°"
-                : "in the air";
-            string text = $"{explorer.Profile.Name}   {velocity.magnitude:0.0} m/s   {state}" +
-                          $"   last landing {explorer.LastImpact:0.0} m/s   {Spots[spot].Name}";
-            if (help)
-                text += "\nWASD move, Shift sprint, Space jump, Q flop" +
-                        "\nClick to look with the mouse, Esc to release, wheel to zoom" +
-                        "\nTab nimble or heavy.  1 meadow, 2 gentle slope, 3 steep slope, R restart" +
-                        (explorer.Rigged ? $"\nC him or her, X outfit ({explorer.Look})" : "") +
-                        $"\nF camera follow ({(orbit.AutoFollow ? "on" : "off")}), " +
-                        $"L lean ({(explorer.Lean ? "on" : "off")}), H hide this";
-            var style = new GUIStyle(GUI.skin.box)
-            {
-                alignment = TextAnchor.UpperLeft, fontSize = 15, padding = new RectOffset(10, 10, 8, 8)
-            };
-            var content = new GUIContent(text);
-            var size = style.CalcSize(content);
-            GUI.Box(new Rect(12, 12, size.x, size.y), content, style);
         }
     }
 }
