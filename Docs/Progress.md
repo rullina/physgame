@@ -41,3 +41,13 @@ Five worst findings and changes for B
 3. A foot-based pivot misses the chest during flops. 222 frames lose a body marker. Track head and torso with a bounded vertical lag.
 4. Reversals wrench the neck sideways (5, 8). Separate tilt gain from turning error and support the head with a firmer drive.
 5. The boots read as a single rigid block at speed (3–4). Lengthen the step cycle and leave some flex in the knees. Physical joints still determine contact.
+
+**[1B](Progress/M1B.jpg) · 74a7167 · failed** 305.001 active seconds, 457.207 wall, 15,122 frames. Outside 0, longest obstruction 0.021 s, inverted 0. All 13 jumps and recoveries passed. No console errors. During CPU contention p95 rose to 144 ms. At 276.61 active seconds the simulation clock already read 386.78. Two discontinuities, braking residual up to 0.636 m/s and a peak of 8.185 m/s cannot pass as controlled level-ground measurements.
+
+Five worst findings and changes for C
+
+1. Held direction persisted far beyond the intended distance during stalls. Limit Meadow catch-up to 100 ms and restore the prior limit on exit.
+2. On the back slope the character reached z ≈ −10 m on a short reversal. Brake normal to the finite shoreline and ridge, leaving lateral motion free.
+3. A held camera stick overshot the requested orbit during long frames. Bound its update interval too.
+4. The camera jumps to a near-vertical view by the tree (10–11). Move toward clearance, bisect the unsafe part and prefer the current side.
+5. Two falls barely tipped the chest (28–29°, 6–7). A deliberate trip now imparts angular velocity and alternates shoulders. Ignore duplicate impacts during recovery, limit extra sliding time and try to free trapped legs sooner.
