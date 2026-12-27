@@ -221,3 +221,5 @@ Pass conditions set before introducing the new props
 3. The coat now covers the stone center for at most 0.233 s during a turn, down from 0.666. Handle and load remain readable at full aim. Keep the camera under manual control.
 4. The crate and barrel each stayed visible in every settled frame. Only the ball bounced high on a set-down (0.252 m, +2.322 m/s). Crate +0.200 m/s and stone +0.000 m/s.
 5. The grass and overlay still compete with the gloves in bright areas, especially at the trunk shadows. Address ground values and type contrast in the look pass. The controls pass this route.
+
+**[M03 Windows](Progress/M03.jpg) · 8203f0c**. Win64 release built in 70.57 s. No errors, one future compatibility warning about convex pre-baking for the two imported hulls. Both worked in this build. Player exited 0. RTX 3060, DX12, 1920 × 1080 uncapped, **346.96 FPS** over 23,941 frames in 69.002 s. Median 2.569 ms, p95 5.462, p99 8.248, max 65.569. One frame above 50 ms. Shared CPU samples of 76–100% during play make this a loaded run. All five objects thrown, six grips and restorations, zero wrong props, four jumps and recoveries, no lost camera or launch error.
