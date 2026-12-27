@@ -291,3 +291,15 @@ The hand and the flower release identical free rigidbodies before the same PhysX
 3. The board appears to support the dropped ball. Move it off that line, then repeat all pickups.
 4. The left ball still looks bigger. Align the two centres in depth and bring the view closer to perpendicular. Measure apparent size and height at release.
 5. The flower folds instantly and the second ball vanishes. Fold the leaves over several frames and draw the spent ball down into its cup after settling.
+
+**[M5C](Progress/M5C.jpg) · a88c27e · 312.01 s**. Five level pairs landed on matching steps, no measured flight drift or false successes. Three full hits, two simultaneous short misses. Loft 1.10 s versus 0.40. No overlap, blocked centre or clipping across 89 level-flight frames. 26/26 pickups, loaded sprint 5.75 versus 6.41 m/s, palm p95 0.082 m. Thirteen jumps and recoveries, no lost camera or console error. The editor lost focus for 4,753 frames, with the virtual gamepad still driving.
+
+1. The barrel previously seemed like the target. It now clears both landings. Picked up 4/4, slept after release.
+2. The crate now clears the hands. Four grips, peak turn 79.69°.
+3. The board remains visible behind the flower at some angles. Its silhouette stays clear of both ball centres. Four grips, 80.05° turn, board asleep after drop.
+4. The centres now line up visually. Discard the two zero size and offset fields in this round. The report printed them without taking samples. Added sampling and an explicit count in `ab9b16e`.
+5. One of 20 first-contact sound checks failed. The log shows plank cues at 15.008 and 15.175 s, followed by a silent flag at 15.275. A second knock could replace the first timestamp during a long frame. Keep the failed flag, save eight times per material and compare with the nearest. Recheck in Windows and in the next editor round.
+
+**[M05 Windows](Progress/M05.jpg) · ab9b16e**. Zero warnings or errors in the build. RTX 3060, D3D12, 1920×1080, VSync off. 21,576 frames over 69.00 s, 312.70 FPS. Median 2.86 ms, p95 5.78, p99 10.40, max 40.37, no stalls above 50 ms. Both first contacts at 0.400 s, one match, no drift, overlap or clipping in 100 frames. Maximum depth ratio error 2.6% and vertical separation 1.2% of frame height in 15 release samples. All six sounds within 0.04 s of first contact, plank offset zero. Exit 0.
+
+A separate M04 recording captured 540/540 frames at 1600×900 and 30 fps with 48 kHz stereo. The readback requires a vertical flip. Capture was off during the measured Player samples. The 6000.7 diagnostic on editor shutdown traced a remaining JobTempAlloc to native shader variant compilation. No such warning appeared during play.
