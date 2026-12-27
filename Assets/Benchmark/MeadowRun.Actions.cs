@@ -45,6 +45,10 @@ namespace Meadow.Benchmark
             Press(GamepadButton.West, t is >= .38f and < .55f);
             switch (pattern)
             {
+                case 8:
+                    if (t is > 1.34f and < 1.46f) sample.rightStick = new Vector2(0, .47f);
+                    Press(GamepadButton.RightShoulder, t is >= 1.8f and < 2.83f);
+                    break;
                 case 0: case 1:
                     Press(GamepadButton.RightShoulder, t is >= 1.8f and < 2.83f);
                     break;
@@ -216,6 +220,7 @@ namespace Meadow.Benchmark
             }
             if (module >= 3) WatchProps();
             MonitorSound();
+            WatchPair();
             ObserveExtra(dt);
             if (Application.isEditor && !propTrial && !movementBlock && elapsed > nextPicture && snapshots < 18 && trial < 8)
             {
@@ -267,6 +272,7 @@ namespace Meadow.Benchmark
             results.Add($"Passive contact checks {checkedReset}, still ignored {stuck}, repeat grips {regains}");
             if (module >= 3) PropResults();
             SoundResults();
+            PairResults();
             ExtraResults();
         }
     }

@@ -28,7 +28,7 @@ namespace Meadow.Movement
         ExplorerRagdoll target;
         HashSet<Collider> blockers;
         readonly RaycastHit[] hits = new RaycastHit[16];
-        float lift, shoulder, carrying, lowReach, weight;
+        float lift, shoulder, carrying, lowReach, weight, pairView;
         float pitch = 10, distance = 4.6f, shown = 4.6f, sinceManual, focusY;
 
         public void Follow(ExplorerRagdoll explorer, HashSet<Collider> solid)
@@ -43,7 +43,7 @@ namespace Meadow.Movement
             pitch = startPitch;
             sinceManual = 0;
             focusY = target.Feet.y;
-            lift = shoulder = carrying = lowReach = weight = 0;
+            lift = shoulder = carrying = lowReach = weight = pairView = 0;
             shown = distance;
         }
 
@@ -152,10 +152,13 @@ namespace Meadow.Movement
             } : 0;
             if (!framing || load > 0 || grip.Active)
                 weight = Mathf.MoveTowards(weight, load, dt * 3);
-            float boomYaw = Yaw - (27 + 12 * weight) * bias;
+            float sideView = grip && grip.Pair && grip.Pair.Framing ? 1 : 0;
+            pairView = Mathf.MoveTowards(pairView, sideView, dt * 2.15f);
+            float pair = Mathf.SmoothStep(0, 1, pairView);
+            float boomYaw = Yaw - (27 + 12 * weight) * bias - pair * 26;
             bool lookDown = grip && grip.Active && grip.Item.Kind == PropKind.Plank && grip.State == MeadowGrip.Phase.Reaching;
             lowReach = Mathf.MoveTowards(lowReach, lookDown ? 1 : 0, dt * 3.5f);
-            float boomPitch = Mathf.Lerp(pitch, Mathf.Min(pitch + 9 + 12 * lowReach + 6 * weight, 55), bias);
+            float boomPitch = Mathf.Lerp(pitch, Mathf.Min(pitch + 9 + 12 * lowReach + 6 * weight + 4 * pair, 55), bias);
             var offset = Quaternion.Euler(0, boomYaw, 0) * Vector3.right * (1.10f * bias * Mathf.Min(1, shown / 3.6f));
             if (bias > 0) focus += offset.normalized * Clearance(focus, offset.normalized, offset.magnitude);
             float min = Mathf.Min(2.95f, distance);

@@ -54,6 +54,7 @@ namespace Meadow.Movement
 
             previousStepLimit = Time.maximumDeltaTime;
             Time.maximumDeltaTime = Mathf.Min(previousStepLimit, .10f);
+            MeadowPair.LevelLane(pasture);
             terrain = MakeSolid(pasture);
             var solid = new HashSet<Collider> { terrain };
             foreach (var name in new[] { "Granite", "Valley walls" })
@@ -80,6 +81,7 @@ namespace Meadow.Movement
             grip = gameObject.AddComponent<MeadowGrip>();
             grip.Initialise(explorer, orbit, terrain);
             gameObject.AddComponent<MeadowSound>().Begin(explorer, view, grip);
+            gameObject.AddComponent<MeadowPair>().Begin(grip, explorer, orbit, terrain);
             Go(0);
         }
 

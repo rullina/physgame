@@ -43,6 +43,7 @@ namespace Meadow.Benchmark
             if (!scripting || finished) return;
             physicalSteps++;
             CheckCollisionGrace();
+            PairTick();
             bool over = (core.rotation * Vector3.up).y < 0;
             if (over && !previousFlip && !hero.Limp && !hero.Rising) freeFlips++;
             fixedInversion = over ? fixedInversion + Time.fixedDeltaTime : 0;
@@ -143,6 +144,13 @@ namespace Meadow.Benchmark
                 sample.rightTrigger = 1;
             }
             Press(GamepadButton.East, t >= 6.2f && t < 6.34f);
+            if (module >= 5 && cycle % 4 == 1)
+            {
+                // Revisit the heavier fall and see the recovery from all sides.
+                Press(GamepadButton.North, t is >= 5.99f and < 6.15f || t is >= 9.34f and < 9.51f);
+                if (t is >= 6.42f and < 9.15f)
+                    sample.rightStick = cycle % 8 == 1 ? Vector2.right : Vector2.left;
+            }
             int variant = (cycle + round - 1) % 6;
             float side = variant % 2 == 0 ? 1 : -1;
             if (t >= 9.9f && t < 12.6f)

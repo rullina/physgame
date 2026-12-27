@@ -15,6 +15,8 @@ namespace Meadow.Movement
         public float GroundTime { get; private set; }
         public float GroundSpeed { get; private set; }
         public float GroundY { get; private set; }
+        internal Vector3 GroundPoint { get; private set; }
+        internal Collider LandedOn { get; private set; }
         public int Returns { get; private set; }
         public bool Held { get; internal set; }
         public Vector3 Centre => Body.worldCenterOfMass;
@@ -101,6 +103,8 @@ namespace Meadow.Movement
                 GroundTime = Time.fixedTime;
                 GroundSpeed = Body.linearVelocity.y;
                 GroundY = Centre.y;
+                GroundPoint = c.point;
+                LandedOn = collision.collider;
                 break;
             }
         }

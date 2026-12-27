@@ -35,6 +35,8 @@ namespace Meadow.Benchmark
             if (!propTrial)
             {
                 pattern = (id - 10 + 3 * (trial / 13) + round - 1) % 8;
+                if (module >= 5)
+                    pattern = id == 10 ? 2 : id == 11 ? (trial < 13 ? 0 : 8) : (trial < 13 ? 3 : 4);
                 return false;
             }
             if (currentTrial != trial)

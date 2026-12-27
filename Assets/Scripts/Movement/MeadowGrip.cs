@@ -36,6 +36,7 @@ namespace Meadow.Movement
         public CarryProp LastThrown { get; private set; }
 
         internal MeadowSound Sound;
+        internal MeadowPair Pair;
         ExplorerRagdoll hero;
         OrbitCamera orbit;
         Collider pasture;
@@ -72,6 +73,7 @@ namespace Meadow.Movement
             if (Active) Drop();
             RestoreContacts();
             ShoulderTime = FollowThrough = 0;
+            if (Pair) Pair.ResetPair();
             foreach (var prop in Props) prop.ReturnHome();
             Physics.SyncTransforms();
         }
@@ -279,7 +281,10 @@ namespace Meadow.Movement
             var aim = LaunchHeading();
             float speed = Mathf.Lerp(4.8f, 10.6f, Mathf.SmoothStep(0, 1, Charge)) *
                           Mathf.Sqrt(6 / Mathf.Max(3, prop.Body.mass));
+            bool paired = Pair && Pair.DropTogether(prop);
             LastCarrier = hero.Velocity;
+            // The suspension still moves by millimetres while the boots are at rest.
+            if (paired && aim.y == 0) LastCarrier = Vector3.ProjectOnPlane(LastCarrier, Vector3.up);
             LastAim = aim;
             LastCharge = Charge;
             LastLaunch = LastCarrier + aim * speed;
@@ -298,7 +303,7 @@ namespace Meadow.Movement
                 PropKind.Crate => .18f,
                 _ => .05f
             };
-            prop.Body.angularVelocity = Vector3.Cross(aim, Vector3.up) * spin;
+            prop.Body.angularVelocity = paired ? Vector3.zero : Vector3.Cross(aim, Vector3.up) * spin;
             hero.Recoil(-aim * Mathf.Min(.65f, speed * prop.Body.mass / hero.Profile.Mass * .42f));
         }
 
