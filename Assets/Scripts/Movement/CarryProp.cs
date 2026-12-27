@@ -42,6 +42,9 @@ namespace Meadow.Movement
                 // Sweep the thin box against the grass triangles. The raised nail heads and
                 // uneven plank edges need a little more contact area than the timber core.
                 Body.solverVelocityIterations = 6;
+                // A board resting across several pasture triangles can keep rocking a few
+                // millimetres across the grain. Let PhysX sleep it once that energy subsides.
+                Body.sleepThreshold = .032f;
                 if (Shape is BoxCollider box)
                 {
                     box.size += new Vector3(0, .018f, 0);

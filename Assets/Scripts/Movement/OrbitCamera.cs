@@ -142,7 +142,14 @@ namespace Meadow.Movement
             bool framing = grip && (grip.Active || grip.ShoulderTime > 0);
             carrying = Mathf.MoveTowards(carrying, framing ? 1 : 0, dt * (framing ? 2.25f : 1.55f));
             float bias = Mathf.SmoothStep(0, 1, carrying);
-            float load = grip && grip.Active ? Mathf.InverseLerp(12, 80, grip.Item.Body.mass) : 0;
+            // Keep broad loads clear of the coat while leaving the ball's aim untouched.
+            float load = grip && grip.Active ? grip.Item.Kind switch
+            {
+                PropKind.Crate => .25f,
+                PropKind.Barrel => .42f,
+                PropKind.Stone => 1.55f,
+                _ => 0
+            } : 0;
             if (!framing || load > 0 || grip.Active)
                 weight = Mathf.MoveTowards(weight, load, dt * 3);
             float boomYaw = Yaw - (27 + 12 * weight) * bias;

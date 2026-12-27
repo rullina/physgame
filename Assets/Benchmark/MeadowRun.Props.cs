@@ -9,7 +9,7 @@ namespace Meadow.Benchmark
     {
         sealed class ItemStats
         {
-            public int Tries, Catches, Shots, Drops, Hits, Still, Framed, Visible;
+            public int Tries, Catches, Shots, Drops, Hits, Still, Framed, Visible, Asleep;
             public float FullSpeed, Rebound, Rise, SoftBounce, DropRise, PeakSpin, Turn, Travel, EndSpin, Reach, Hidden;
         }
 
@@ -157,7 +157,7 @@ namespace Meadow.Benchmark
                     stats.Hits++;
                     landY = p.GroundY;
                     stats.Rebound = Mathf.Max(stats.Rebound, p.GroundSpeed);
-                    if (setDown) stats.SoftBounce = p.GroundSpeed;
+                    if (setDown) stats.SoftBounce = Mathf.Max(0, p.GroundSpeed);
                 }
                 if (after >= 0 && elapsed - after < .50f)
                 {
@@ -166,6 +166,7 @@ namespace Meadow.Benchmark
                 }
                 if (setDown && t > 6.56f && !measuredEnd)
                 {
+                    if (p.Body.IsSleeping()) stats.Asleep++;
                     stats.EndSpin = Mathf.Max(stats.EndSpin, p.Body.angularVelocity.magnitude);
                     if (p.Body.angularVelocity.magnitude < .45f && p.Body.linearVelocity.magnitude < .25f)
                         stats.Still++;
@@ -187,7 +188,7 @@ namespace Meadow.Benchmark
             foreach (var pair in byKind)
             {
                 var s = pair.Value;
-                results.Add($"{pair.Key} caught {s.Catches}/{s.Tries}, turn {F(s.Turn)} deg, travel {F(s.Travel)} m, full {F(s.FullSpeed)} m/s, released {s.Shots}+{s.Drops}, first contacts {s.Hits}, rebound {F(s.Rebound)} m/s and {F(s.Rise)} m, spin {F(s.PeakSpin)}, drop rebound {F(s.SoftBounce)} m/s and {F(s.DropRise)} m, still after drop {s.Still}/{s.Drops} peak end {F(s.EndSpin)}, reach {F(s.Reach)} s, visible {s.Visible}/{s.Framed} max hidden {F(s.Hidden)} s");
+                results.Add($"{pair.Key} caught {s.Catches}/{s.Tries}, turn {F(s.Turn)} deg, travel {F(s.Travel)} m, full {F(s.FullSpeed)} m/s, released {s.Shots}+{s.Drops}, first contacts {s.Hits}, rebound {F(s.Rebound)} m/s and {F(s.Rise)} m, spin {F(s.PeakSpin)}, drop rebound {F(s.SoftBounce)} m/s and {F(s.DropRise)} m, still after drop {s.Still}/{s.Drops} peak end {F(s.EndSpin)}, sleeping {s.Asleep}, reach {F(s.Reach)} s, visible {s.Visible}/{s.Framed} max hidden {F(s.Hidden)} s");
             }
             results.Add($"Wrong prop {wrongItem}");
         }
