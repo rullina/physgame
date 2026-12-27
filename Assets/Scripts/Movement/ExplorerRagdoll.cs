@@ -395,6 +395,7 @@ namespace Meadow.Movement
             var tilt = Lean && Grounded
                 ? Vector3.ClampMagnitude(new Vector3(push.x, 0, push.z) * Profile.LeanPerAcceleration, 14)
                 : Vector3.zero;
+            if (Grip && Grip.PoseArms) tilt += Grip.Heading * Grip.Effort;
             var lean = tilt.sqrMagnitude > .0001f
                 ? Quaternion.AngleAxis(tilt.magnitude, Vector3.Cross(Vector3.up, tilt.normalized))
                 : Quaternion.identity;
@@ -458,7 +459,7 @@ namespace Meadow.Movement
                     pose = Quaternion.AngleAxis(part.Side * outward, Vector3.forward) *
                            Quaternion.AngleAxis(-forward, Vector3.right);
                 }
-                bool grasp = Grip && Grip.Active && !part.Leg && part.Side != 0 && !Limp;
+                bool grasp = Grip && Grip.PoseArms && !part.Leg && part.Side != 0 && !Limp;
                 var hand = grasp ? hands[part.Side > 0 ? 1 : 0] : null;
                 if (hand != null) pose = part.Lower ? hand.LowerPose : hand.UpperPose;
                 part.Joint.targetRotation = Quaternion.Inverse(pose);

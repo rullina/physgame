@@ -28,7 +28,7 @@ namespace Meadow.Movement
         ExplorerRagdoll target;
         HashSet<Collider> blockers;
         readonly RaycastHit[] hits = new RaycastHit[16];
-        float lift, shoulder;
+        float lift, shoulder, carrying;
         float pitch = 10, distance = 4.6f, shown = 4.6f, sinceManual, focusY;
 
         public void Follow(ExplorerRagdoll explorer, HashSet<Collider> solid)
@@ -43,7 +43,7 @@ namespace Meadow.Movement
             pitch = startPitch;
             sinceManual = 0;
             focusY = target.Feet.y;
-            lift = shoulder = 0;
+            lift = shoulder = carrying = 0;
             shown = distance;
         }
 
@@ -137,6 +137,15 @@ namespace Meadow.Movement
             focusY = Mathf.Clamp(Mathf.Lerp(focusY, focus.y, 1 - Mathf.Exp(-12 * dt)),
                 focus.y - .14f, focus.y + .14f);
             focus.y = focusY;
+            // Show the hands and the first bounce beside the backpack. Aim stays in world space.
+            var grip = target.Grip;
+            bool framing = grip && (grip.Active || grip.ShoulderTime > 0);
+            carrying = Mathf.MoveTowards(carrying, framing ? 1 : 0, dt * (framing ? 2.25f : 1.55f));
+            float bias = Mathf.SmoothStep(0, 1, carrying);
+            float boomYaw = Yaw - 21 * bias;
+            float boomPitch = Mathf.Lerp(pitch, Mathf.Min(pitch + 12, 57), bias);
+            var offset = Quaternion.Euler(0, boomYaw, 0) * Vector3.right * (.99f * bias * Mathf.Min(1, shown / 3.6f));
+            if (bias > 0) focus += offset.normalized * Clearance(focus, offset.normalized, offset.magnitude);
             float min = Mathf.Min(2.95f, distance);
             float best = -1000, nextLift = 0, nextSide = 0;
             float room = 0;
@@ -147,15 +156,15 @@ namespace Meadow.Movement
 
             bool Try(float vertical, float side)
             {
-                float angle = Mathf.Clamp(pitch + vertical, -10, 68);
-                var back = Quaternion.Euler(angle, Yaw + side, 0) * Vector3.back;
+                float angle = Mathf.Clamp(boomPitch + vertical, -10, 68);
+                var back = Quaternion.Euler(angle, boomYaw + side, 0) * Vector3.back;
                 float space = Clearance(focus, back, distance);
                 if (space < 1.6f) return false;
                 var end = focus + back * space;
                 if (Blocked(torso, end) || Blocked(end, torso) || Blocked(end, head)) return false;
-                float cost = Mathf.Abs(side) * .010f + Mathf.Abs(angle - pitch) * .012f +
+                float cost = Mathf.Abs(side) * .010f + Mathf.Abs(angle - boomPitch) * .012f +
                              Mathf.Abs(Mathf.DeltaAngle(shoulder, side)) * .023f +
-                             Mathf.Abs(angle - pitch - lift) * .018f;
+                             Mathf.Abs(angle - boomPitch - lift) * .018f;
                 // Start the detour before the explorer runs underneath a branch. Clearance at
                 // the current pose is authoritative, even when the predicted path is clear.
                 float ahead = anticipate ? Clearance(focus + lead, back, min) : min;
@@ -164,7 +173,7 @@ namespace Meadow.Movement
                 if (score > best)
                 {
                     best = score;
-                    nextLift = angle - pitch;
+                    nextLift = angle - boomPitch;
                     nextSide = side;
                     room = space;
                 }
@@ -186,8 +195,8 @@ namespace Meadow.Movement
                 // Test above and below the requested view before looking farther to either side.
                 for (int i = 1; i <= 6 && (room < min || best < min - .18f); i++)
                 {
-                    if (pitch + i * 9 <= 72) Try(i * 9, 0);
-                    if (pitch - i * 9 >= -12) Try(-i * 9, 0);
+                    if (boomPitch + i * 9 <= 72) Try(i * 9, 0);
+                    if (boomPitch - i * 9 >= -12) Try(-i * 9, 0);
                 }
                 for (int i = 1; i <= 4 && room < 2.57f; i++)
                 {
@@ -195,14 +204,14 @@ namespace Meadow.Movement
                     {
                         float side = sign * i * 24;
                         Try(0, side);
-                        Try(7 - pitch, side);
-                        Try(34 - pitch, side);
+                        Try(7 - boomPitch, side);
+                        Try(34 - boomPitch, side);
                     }
                 }
                 if (room < 2.3f)
                 {
-                    Try(68 - pitch, 0);
-                    Try(48 - pitch, shoulder < 0 ? -110 : 110);
+                    Try(68 - boomPitch, 0);
+                    Try(48 - boomPitch, shoulder < 0 ? -110 : 110);
                 }
             }
 
@@ -212,7 +221,7 @@ namespace Meadow.Movement
                 ? Mathf.MoveTowards(lift, nextLift, 185 * dt)
                 : Mathf.Lerp(lift, nextLift, blend);
             shoulder = Mathf.MoveTowards(shoulder, Mathf.Lerp(shoulder, nextSide, blend), 165 * dt);
-            var rotation = Quaternion.Euler(Mathf.Clamp(pitch + lift, -10, 68), Yaw + shoulder, 0);
+            var rotation = Quaternion.Euler(Mathf.Clamp(boomPitch + lift, -10, 68), boomYaw + shoulder, 0);
             var dir = rotation * Vector3.back;
             float free = Clearance(focus, dir, distance);
             var cameraPoint = focus + dir * free;
@@ -226,7 +235,7 @@ namespace Meadow.Movement
                     for (int i = 0; i < 4; ++i)
                     {
                         float mid = (low + high) * .5f;
-                        var ray = Quaternion.Euler(pitch + mid, Yaw + nextSide, 0) * Vector3.back;
+                        var ray = Quaternion.Euler(boomPitch + mid, boomYaw + nextSide, 0) * Vector3.back;
                         float length = Clearance(focus, ray, distance);
                         var eye = focus + ray * length;
                         if (length >= 2.65f && !Blocked(eye, torso) && !Blocked(torso, eye) && !Blocked(eye, head))
@@ -237,7 +246,7 @@ namespace Meadow.Movement
                 }
                 lift = nextLift;
                 shoulder = nextSide;
-                rotation = Quaternion.Euler(pitch + lift, Yaw + shoulder, 0);
+                rotation = Quaternion.Euler(boomPitch + lift, boomYaw + shoulder, 0);
                 free = Clearance(focus, rotation * Vector3.back, distance);
             }
             // Check the actual relaxed distance, not just the point at the end of the boom.

@@ -15,6 +15,10 @@ namespace Meadow.Movement
         public Vector3 Heading { get; private set; }
         public Vector3 Approach { get; private set; }
         public float Pace => Active ? Mathf.Clamp(1 / (1 + Item.Body.mass / 53), .40f, 1) : 1;
+        internal float FollowThrough { get; private set; }
+        internal bool PoseArms => Active || FollowThrough > 0;
+        internal float ShoulderTime { get; private set; }
+        internal float Effort => Active ? 7 * (1 - lift) - 11 * extension : 14 * FollowThrough;
         public float Crouch => Active ? Mathf.Lerp(.115f, .024f, lift) : 0;
         public float Charge { get; private set; }
         public bool Charging { get; private set; }
@@ -59,6 +63,7 @@ namespace Meadow.Movement
         {
             if (Active) Drop();
             RestoreContacts();
+            ShoulderTime = FollowThrough = 0;
             foreach (var prop in Props) prop.ReturnHome();
             Physics.SyncTransforms();
         }
@@ -128,13 +133,15 @@ namespace Meadow.Movement
             Heading = Quaternion.Euler(0, holdYaw, 0) * Vector3.forward;
             State = Phase.Reaching;
             candidate = null;
-            stateTime = lift = Charge = extension = 0;
+            stateTime = lift = Charge = extension = FollowThrough = 0;
             Charging = releasePending = false;
         }
 
         void FixedUpdate()
         {
             if (!hero) return;
+            FollowThrough = Mathf.MoveTowards(FollowThrough, 0, Time.fixedDeltaTime * 3.7f);
+            ShoulderTime = Mathf.MoveTowards(ShoulderTime, 0, Time.fixedDeltaTime);
             if (separating)
             {
                 separateTime += Time.fixedDeltaTime;
@@ -170,8 +177,8 @@ namespace Meadow.Movement
             var rb = Item.Body;
             var radius = Mathf.Clamp(Item.Radius, .10f, .55f);
             float sag = Mathf.Clamp01((rb.mass - 6) / 74);
-            var centre = hero.PhysicalChest + Vector3.up * (.05f - sag * .24f + extension * .035f);
-            centre += Heading * (.25f + radius - .08f * extension);
+            var centre = hero.PhysicalChest + Vector3.up * (.185f - sag * .24f + extension * .245f);
+            centre += Heading * (.285f + radius - .055f * extension);
             var error = centre - Item.Centre;
             var speedError = hero.Velocity - rb.linearVelocity;
             if (releasePending)
@@ -179,7 +186,7 @@ namespace Meadow.Movement
                 Throw();
                 return;
             }
-            var acceleration = error * Mathf.Lerp(78, 145, lift) + speedError * 18 - Physics.gravity;
+            var acceleration = error * Mathf.Lerp(78, 145, lift) + speedError * 19 - Physics.gravity;
             rb.AddForce(Vector3.ClampMagnitude(acceleration * rb.mass, 1400), ForceMode.Force);
             rb.AddTorque(Vector3.ClampMagnitude(-rb.angularVelocity * 10, 45), ForceMode.Acceleration);
             if (error.magnitude > 1.50f && stateTime > .35f) { Drop(); return; }
@@ -188,6 +195,8 @@ namespace Meadow.Movement
 
         internal Vector3 Contact(int side)
         {
+            if (!Item)
+                return hero.PhysicalChest + Heading * .58f + Right * (.26f * side) + Vector3.up * (.16f + .12f * FollowThrough);
             var centre = Item.Centre;
             var right = Right;
             var radial = Mathf.Clamp(Item.Radius, .12f, .55f);
@@ -212,6 +221,8 @@ namespace Meadow.Movement
             LastThrown = prop;
             Throws++;
             learned++;
+            FollowThrough = 1;
+            ShoulderTime = .73f;
             Release();
             prop.Body.AddForce(LastLaunch - prop.Body.linearVelocity, ForceMode.VelocityChange);
             prop.Body.angularVelocity = Vector3.Cross(aim, Vector3.up) * (1.6f + 2.4f * LastCharge);
@@ -261,11 +272,12 @@ namespace Meadow.Movement
             {
                 font = Resources.Load<Font>("Fonts/Barlow-Medium"), alignment = TextAnchor.LowerCenter
             };
-            prompt.fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * .018f), 15, 27);
+            prompt.fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * .026f), 16, 46);
             string text = State == Phase.Free ? (padPrompt ? "X   Pick up" : "E   Pick up") :
                 padPrompt ? "Hold RB, release to throw     ·     X to drop" : "Hold left mouse, release to throw     ·     E to drop";
-            var area = new Rect(0, Screen.height * .89f, Screen.width, Screen.height * .07f);
-            prompt.normal.textColor = new Color(.07f,.08f,.08f,.75f);
+            var area = new Rect(0, Screen.height * .855f, Screen.width, Screen.height * .07f);
+            prompt.normal.textColor = new Color(.05f,.06f,.08f,1);
+            GUI.Label(new Rect(area.x - 1, area.y + 1, area.width, area.height), text, prompt);
             GUI.Label(new Rect(area.x + 1, area.y + 2, area.width, area.height), text, prompt);
             prompt.normal.textColor = new Color(.98f,.97f,.91f);
             GUI.Label(area,text,prompt);

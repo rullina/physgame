@@ -19,7 +19,9 @@ namespace Meadow.Benchmark
         float worstBack, startGrip, throwError, aimError;
         bool carryExpected;
         Vector3 beforeLaunch;
-        int snapshots;
+        int snapshots, sightFrames, inSight, graceChecks, graceFaults;
+        float levelEmpty, levelLoaded;
+        float launchAt = -20;
 
         partial void SelectRoute()
         {
@@ -97,6 +99,8 @@ namespace Meadow.Benchmark
             float l = -1, r = -1, face = 0;
             var flat = hero.Velocity;
             flat.y = 0;
+            if (movementBlock && hero.Sprint && hero.Grounded && hero.SlopeAngle < 1.5f)
+                levelEmpty = Mathf.Max(levelEmpty, flat.magnitude);
             if (hands.State == MeadowGrip.Phase.Carrying)
             {
                 var to = p.Centre - hero.PhysicalChest;
@@ -110,11 +114,23 @@ namespace Meadow.Benchmark
                     drift.Add(Mathf.Max(l, r));
                 if (pattern == 4 && actionTime is > 1.72f and < 2.50f) worstBack = Mathf.Max(worstBack, face);
                 if (pattern == 3 && actionTime is > 2.22f and < 2.85f) loadPeak = Mathf.Max(loadPeak, flat.magnitude);
+                if (pattern == 3 && hero.Sprint && hero.Grounded && hero.SlopeAngle < 1.5f)
+                    levelLoaded = Mathf.Max(levelLoaded, flat.magnitude);
+                if (!movementBlock && actionTime > 1.4f)
+                {
+                    sightFrames++;
+                    var from = view.transform.position;
+                    var toItem = p.Centre - from;
+                    if (!Offscreen(p.Centre) && Physics.Raycast(from, toItem.normalized, out var hit,
+                        toItem.magnitude + .02f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && hit.rigidbody == p.Body)
+                        inSight++;
+                }
                 beforeLaunch = hero.Velocity;
             }
             if (hands.Throws != thrown)
             {
                 thrown = hands.Throws;
+                launchAt = elapsed;
                 carryExpected = false;
                 var velocity = hands.LastThrown.Body.linearVelocity;
                 var launch = hands.LastLaunch;
@@ -143,6 +159,14 @@ namespace Meadow.Benchmark
                     }
                 }
                 RecordLaunch();
+            }
+            if (hands.LastThrown && elapsed - launchAt < .065f && !pad.selectButton.isPressed)
+            {
+                foreach (var collider in core.GetComponents<Collider>())
+                {
+                    ++graceChecks;
+                    if (!Physics.GetIgnoreCollision(collider, hands.LastThrown.Shape)) graceFaults++;
+                }
             }
             if (hands.Drops != dropsObserved)
             {
@@ -190,6 +214,7 @@ namespace Meadow.Benchmark
             results.Add($"Loaded sprint {F(loadPeak)} m/s, back angle {F(worstBack)} deg, throws {thrown}, planar launch error {F(throwError)} m/s");
             if (module == 2)
                 results.Add($"Level full {fullCount} at {F(speedLow)}..{F(speedHigh)}, taps {tapCount} peak {F(tapSpeed)}, moving {movingCount} carrier delta {F(headingError)}, direction error {F(aimError)} deg");
+            results.Add($"Level sprint free {F(levelEmpty)}, loaded {F(levelLoaded)} m/s, item visible {inSight}/{sightFrames}, launch contact errors {graceFaults}/{graceChecks}");
             ExtraResults();
         }
     }

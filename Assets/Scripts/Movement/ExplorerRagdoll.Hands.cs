@@ -69,7 +69,7 @@ namespace Meadow.Movement
 
         void PoseGrips()
         {
-            if (!Grip || !Grip.Active) return;
+            if (!Grip || !Grip.PoseArms) return;
             foreach (var hand in hands)
                 if (hand != null) AimHand(hand, Grip.Contact(hand.Arm.Side));
         }
