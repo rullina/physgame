@@ -31,6 +31,13 @@ namespace Meadow.Movement
             return body.position + body.rotation * hand.Palm;
         }
 
+        internal bool AnyContactIgnored(Collider prop)
+        {
+            foreach (var shape in shapes)
+                if (shape && Physics.GetIgnoreCollision(shape, prop)) return true;
+            return false;
+        }
+
         internal bool AllContactsIgnored(Collider prop)
         {
             foreach (var shape in shapes)

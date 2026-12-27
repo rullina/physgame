@@ -21,7 +21,9 @@ namespace Meadow.Benchmark
         Vector3 beforeLaunch;
         int snapshots, sightFrames, inSight, graceChecks, graceFaults;
         float levelEmpty, levelLoaded, glove, bufferedSpeed;
-        float launchAt = -20;
+        float launchAt = -20, looseAt = -20;
+        CarryProp released, previousLoad;
+        int checkedReset, stuck, regains;
 
         partial void SelectRoute()
         {
@@ -58,7 +60,7 @@ namespace Meadow.Benchmark
                 case 4:
                     if (t is > 1.60f and < 2.53f) sample.leftStick = Vector2.down;
                     Press(GamepadButton.South, t is >= 1.84f and < 2);
-                    Press(GamepadButton.West, t is >= 3.38f and < 3.55f);
+                    Press(GamepadButton.West, t is >= 3.38f and < 3.55f || module == 2 && t is >= 4.56f and < 4.74f);
                     break;
                 case 5:
                     if (t is > 1.78f and < 3.05f) sample.rightStick = new Vector2(-.62f, .04f);
@@ -90,7 +92,7 @@ namespace Meadow.Benchmark
         {
             if (!hands) return;
             var p = hands.Item ? hands.Item : hands.Props[0];
-            if (pad.buttonWest.wasPressedThisFrame && actionTime < 1 && !movementBlock)
+            if (pad.buttonWest.wasPressedThisFrame && (actionTime < 1 || actionTime is >= 4.5f and < 4.8f) && !movementBlock)
             {
                 attempted++;
                 startGrip = elapsed;
@@ -100,6 +102,7 @@ namespace Meadow.Benchmark
                 caught = hands.Grabs;
                 carryExpected = true;
                 glove = Mathf.Max(glove, hands.LastTouch);
+                if (actionTime > 4.5f && pattern == 4) regains++;
                 grabEvents++;
                 maxReach = Mathf.Max(maxReach, elapsed - startGrip);
             }
@@ -180,6 +183,18 @@ namespace Meadow.Benchmark
                     accidental++;
                 carryExpected = false;
             }
+            if (previousLoad && !previousLoad.Held)
+            {
+                looseAt = elapsed;
+                released = previousLoad;
+            }
+            if (released && elapsed - looseAt > .92f && !released.Held)
+            {
+                checkedReset++;
+                if (hero.AnyContactIgnored(released.Shape)) stuck++;
+                released = null;
+            }
+            previousLoad = hands.Item && hands.Item.Held ? hands.Item : null;
             if (hands.Active && (hero.Limp || hero.Rising) && lastDown) lost++;
             if (elapsed > nextActionRow)
             {
@@ -221,6 +236,7 @@ namespace Meadow.Benchmark
                 results.Add($"Level full {fullCount} at {F(speedLow)}..{F(speedHigh)}, taps {tapCount} peak {F(tapSpeed)}, moving {movingCount} carrier delta {F(headingError)}, direction error {F(aimError)} deg");
             results.Add($"Level sprint free {F(levelEmpty)}, loaded {F(levelLoaded)} m/s, item visible {inSight}/{sightFrames}, launch contact errors {graceFaults}/{graceChecks}");
             results.Add($"Initial glove distance max {F(glove)} m, pickup press and turn speed {F(bufferedSpeed)} m/s");
+            results.Add($"Passive contact checks {checkedReset}, still ignored {stuck}, repeat grips {regains}");
             ExtraResults();
         }
     }

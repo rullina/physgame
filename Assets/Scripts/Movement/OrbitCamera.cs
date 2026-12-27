@@ -142,9 +142,9 @@ namespace Meadow.Movement
             bool framing = grip && (grip.Active || grip.ShoulderTime > 0);
             carrying = Mathf.MoveTowards(carrying, framing ? 1 : 0, dt * (framing ? 2.25f : 1.55f));
             float bias = Mathf.SmoothStep(0, 1, carrying);
-            float boomYaw = Yaw - 21 * bias;
-            float boomPitch = Mathf.Lerp(pitch, Mathf.Min(pitch + 12, 57), bias);
-            var offset = Quaternion.Euler(0, boomYaw, 0) * Vector3.right * (.99f * bias * Mathf.Min(1, shown / 3.6f));
+            float boomYaw = Yaw - 27 * bias;
+            float boomPitch = Mathf.Lerp(pitch, Mathf.Min(pitch + 9, 55), bias);
+            var offset = Quaternion.Euler(0, boomYaw, 0) * Vector3.right * (1.10f * bias * Mathf.Min(1, shown / 3.6f));
             if (bias > 0) focus += offset.normalized * Clearance(focus, offset.normalized, offset.magnitude);
             float min = Mathf.Min(2.95f, distance);
             float best = -1000, nextLift = 0, nextSide = 0;

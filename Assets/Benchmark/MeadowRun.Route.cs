@@ -294,7 +294,7 @@ namespace Meadow.Benchmark
         void CheckMove(float t, bool down, Vector3 feet)
         {
             float planar = new Vector2(hero.Velocity.x, hero.Velocity.z).magnitude;
-            if (t is > 2.55f and < 3.04f) walkPeak = Mathf.Max(walkPeak, planar);
+            if (!hero.Sprint && t is > 2.55f and < 3.04f && (module < 2 || cycle % 2 == 0)) walkPeak = Mathf.Max(walkPeak, planar);
             if (t is > 3.45f and < 3.74f) runPeak = Mathf.Max(runPeak, planar);
             if (t is > 4.51f and < 4.68f) brakePeak = Mathf.Max(brakePeak, planar);
             if (pad.buttonSouth.wasPressedThisFrame && t < 1)

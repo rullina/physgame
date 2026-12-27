@@ -40,6 +40,7 @@ namespace Meadow.Movement
         float stateTime, holdYaw, lift, separateTime, extension;
         bool releasePending, padPrompt, resumeClick;
         float aimFade;
+        Vector3 lastPace;
         public float LastTouch { get; private set; }
         internal bool ContactsIgnored(CarryProp prop) => hero.AllContactsIgnored(prop.Shape);
         GUIStyle prompt;
@@ -117,6 +118,9 @@ namespace Meadow.Movement
             aimFade = Mathf.MoveTowards(aimFade, Charging ? 1 : 0, Time.deltaTime * 10);
             bool grabPad = pad != null && pad.buttonWest.wasPressedThisFrame;
             bool grabKey = keys != null && keys.eKey.wasPressedThisFrame;
+            if (pad != null && (pad.leftStick.ReadValue().sqrMagnitude > .20f || pad.buttonSouth.isPressed))
+                padPrompt = true;
+            if (clicked || (keys != null && keys.anyKey.wasPressedThisFrame)) padPrompt = false;
             if (grabKey || grabPad)
             {
                 padPrompt = grabPad;
@@ -179,6 +183,7 @@ namespace Meadow.Movement
                 float gap = Mathf.Min(DistanceToPalm(-1), DistanceToPalm(1));
                 if (stateTime < .11f || gap > .096f) return;
                 LastTouch = gap;
+                lastPace = hero.Velocity;
                 Item.Held = true;
                 hero.PropContacts(Item.Shape, false);
                 LastReachTime = stateTime;
@@ -205,6 +210,10 @@ namespace Meadow.Movement
                 return;
             }
             var acceleration = error * Mathf.Lerp(78, 145, lift) + speedError * 19 - Physics.gravity;
+            // A light load follows the first stride. Keep the heavier props' lag.
+            var push = Vector3.ProjectOnPlane((hero.Velocity - lastPace) / dt, Vector3.up);
+            acceleration += Vector3.ClampMagnitude(push, 20) * (.82f * Pace * lift);
+            lastPace = hero.Velocity;
             rb.AddForce(Vector3.ClampMagnitude(acceleration * rb.mass, 1400), ForceMode.Force);
             rb.AddTorque(Vector3.ClampMagnitude(-rb.angularVelocity * 10, 45), ForceMode.Acceleration);
             if (error.magnitude > 1.50f && stateTime > .35f) { Drop(); return; }
@@ -301,7 +310,7 @@ namespace Meadow.Movement
                 var point = orbit.GetComponent<Camera>().WorldToScreenPoint(Item.Centre + LaunchHeading() * 3.4f);
                 if (point.z > 0)
                 {
-                    float size = Mathf.Clamp(Screen.height * .006f, 4, 13);
+                    float size = Mathf.Clamp(Screen.height * (.005f + .003f * Charge), 4, 14);
                     var box = new Rect(point.x - size * .5f, Screen.height - point.y - size * .5f, size, size);
                     var old = GUI.color;
                     float edge = size * .28f;
@@ -313,14 +322,16 @@ namespace Meadow.Movement
                     GUI.color = old;
                 }
             }
-            if (!hero || learned >= 3 || State == Phase.Reaching ||
+            if (!hero || (learned >= 3 && !resumeClick) || State == Phase.Reaching ||
                 (State == Phase.Free && (!candidate || hero.Limp || hero.Rising))) return;
             prompt ??= new GUIStyle(GUI.skin.label)
             {
                 font = Resources.Load<Font>("Fonts/Barlow-Medium"), alignment = TextAnchor.LowerCenter
             };
             prompt.fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * .026f), 16, 46);
-            string text = State == Phase.Free ? (padPrompt ? "X   Pick up" : "E   Pick up") :
+            string text = resumeClick && !padPrompt ? "Click to resume aiming" : Charging ?
+                (Charge < .99f ? "Release to throw" : "Release for a full throw") :
+                State == Phase.Free ? (padPrompt ? "X   Pick up" : "E   Pick up") :
                 padPrompt ? "Hold RB, release to throw     ·     X to drop" : "Hold left mouse, release to throw     ·     E to drop";
             var area = new Rect(0, Screen.height * .855f, Screen.width, Screen.height * .07f);
             prompt.normal.textColor = new Color(.05f,.06f,.08f,1);
