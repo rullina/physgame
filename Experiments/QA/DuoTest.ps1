@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param()
+param([switch]$Stall)
 
 $ErrorActionPreference = 'Stop'
 $work = Split-Path -Parent $PSScriptRoot
@@ -10,8 +10,9 @@ $run = [guid]::NewGuid().ToString('N')
 $roles = 'host', 'guest'
 $logs = @{}
 $players = @{}
-$common = @('-screen-fullscreen', '0', '-screen-width', '960', '-screen-height', '600',
+$common = @('-batchmode', '-screen-fullscreen', '0', '-screen-width', '960', '-screen-height', '600',
             '-force-d3d11', '-trial', 'network', '-multicheck')
+if($Stall){$common=@('-stall','test')+$common}
 $limitMs = 50000
 $timer = [System.Diagnostics.Stopwatch]::StartNew()
 try {

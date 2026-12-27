@@ -36,6 +36,11 @@ namespace Physgame.Trials
         string status;
         enum Run { Free, Settle, Brake }
         Run run;
+#if TRIAL_CHECK
+        readonly System.Text.StringBuilder trace=new System.Text.StringBuilder();
+        bool measuring;
+        int sample;
+#endif
 
         // Keep Winter's exit speed guard, camera, rig and dashboard live with native forces disabled.
         Action<T> Setter<T>(string property)
@@ -319,6 +324,10 @@ namespace Physgame.Trials
                 body.WakeUp();
                 previous = body.worldCenterOfMass;
                 run = Run.Brake;
+#if TRIAL_CHECK
+                trace.Clear();
+                measuring=true;
+#endif
                 elapsed = 0;
             }
             Vector3 here = body.worldCenterOfMass;
@@ -331,11 +340,24 @@ namespace Physgame.Trials
             }
             metres += new Vector2(delta.x, delta.z).magnitude;
             previous = here;
-            bool slow = Vector3.Dot(body.linearVelocity, body.rotation * Vector3.forward) <= .6f;
+            float forward=Vector3.Dot(body.linearVelocity,body.rotation*Vector3.forward);
+            bool slow = forward <= .6f;
+#if TRIAL_CHECK
+            if(measuring){
+                trace.AppendLine(FormattableString.Invariant($"{forward:G9},{metres:G9}"));
+                if(slow)measuring=false;
+            }
+#endif
             truck.Drive(slow ? 0 : -1, 0, slow);
             still = Vector3.ProjectOnPlane(body.linearVelocity, Vector3.up).magnitude < .15f ? still + dt : 0;
             if (still < .2f) return;
             stops[Mode] = metres;
+#if TRIAL_CHECK
+            var folder=TrialDeck.Arg("-proof");
+            if(folder.Length>0 && !measuring)
+                System.IO.File.WriteAllText(System.IO.Path.Combine(folder,$"brake-{++sample}-{Mode}.csv"),
+                    "forward_m_s,path_m\n"+trace.ToString());
+#endif
             Debug.Log($"[NWH] {labels[Mode]} 30 km/h stop {metres:F2} m, {Contacts()} contacts");
             Cancel("Stopped. Switch and repeat");
         }
