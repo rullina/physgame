@@ -35,7 +35,7 @@ namespace Meadow.Benchmark
 
         public static string Launch(string directory, int stage, int pass, int seconds)
         {
-            if (!Application.isPlaying || FindFirstObjectByType<MeadowRun>() != null)
+            if (!Application.isPlaying || FindAnyObjectByType<MeadowRun>() != null)
                 throw new InvalidOperationException("Start a single check in Play mode.");
             if (File.Exists(Path.Combine(directory, "run.txt")))
                 throw new IOException("Use a new output folder.");
@@ -50,7 +50,7 @@ namespace Meadow.Benchmark
 
         void Start()
         {
-            hero = FindFirstObjectByType<ExplorerRagdoll>();
+            hero = FindAnyObjectByType<ExplorerRagdoll>();
             view = Camera.main;
             if (!hero || !view) throw new InvalidOperationException("Meadow must be active.");
             if (!Application.isEditor)

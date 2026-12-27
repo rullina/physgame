@@ -1,0 +1,276 @@
+using System;
+using System.IO;
+using System.Text;
+using Meadow.Movement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+
+namespace Meadow.Benchmark
+{
+    public sealed partial class MeadowRun
+    {
+        Gamepad pad;
+        InputSettings previous, testSettings;
+        Transform chest, skull;
+        ConfigurableJoint[] joints;
+        readonly StringBuilder trace = new(256000);
+        readonly RaycastHit[] blockers = new RaycastHit[40];
+        Rigidbody core;
+        int inputSamples, moveSamples, mismatches, unsupported, outside, resets, badPose;
+        float nextRow, previousTime, manualLook, maxGap, maxTilt, inverted, maxInverted, blocked, maxBlocked;
+        int jumps, trips, unexpected, recovered, missedJump, missedTrip, teleports;
+        bool jumping, lastDown, monitoringTrip, previousReset;
+        float takeoff, jumpStart, jumpPeak, tripStart, worstRise;
+        float minJump = 10, maxJump, maxAir, walkPeak, runPeak, brakePeak;
+        Vector3 previousFeet;
+        GamepadState sample;
+        OrbitCamera orbit;
+        bool scripting;
+        bool movementBlock;
+        float segment;
+        int cycle;
+
+        partial void BeginInput()
+        {
+            if (module == 0) return;
+            orbit = view.GetComponent<OrbitCamera>();
+            chest = hero.transform.Find("Torso");
+            skull = hero.transform.Find("Head");
+            core = chest.GetComponent<Rigidbody>();
+            previousFeet = hero.Feet;
+            joints = hero.GetComponentsInChildren<ConfigurableJoint>();
+            previous = InputSystem.settings;
+            testSettings = Instantiate(previous);
+            testSettings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+#if UNITY_EDITOR
+            testSettings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+#endif
+            InputSystem.settings = testSettings;
+            pad = InputSystem.AddDevice<Gamepad>();
+            pad.MakeCurrent();
+            InputSystem.onBeforeUpdate += QueueControls;
+            scripting = true;
+            trace.AppendLine("sec,sim,frame,cycle,t,x,y,z,vx,vy,vz,tilt,down,rise,ground,profile,yaw,camDist,blocked,outside,gap,wishX,wishZ,sprint,focus,yawError,spin,leanX,leanZ,orbitY,vxCore,vyCore,vzCore");
+        }
+
+        partial void EndInput()
+        {
+            if (!scripting) return;
+            scripting = false;
+            InputSystem.onBeforeUpdate -= QueueControls;
+            if (pad != null && pad.added) InputSystem.RemoveDevice(pad);
+            if (previous) InputSystem.settings = previous;
+            if (testSettings) Destroy(testSettings);
+        }
+
+        void Press(GamepadButton button, bool when)
+        {
+            if (when) sample = sample.WithButton(button);
+        }
+
+        void QueueControls()
+        {
+            if (!scripting || finished || InputState.currentUpdateType != InputUpdateType.Dynamic) return;
+            sample = default;
+            cycle = (int)(elapsed / 24);
+            segment = elapsed - 24 * cycle;
+            movementBlock = module > 0;
+            SelectRoute();
+            if (movementBlock) MoveRoute(segment);
+            InputSystem.QueueStateEvent(pad, sample);
+            inputSamples++;
+        }
+
+        partial void SelectRoute();
+        partial void CheckAction(float dt);
+        partial void ActionResults();
+
+        void MoveRoute(float t)
+        {
+            Press(GamepadButton.Select, t < .16f);
+            Press(GamepadButton.South, t >= .65f && t < .79f);
+            if (t >= 2.1f && t < 3.75f)
+            {
+                sample.leftStick = Vector2.up;
+                sample.rightTrigger = t >= 3.05f ? 1 : 0;
+            }
+            if (t >= 4.72f && t < 5.95f)
+            {
+                sample.leftStick = Vector2.down;
+                sample.rightTrigger = 1;
+            }
+            Press(GamepadButton.East, t >= 6.2f && t < 6.34f);
+            int variant = (cycle + round - 1) % 6;
+            float side = variant % 2 == 0 ? 1 : -1;
+            if (t >= 9.9f && t < 12.6f)
+                sample.rightStick = new Vector2(side, .3f * Mathf.Sin((t - 9.9f) * 3.1f));
+            bool heavy = (variant & 1) == 1;
+            Press(GamepadButton.North, heavy && ((t >= 12.65f && t < 12.8f) || (t >= 22.7f && t < 22.85f)));
+            Press(GamepadButton.DpadLeft, t >= 12.95f && t < 13.1f && variant % 3 == 0);
+            Press(GamepadButton.DpadRight, t >= 13.2f && t < 13.35f && variant % 3 == 1);
+            if (t >= 13.45f && t < 16.6f)
+            {
+                var direction = variant < 2 ? new Vector3(side, 0, .46f) :
+                    variant < 4 ? new Vector3(side, 0, -.35f) : new Vector3(.26f * side, 0, 1);
+                if (t > 15.05f) direction = -direction;
+                var local = Quaternion.Euler(0, -orbit.Yaw, 0) * direction.normalized;
+                sample.leftStick = new Vector2(local.x, local.z);
+                sample.rightTrigger = 1;
+                if (t > 14.8f) sample.rightStick = new Vector2(side * -.94f, -.48f);
+                Press(GamepadButton.South, t >= 14.22f && t < 14.36f && variant >= 2);
+            }
+            if (t >= 17 && t < 20)
+                sample.rightStick = new Vector2(side * -.8f, t < 18.5f ? 1 : -.85f);
+            if (t >= 20 && t < 21.7f)
+            {
+                var local = Quaternion.Euler(0, -orbit.Yaw, 0) * (-hero.Feet).normalized;
+                sample.leftStick = new Vector2(local.x, local.z);
+                sample.rightTrigger = 1;
+            }
+        }
+
+        bool Offscreen(Vector3 p)
+        {
+            var v = view.WorldToViewportPoint(p);
+            return v.z < view.nearClipPlane || v.x < .01f || v.x > .99f || v.y < .01f || v.y > .99f;
+        }
+
+        bool Occluded(Vector3 p) => SceneryBetween(view.transform.position, p);
+
+        bool SceneryBetween(Vector3 from, Vector3 p)
+        {
+            Vector3 ray = p - from;
+            int count = Physics.RaycastNonAlloc(from, ray.normalized, blockers, ray.magnitude - .05f, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; ++i)
+                if (!blockers[i].rigidbody && !blockers[i].collider.transform.IsChildOf(hero.transform)) return true;
+            return false;
+        }
+
+        partial void Observe(float dt)
+        {
+            if (!scripting) return;
+            bool reset = pad.selectButton.isPressed;
+            if (reset && !previousReset) resets++;
+            previousReset = reset;
+            bool down = hero.Limp || hero.Rising;
+            var feet = hero.Feet;
+            if (!reset && Vector3.Distance(previousFeet, feet) > 2.5f && dt < .2f) teleports++;
+            previousFeet = feet;
+            if (!float.IsFinite(feet.sqrMagnitude) || joints.Length != 9) badPose++;
+            var hip = chest.TransformPoint(0, .2f, 0);
+            var head = skull.TransformPoint(0, .21f, 0);
+            bool clipped = Offscreen(hip) || Offscreen(head);
+            bool hidden = Occluded(hip) || SceneryBetween(hip, view.transform.position);
+            if (clipped) outside++;
+            blocked = hidden ? blocked + dt : 0;
+            maxBlocked = Mathf.Max(maxBlocked, blocked);
+            float tilt = Vector3.Angle(chest.up, Vector3.up);
+            maxTilt = Mathf.Max(maxTilt, tilt);
+            inverted = tilt > 90 ? inverted + dt : 0;
+            maxInverted = Mathf.Max(maxInverted, inverted);
+            float gap = 0;
+            foreach (var j in joints)
+                gap = Mathf.Max(gap, Vector3.Distance(j.transform.TransformPoint(j.anchor), j.connectedBody.transform.TransformPoint(j.connectedAnchor)));
+            maxGap = Mathf.Max(maxGap, gap);
+            if (!pad.enabled || pad != Gamepad.current) unsupported++;
+            if (sample.leftStick.sqrMagnitude > .8f)
+            {
+                moveSamples++;
+                if (hero.Wish.sqrMagnitude < .4f) mismatches++;
+            }
+            manualLook += pad.rightStick.ReadValue().magnitude * dt;
+            if (movementBlock) CheckMove(segment, down, feet);
+            CheckAction(dt);
+            if (elapsed >= nextRow || down != lastDown || (clipped || hidden) && elapsed - previousTime > .05f)
+            {
+                nextRow = elapsed + .095f;
+                previousTime = elapsed;
+                var v = hero.Velocity;
+                var bodyVelocity = core.linearVelocity;
+                trace.AppendLine(FormattableString.Invariant($"{elapsed:F3},{Time.timeAsDouble:F3},{Time.frameCount},{cycle},{segment:F3},{feet.x:F3},{feet.y:F3},{feet.z:F3},{v.x:F3},{v.y:F3},{v.z:F3},{tilt:F2},{(hero.Limp ? 1 : 0)},{(hero.Rising ? 1 : 0)},{(hero.Grounded ? 1 : 0)},{hero.Profile.Name},{orbit.Yaw:F2},{Vector3.Distance(view.transform.position, hip):F2},{(hidden ? 1 : 0)},{(clipped ? 1 : 0)},{gap:F3},{hero.Wish.x:F2},{hero.Wish.z:F2},{(hero.Sprint ? 1 : 0)},{(Application.isFocused ? 1 : 0)},{Mathf.DeltaAngle(chest.eulerAngles.y,hero.Facing):F2},{core.angularVelocity.magnitude:F3},{chest.up.x:F3},{chest.up.z:F3},{view.transform.forward.y:F3},{bodyVelocity.x:F3},{bodyVelocity.y:F3},{bodyVelocity.z:F3}"));
+            }
+            if (Application.isEditor)
+            {
+                if (elapsed > nextReport) File.WriteAllText(Path.Combine(folder, "motion.csv"), trace.ToString());
+                EditorShots(clipped || blocked > .2f || inverted > 1 || gap > .18f);
+            }
+            lastDown = down;
+        }
+
+        void CheckMove(float t, bool down, Vector3 feet)
+        {
+            float planar = new Vector2(hero.Velocity.x, hero.Velocity.z).magnitude;
+            if (t is > 2.55f and < 3.04f) walkPeak = Mathf.Max(walkPeak, planar);
+            if (t is > 3.45f and < 3.74f) runPeak = Mathf.Max(runPeak, planar);
+            if (t is > 4.51f and < 4.68f) brakePeak = Mathf.Max(brakePeak, planar);
+            if (pad.buttonSouth.wasPressedThisFrame && t < 1)
+            {
+                jumping = true;
+                jumpStart = elapsed;
+                jumpPeak = 0;
+                takeoff = feet.y;
+            }
+            if (jumping)
+            {
+                jumpPeak = Mathf.Max(jumpPeak, feet.y - takeoff);
+                if ((hero.Grounded && elapsed - jumpStart > .35f) || elapsed - jumpStart > 1.4f)
+                {
+                    jumping = false;
+                    jumps++;
+                    minJump = Mathf.Min(minJump, jumpPeak);
+                    maxJump = Mathf.Max(maxJump, jumpPeak);
+                    maxAir = Mathf.Max(maxAir, elapsed - jumpStart);
+                    if (jumpPeak < .65f || jumpPeak > 1.15f || down || elapsed - jumpStart > 1.35f) missedJump++;
+                }
+            }
+            if (pad.buttonEast.wasPressedThisFrame)
+            {
+                monitoringTrip = true;
+                tripStart = elapsed;
+                trips++;
+            }
+            if (down && !lastDown && !monitoringTrip) unexpected++;
+            if (monitoringTrip && !down && elapsed - tripStart > .1f)
+            {
+                monitoringTrip = false;
+                worstRise = Mathf.Max(worstRise, elapsed - tripStart);
+                if (elapsed - tripStart is > .5f and <= 3.5f) recovered++;
+                else missedTrip++;
+            }
+        }
+
+        int nextShot, alarmShots;
+        float alarmTime;
+        readonly float[] shotTimes = { .48f, 1.08f, 2.78f, 3.64f, 5.18f, 6.83f, 7.46f, 8.05f, 11.34f, 14.44f, 15.27f, 18.24f, 20.34f,
+            30.88f, 38.64f, 62.1f, 91.2f, 117.45f, 147.8f, 183.33f, 226.88f, 257.1f, 296.25f };
+
+        void EditorShots(bool alarm)
+        {
+            if (nextShot < shotTimes.Length && elapsed >= shotTimes[nextShot])
+            {
+                nextShot++;
+                Capture("play-" + F(elapsed));
+            }
+            else if (alarm && alarmShots < 8 && elapsed > alarmTime)
+            {
+                alarmShots++;
+                alarmTime = elapsed + 2;
+                Capture("check-" + F(elapsed));
+            }
+        }
+
+        partial void FinalResults()
+        {
+            if (!scripting) return;
+            File.WriteAllText(Path.Combine(folder, "motion.csv"), trace.ToString());
+            results.Add($"Input events {inputSamples}, strong movement {moveSamples}, wish mismatch {mismatches}, unavailable {unsupported}, manual stick seconds {F(manualLook)}");
+            results.Add($"Walk peak {F(walkPeak)}, sprint peak {F(runPeak)}, brake residual {F(brakePeak)}");
+            results.Add($"Jumps {jumps}, bad {missedJump}, height {F(minJump)}..{F(maxJump)}, air max {F(maxAir)}");
+            results.Add($"Falls {trips}, recovered {recovered}, late {missedTrip}, longest {F(worstRise)}, other falls {unexpected}");
+            results.Add($"Max tilt {F(maxTilt)}, inverted {F(maxInverted)} s, joint gap {F(maxGap)} m, invalid {badPose}, resets {resets}, discontinuities {teleports}");
+            results.Add($"Outside {outside} frames, occluded max {F(maxBlocked)} s");
+            ActionResults();
+        }
+    }
+}
