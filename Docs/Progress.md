@@ -9,6 +9,33 @@ This branch starts at PR 32 (`34372c0`). Open `Assets/Scenes/Meadow.unity` in Un
 - Run a Windows x64 Player after each module. Report resolution, GPU, average FPS, p95/p99 frame time and stalls over 50 ms after warm-up. Keep screenshot work outside the timed window.
 - A repeatable action checks controls. Only human play can settle enjoyment, comedy, comfort or learning.
 
+### Reproduce a round
+
+Use the project root with a normal editor open on Meadow. Wait for compilation. The opt-in harness creates a virtual gamepad and calls the same controls as a player. It does not reposition the explorer directly. Use a fresh directory. The example runs the continuous route. Use 305 for a standard round and substitute the module and round numbers.
+
+```powershell
+unity command console status --result-only
+unity command editor set_auto_tick --enabled true --result-only
+unity command editor.playmode start --wait --result-only
+unity command script eval 'return Meadow.Benchmark.MeadowRun.Launch("D:/MeadowChecks/new-run",1,5,605);' --result-only
+```
+
+Wait for `run.txt`. Inspect the Game view PNGs, `motion.csv` and results. Stop Play and check for errors, including on exit. Return auto-tick to its initial setting.
+
+```powershell
+unity command editor.playmode stop --wait --result-only
+unity command console status --result-only
+unity command editor set_auto_tick --enabled false --result-only
+```
+
+For the Windows release, start the executable normally for free play. The optional switches below opt into the scripted route, frame sampling and automatic exit.
+
+```powershell
+.\PhysicsMeadow.exe -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -meadowCheck D:/MeadowChecks/new-player 1 5 57
+```
+
+Active seconds accumulate real frame intervals capped at 100 ms. Wall time includes the full stalls. Windows FPS uses the total uncapped frame time between warm-up and cooldown. The CSV samples roughly every 100 ms and on transitions. Summary maxima also cover frames between samples. From 1D onward, inversion is checked on each fixed step. Contact sheets preserve capture order. In the continuous test, returning to the start uses steering. The ordinary test includes deliberate reset commands to compare identical starts.
+
 ## 0. Incoming project
 
 - Fresh clone of `claude/project-thread-ljhhbj`. HEAD matched `refs/pull/32/head`. Initial Unity import took 800 s under background load. No compile or console errors. Import reported 53 old importer descriptors, 18 static-lifecycle analyzer warnings and one material name mismatch. No warning suppression.
