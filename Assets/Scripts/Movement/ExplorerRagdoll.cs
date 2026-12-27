@@ -186,6 +186,12 @@ namespace Meadow.Movement
             joint.rotationDriveMode = RotationDriveMode.Slerp;
             joint.enablePreprocessing = false;
             joint.projectionMode = JointProjectionMode.PositionAndRotation;
+            if (Meadow)
+            {
+                // Pull a snagged limb back before the skinned mesh stretches across the opening.
+                joint.projectionDistance = .065f;
+                joint.projectionAngle = 30;
+            }
             part.Joint = joint;
             part.Parent = parent;
             part.Spring = spring;

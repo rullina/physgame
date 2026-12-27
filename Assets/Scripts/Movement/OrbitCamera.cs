@@ -120,24 +120,33 @@ namespace Meadow.Movement
             var torso = target.Chest;
             var head = target.Skull;
             var focus = Vector3.Lerp(torso, head, .52f) + Vector3.up * (target.Limp ? .17f : .09f);
-            float dt = Time.unscaledDeltaTime;
+            float dt = Mathf.Min(Time.unscaledDeltaTime, .1f);
             focusY = Mathf.Clamp(Mathf.Lerp(focusY, focus.y, 1 - Mathf.Exp(-12 * dt)),
                 focus.y - .14f, focus.y + .14f);
             focus.y = focusY;
             float min = Mathf.Min(2.95f, distance);
             float best = -1000, nextLift = 0, nextSide = 0;
             float room = 0;
+            var motion = target.Velocity;
+            motion.y = 0;
+            var lead = Vector3.ClampMagnitude(motion * .105f, .58f);
+            bool anticipate = lead.sqrMagnitude > .025f;
 
             bool Try(float vertical, float side)
             {
-                float angle = Mathf.Min(68, pitch + vertical);
+                float angle = Mathf.Clamp(pitch + vertical, -10, 68);
                 var back = Quaternion.Euler(angle, Yaw + side, 0) * Vector3.back;
                 float space = Clearance(focus, back, distance);
+                if (space < 1.6f) return false;
                 var end = focus + back * space;
                 if (Blocked(torso, end) || Blocked(end, torso) || Blocked(end, head)) return false;
-                float cost = Mathf.Abs(side) * .017f + (angle - pitch) * .012f + Mathf.Abs(side - shoulder) * .006f;
-                float score = Mathf.Min(space, min) - cost;
-                if (space < 2.2f) score -= 4;
+                float cost = Mathf.Abs(side) * .010f + Mathf.Abs(angle - pitch) * .012f +
+                             Mathf.Abs(side - shoulder) * .004f + Mathf.Abs(angle - pitch - lift) * .004f;
+                // Start the detour before the explorer runs underneath a branch. Clearance at
+                // the current pose is authoritative, even when the predicted path is clear.
+                float ahead = anticipate ? Clearance(focus + lead, back, min) : min;
+                float score = Mathf.Min(space, min) - cost - .52f * Mathf.Max(0, min - ahead);
+                if (space < 2.35f) score -= 5;
                 if (score > best)
                 {
                     best = score;
@@ -145,30 +154,45 @@ namespace Meadow.Movement
                     nextSide = side;
                     room = space;
                 }
-                return space >= min;
+                return space >= min && ahead >= min - .06f;
             }
 
             if (!Try(0, 0))
             {
-                for (int i = 1; i <= 6 && room < min; i++)
-                    if (Try(9 * i, 0)) break;
-                for (int i = 1; i <= 5 && room < min; i++)
+                // A low limb can be overhead. Check underneath as well as above the requested view.
+                for (int i = 1; i <= 6 && (room < min || best < min - .18f); i++)
                 {
-                    Try(10, 28 * i);
-                    Try(10, -28 * i);
+                    if (pitch + i * 9 <= 72) Try(i * 9, 0);
+                    if (pitch - i * 9 >= -12) Try(-i * 9, 0);
                 }
-                if (room < 2.2f) Try(80, 0);
+                for (int i = 1; i <= 6 && room < 2.72f; i++)
+                {
+                    for (int sign = -1; sign <= 1; sign += 2)
+                    {
+                        float side = sign * i * 24;
+                        Try(0, side);
+                        Try(7 - pitch, side);
+                        Try(34 - pitch, side);
+                    }
+                }
+                if (room < 2.3f)
+                {
+                    Try(68 - pitch, 0);
+                    Try(10 - pitch, 180);
+                }
             }
 
             // Return softly. Always recheck the blended pose, including back-facing mesh triangles.
             float blend = 1 - Mathf.Exp(-6 * dt);
-            lift = nextLift > lift ? Mathf.MoveTowards(lift, nextLift, 130 * dt) : Mathf.Lerp(lift, nextLift, blend);
-            shoulder = Mathf.Lerp(shoulder, nextSide, blend);
-            var rotation = Quaternion.Euler(Mathf.Min(74, pitch + lift), Yaw + shoulder, 0);
+            lift = Mathf.Abs(nextLift) > Mathf.Abs(lift)
+                ? Mathf.MoveTowards(lift, nextLift, 185 * dt)
+                : Mathf.Lerp(lift, nextLift, blend);
+            shoulder = Mathf.MoveTowards(shoulder, Mathf.Lerp(shoulder, nextSide, blend), 165 * dt);
+            var rotation = Quaternion.Euler(Mathf.Clamp(pitch + lift, -10, 68), Yaw + shoulder, 0);
             var dir = rotation * Vector3.back;
             float free = Clearance(focus, dir, distance);
             var cameraPoint = focus + dir * free;
-            if (free < Mathf.Min(room, 2.48f) || Blocked(torso, cameraPoint) ||
+            if (free < Mathf.Min(room, 2.15f) || Blocked(torso, cameraPoint) ||
                 Blocked(cameraPoint, torso) || Blocked(cameraPoint, head))
             {
                 // Prefer the smallest safe correction to a full jump to the next preset.
@@ -192,9 +216,16 @@ namespace Meadow.Movement
                 rotation = Quaternion.Euler(pitch + lift, Yaw + shoulder, 0);
                 free = Clearance(focus, rotation * Vector3.back, distance);
             }
+            // Check the actual relaxed distance, not just the point at the end of the boom.
             free = Mathf.Max(1.45f, free);
             shown = Mathf.Min(free, Mathf.Lerp(shown, free, blend));
-            transform.SetPositionAndRotation(focus + rotation * Vector3.back * shown, rotation);
+            var point = focus + rotation * Vector3.back * shown;
+            if (shown < free && (Blocked(point, torso) || Blocked(torso, point) || Blocked(point, head)))
+            {
+                shown = free;
+                point = focus + rotation * Vector3.back * shown;
+            }
+            transform.SetPositionAndRotation(point, rotation);
         }
 
         float Clearance(Vector3 origin, Vector3 direction, float length)
@@ -202,7 +233,7 @@ namespace Meadow.Movement
             int count = Physics.SphereCastNonAlloc(origin, .19f, direction, hits, length,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; ++i)
-                if (blockers.Contains(hits[i].collider))
+                if (hits[i].distance > .015f && blockers.Contains(hits[i].collider))
                     length = Mathf.Min(length, Mathf.Max(0, hits[i].distance - .04f));
             return length;
         }

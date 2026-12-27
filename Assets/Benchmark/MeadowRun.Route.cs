@@ -21,6 +21,7 @@ namespace Meadow.Benchmark
         readonly RaycastHit[] blockers = new RaycastHit[40];
         Rigidbody core;
         int inputSamples, moveSamples, mismatches, unsupported, outside, resets, badPose;
+        Rigidbody[] jointParts;
         float nextRow, previousTime, manualLook, maxGap, maxTilt, inverted, maxInverted, blocked, maxBlocked;
         int jumps, trips, unexpected, recovered, missedJump, missedTrip, teleports;
         bool jumping, lastDown, monitoringTrip, previousReset;
@@ -34,6 +35,9 @@ namespace Meadow.Benchmark
         float segment, fixedInversion, worstFixedInversion;
         int physicalSteps, freeFlips;
         bool previousFlip;
+        float worstStepGap, worstSwing, worstLookAt, closestEye = float.MaxValue;
+        Quaternion previousView;
+        string loosest;
         void FixedUpdate()
         {
             if (!scripting || finished) return;
@@ -43,6 +47,17 @@ namespace Meadow.Benchmark
             fixedInversion = over ? fixedInversion + Time.fixedDeltaTime : 0;
             worstFixedInversion = Mathf.Max(worstFixedInversion, fixedInversion);
             previousFlip = over;
+            for (int i = 0; i < joints.Length; i++)
+            {
+                var j = joints[i];
+                var part = jointParts[i];
+                var connected = j.connectedBody;
+                float gap = Vector3.Distance(part.position + part.rotation * j.anchor,
+                    connected.position + connected.rotation * j.connectedAnchor);
+                if (gap <= worstStepGap) continue;
+                worstStepGap = gap;
+                loosest = part.name;
+            }
         }
         int cycle;
 
@@ -54,7 +69,9 @@ namespace Meadow.Benchmark
             skull = hero.transform.Find("Head");
             core = chest.GetComponent<Rigidbody>();
             previousFeet = hero.Feet;
+            previousView = view.transform.rotation;
             joints = hero.GetComponentsInChildren<ConfigurableJoint>();
+            jointParts = Array.ConvertAll(joints, j => j.GetComponent<Rigidbody>());
             previousFocus = InputSystem.settings.backgroundBehavior;
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
 #if UNITY_EDITOR
@@ -226,6 +243,14 @@ namespace Meadow.Benchmark
             var hip = chest.TransformPoint(0, .2f, 0);
             var head = skull.TransformPoint(0, .21f, 0);
             bool clipped = Offscreen(hip) || Offscreen(head);
+            closestEye = Mathf.Min(closestEye, Vector3.Distance(view.transform.position, hip));
+            float swing = Quaternion.Angle(previousView, view.transform.rotation);
+            if (swing > worstSwing && !reset && dt < .05f)
+            {
+                worstSwing = swing;
+                worstLookAt = elapsed;
+            }
+            previousView = view.transform.rotation;
             bool hidden = Occluded(hip) || SceneryBetween(hip, view.transform.position);
             if (clipped) outside++;
             blocked = hidden ? blocked + dt : 0;
@@ -244,7 +269,7 @@ namespace Meadow.Benchmark
                 moveSamples++;
                 if (hero.Wish.sqrMagnitude < .4f) mismatches++;
             }
-            manualLook += pad.rightStick.ReadValue().magnitude * dt;
+            manualLook += pad.rightStick.ReadValue().magnitude * Mathf.Min(dt, .1f);
             if (movementBlock) CheckMove(segment, down, feet);
             CheckAction(dt);
             if (elapsed >= nextRow || down != lastDown || (clipped || hidden) && elapsed - previousTime > .05f)
@@ -341,6 +366,7 @@ namespace Meadow.Benchmark
             results.Add($"Max tilt {F(maxTilt)}, inverted {F(maxInverted)} s, joint gap {F(maxGap)} m, invalid {badPose}, resets {resets}, discontinuities {teleports}");
             results.Add($"Outside {outside} frames, occluded max {F(maxBlocked)} s");
             results.Add($"Physics {physicalSteps} steps, uncommanded inversions {freeFlips}, longest physical inversion {F(worstFixedInversion)} s");
+            results.Add($"Closest camera {F(closestEye)} m, largest turn under 50 ms {F(worstSwing)} deg at {F(worstLookAt)} s, physics gap {F(worstStepGap)} m on {loosest}");
             ActionResults();
         }
     }
