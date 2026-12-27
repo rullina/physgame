@@ -15,6 +15,10 @@ This branch starts at PR 32 (`34372c0`). Open `Assets/Scenes/Meadow.unity` in Un
 - [Initial Game view](Progress/00-entry.jpg) captured from the screen target at 2542 × 1230. Frame count 480 → 497. Meadow active, ten bodies, standing torso up.y 0.9999. The old demo boots with a force chart, side-on camera and crate. No conclusion about movement from a still.
 - Scripting references used locally include `projects-templates.md`, `common-workflows.md`, `integration-advanced.md`, `playmode-verification-loop.md`, Pipeline 1.2 `connectivity.md`, `editor-lifecycle-and-observability.md`, `scenes.md`, `runtime.md`, `wait.md`, `capture.md`, `scripts.md`, `build-and-compilation.md`, `runtime-setup.md` and Unity 6.7 `RagdollStability.html`.
 
+**Windows baseline** [M00](Progress/00-player.jpg), incoming gameplay with opt-in measurement only (`1671976`). Windowed release, i5-13500, RTX 3060, D3D12, 1920 × 1080, v-sync off. 14,868 frames in 45.002 s after 10 s warm-up. Mean 330.38 FPS, median 2.84 ms, p95 4.29, p99 6.58, max 41.12, twelve frames over budget, none over 50 ms. The explorer and crate moved in this foreground run. No scripted input claim for M00. Build and visible Player errors 0. Discarded a hidden-window run because both screen captures failed. Replaced two deprecated lookup calls in the test harness.
+
+**Idle control** A 33.025 s neutral-pad probe in Play Mode gave 1,798 frames, no movement requests, no falls, 0.38° maximum torso tilt and no loss of framing. Feet stayed at (−1.352, 0.020, 0.200) m. The movement seen in an earlier unscripted window did not reproduce in this control. The active model was upright with 10 rigid bodies. This does not establish stability during turns.
+
 ## 1. Movement and camera
 
 Pass conditions set before tuning
