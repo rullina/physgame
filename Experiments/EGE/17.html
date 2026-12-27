@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Beat Beacon · Waves 17</title>
+<style>
+:root{color-scheme:dark;--navy:#101e2c;--card:#192d3e;--line:#365065;--mint:#79f3d4;--amber:#ffbd62;--ivory:#fff4dd;--soft:#b6ccd7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:var(--ivory);font:16px/1.4 "Segoe UI",system-ui,sans-serif}
+main{margin:auto;max-width:1160px;padding:18px clamp(12px,2vw,28px) 22px}
+header,.row,nav,.bar,.tuner,.readout,.track,.links,.score{display:flex;align-items:center;gap:12px}
+header,.bar,.readout,.links{justify-content:space-between}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.2;letter-spacing:-.04em;margin:0}
+.tag,.small{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.13em;color:var(--soft)}
+.tag{border-left:1px solid var(--line);padding-left:14px;margin-left:4px}
+nav{gap:4px;background:#0a1824;padding:4px;border-radius:12px;border:1px solid #294153}
+button,summary,a,input{cursor:pointer;touch-action:manipulation}
+button,a,summary{font:600 14px/1.35 "Segoe UI",system-ui,sans-serif}
+button{color:var(--ivory);background:#20394b;border:1px solid #466275;border-radius:8px;padding:9px 15px;min-height:38px}
+button:hover{background:#2f4d60;border-color:var(--soft)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+nav button{background:transparent;border:1px solid transparent;color:var(--soft);min-height:34px;padding:8px 16px}
+nav button[aria-pressed=true],#play{color:#092c2c;background:var(--mint);border-color:var(--mint)}
+#play{min-width:105px}
+#play:hover,nav button[aria-pressed=true]:hover{background:#adffe6}
+.brief{font-size:17px;margin:12px 0 15px;color:var(--soft)}
+.brief strong{color:var(--ivory)}
+.display,.tuner{border:1px solid var(--line);border-radius:15px;background:var(--card);overflow:hidden}
+#scene{display:block;width:100%;background:#0c1b29}
+svg text{fill:var(--soft);font:14px "Segoe UI",system-ui,sans-serif}
+svg .key{font-weight:650;fill:var(--ivory)}
+svg .number{font:600 14px Consolas,monospace;letter-spacing:.02em}
+.bar{padding:11px 16px;min-height:64px;border-top:1px solid var(--line)}
+.score{font-variant-numeric:tabular-nums;font-size:15px;font-weight:600}
+#hits{padding:5px 10px;font:700 16px/1.3 Consolas,monospace;background:#0d202e;border-radius:7px;color:var(--mint);white-space:nowrap}
+.bar .row{gap:8px}
+.tuner{margin-top:12px;padding:14px 20px;gap:24px}
+.tune{flex:1.4;border-right:1px solid var(--line);padding-right:24px}
+.mission{flex:1;line-height:1.4}
+.mission strong{display:block;font-size:19px;letter-spacing:-.02em}
+.mission span:last-child{font-size:14px;color:var(--soft)}
+.small{color:var(--mint)}
+.readout{font-weight:600}
+output{font:700 24px/1.2 Consolas,monospace;color:var(--amber)}
+.track{margin-top:8px}
+.track button{padding:0;font-size:22px;width:39px;height:39px;flex:none}
+input{width:100%;min-width:70px;height:30px;accent-color:var(--amber);margin:0}
+.links{margin-top:10px;align-items:baseline;gap:14px}
+details{flex:1}
+summary{padding:9px 0;color:var(--ivory);font-size:15px}
+summary::marker,a{color:var(--mint)}
+summary:hover,a:hover{color:white}
+a{text-underline-offset:4px;white-space:nowrap}
+article{padding:4px 0 12px;color:var(--soft);max-width:840px;line-height:1.55}
+article p{margin:6px 0 12px}
+article b{color:var(--ivory)}
+.formula{border-left:3px solid var(--amber);background:var(--card);color:var(--ivory);padding:12px 16px;border-radius:0 8px 8px 0;font-size:17px}
+small{font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:880px){
+ .tag{display:none}.tuner{gap:15px;padding:12px}.tune{padding-right:15px}.mission strong{font-size:17px}.bar{flex-wrap:wrap;gap:9px}.brief{font-size:16px}.score{font-size:14px}.display{overflow-x:auto}#scene{min-width:750px}
+}
+@media(max-width:680px){
+ header,.tuner{flex-direction:column;align-items:stretch}.tune{border:0;padding:0}.mission{border-top:1px solid var(--line);padding-top:8px}nav button{flex:1}nav{align-self:start}.bar{min-width:470px}.row{gap:6px}.links{flex-wrap:wrap}button{padding:9px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="row">
+  <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true">
+   <rect x="1" y="1" width="40" height="40" rx="12" fill="#183e43" stroke="#377070"/>
+   <path d="M6 22H11C15 22 14 9 18 9S21 33 25 33S28 20 31 20H36" fill="none" stroke="#79f3d4" stroke-width="3" stroke-linecap="round"/>
+   <circle cx="18" cy="9" r="3.6" fill="#ffbd62"/>
+  </svg>
+  <h1>Beat Beacon</h1><span class="tag">17 &nbsp; Waves</span>
+ </div>
+ <nav aria-label="Challenge">
+  <button id="spring" aria-pressed="true">Swap spring</button><button id="mass" aria-pressed="false">Swap mass</button>
+ </nav>
+</header>
+<p class="brief"><strong>Catch three flashes.</strong> Use the slider to make the pod return to the top exactly once per beat.</p>
+<section class="display" aria-label="Live oscillator and height graph">
+<svg id="scene" viewBox="0 0 1040 310" role="img" aria-labelledby="drawing description">
+<title id="drawing">Spring pod and synchronized height trace</title>
+<desc id="description">A suspended pod oscillates over a valley. Its solid amber trail should follow the dashed mint target. The numbered peaks show the three beats.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#15374f"/><stop offset=".37" stop-color="#446979"/><stop offset=".68" stop-color="#f6bb80"/><stop offset="1" stop-color="#f58555"/></linearGradient>
+ <radialGradient id="haze"><stop stop-color="#ffdda0" stop-opacity=".6"/><stop offset="1" stop-color="#ffd68a" stop-opacity="0"/></radialGradient>
+ <linearGradient id="shell" x2=".2" y2="1"><stop stop-color="#fff0a9"/><stop offset=".27" stop-color="#ffc45e"/><stop offset=".72" stop-color="#ff9f39"/><stop offset="1" stop-color="#d56028"/></linearGradient>
+ <linearGradient id="rail" x2="0" y2="1"><stop stop-color="#527181"/><stop offset=".3" stop-color="#314958"/><stop offset="1" stop-color="#122531"/></linearGradient>
+ <linearGradient id="coil"><stop stop-color="#96afbf"/><stop offset=".45" stop-color="#fff6df"/><stop offset="1" stop-color="#93adba"/></linearGradient>
+ <clipPath id="bay"><rect width="326" height="310"/></clipPath>
+ <path id="pine" d="M0 0L-4 11H-2L-7 20H-4L-10 30H-1V35H1V30H10L4 20H7L2 11H4Z"/>
+ <g id="grove"><use href="#pine" transform="translate(0 14) scale(.8)"/><use href="#pine" x="11"/><use href="#pine" transform="translate(22 17) scale(.7)"/><use href="#pine" transform="translate(35 7) scale(.94)"/><use href="#pine" x="48" y="15"/></g>
+ <g id="gull" fill="none" stroke="#253e4c" stroke-width="1.8" stroke-linecap="round"><path d="M0 0Q4 0 6 3Q9 -1 14 -2"/></g>
+</defs>
+<g clip-path="url(#bay)">
+ <rect width="326" height="310" fill="url(#sky)"/>
+ <circle cx="68" cy="153" r="100" fill="url(#haze)"/><circle cx="68" cy="153" r="29" fill="#fff1c4"/>
+ <path d="M0 139H82L52 142H0M92 169H155L97 171H12ZM210 119H326V124L258 121Z" fill="#fff3ce" opacity=".4"/>
+ <use href="#gull" x="241" y="130"/><use href="#gull" transform="translate(265 121) scale(.72)"/>
+ <path d="M0 176L24 161L88 200L141 154L206 187L265 143L326 170V310H0" fill="#8f8583"/>
+ <path d="M0 206L63 179L122 217L185 181L207 192L270 154L294 172L326 147V310H0" fill="#507080"/>
+ <path d="M270 154L238 174L257 169L261 173L272 164L286 166Z M63 179L40 189L54 187L61 191L70 186L83 192Z" fill="#ffe5ba"/>
+ <path d="M0 183L46 205L80 209L151 243L202 227L244 203L280 201L326 178V310H0" fill="#34566a"/>
+ <path d="M0 195L36 218L74 220L167 266L235 245L281 220L326 214V310H0" fill="#233f52"/>
+ <g fill="#162f41"><use href="#grove" transform="translate(6 200) scale(1.3)"/><use href="#grove" transform="translate(63 228) scale(.95)"/><use href="#grove" x="236" y="221"/><use href="#grove" transform="translate(276 202) scale(1.25)"/><path d="M0 238L80 253L166 280L267 248L326 236V310H0"/></g>
+ <g fill="#0c202e"><use href="#grove" transform="translate(-18 208) scale(2.05)"/><use href="#grove" transform="translate(248 233) scale(1.6)"/><path d="M0 258L122 291L171 296L326 266V310H0"/></g>
+ <path d="M99 0L124 19H202L227 0Z" fill="#102431"/>
+ <rect x="96" y="-4" width="134" height="17" rx="4" fill="url(#rail)" stroke="#0a1a25" stroke-width="2"/>
+ <path d="M109 5H129M197 5H217" stroke="#91b5bd" stroke-width="3" stroke-linecap="round"/>
+ <rect x="151" y="12" width="24" height="12" rx="3" fill="url(#rail)" stroke="#0e1d2b" stroke-width="2"/>
+ <path id="wireShadow" stroke="#172d3a" stroke-width="6" fill="none"/>
+ <path id="wire" stroke="url(#coil)" stroke-width="3" fill="none"/>
+ <g id="ring">
+  <ellipse cx="163" cy="89" rx="67" ry="15" stroke="#79f3d4" stroke-width="2" fill="#79f3d4" fill-opacity=".1"/>
+  <path d="M68 89H88M238 89H258" stroke="#79f3d4" stroke-width="4" stroke-linecap="round"/>
+ </g>
+ <ellipse id="pulse" cx="163" cy="89" rx="67" ry="15" stroke="#cffff1" fill="none" stroke-width="3"/>
+ <g id="pod" transform="translate(163 89)" stroke="#112632" stroke-width="2.4" stroke-linejoin="round">
+  <rect x="-10" y="-32" width="20" height="12" rx="3" fill="url(#rail)"/>
+  <path d="M-24 18V30Q-24 34 -20 34H-11V18M24 18V30Q24 34 20 34H11V18" fill="#243c4a"/>
+  <rect x="-42" y="-9" width="84" height="20" rx="7" fill="url(#rail)"/>
+  <rect x="-34" y="-25" width="68" height="51" rx="18" fill="url(#shell)"/>
+  <path d="M-25 -17Q-22 -21 -15 -21H9" fill="none" stroke="#fff4c1" stroke-linecap="round"/>
+  <rect x="-26" y="-13" width="52" height="28" rx="12" fill="#102736" stroke="#ffc565"/>
+  <path id="eyes" d="M-11 -3V5M11 -3V5" stroke="#a6ffe4" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M-6 20H6" stroke="#953f23" stroke-width="3" stroke-linecap="round"/>
+ </g>
+ <path id="front" d="M96 89A67 15 0 0 0 230 89" stroke="#aaffdf" fill="none" stroke-width="2.5"/>
+</g>
+<path d="M326 0V310" stroke="#406073"/>
+<text class="key" x="350" y="31">Height above equilibrium</text>
+<path d="M689 26H726" stroke="#ffbd62" stroke-width="3"/>
+<text class="key" x="735" y="31">Pod</text>
+<path d="M808 26H845" stroke="#79f3d4" stroke-width="3" stroke-dasharray="6 4"/>
+<text class="key" x="855" y="31">Target beat</text>
+<g stroke="#253d50" fill="none">
+ <path d="M403 89H1003M403 126H1003M403 200H1003M403 237H1003M403 70V248M503 70V248M703 70V248M903 70V248"/>
+ <path d="M403 163H1003" stroke="#577081"/>
+ <path d="M603 70V248M803 70V248M1003 70V248" stroke="#477273" stroke-dasharray="4 5"/>
+</g>
+<g text-anchor="end"><text x="391" y="94">Top</text><text x="391" y="168">0</text><text x="391" y="242">Low</text></g>
+<g id="ticks" text-anchor="middle"></g>
+<text x="703" y="294" text-anchor="middle">Time in original periods (T₀)</text>
+<path id="target" stroke="#79f3d4" stroke-width="4" fill="none" stroke-dasharray="7 6"/>
+<clipPath id="history"><rect id="window" x="403" y="75" width="0" height="180"/></clipPath>
+<path id="signal" clip-path="url(#history)" stroke="#ffbd62" stroke-width="2.7" fill="none" stroke-linejoin="round"/>
+<path id="guide" stroke="#ffda94" stroke-dasharray="4 5" fill="none" opacity=".65"/>
+<path id="cursor" stroke="#f9edd6" opacity=".45"/>
+<circle id="aim" r="7" fill="none" stroke="#79f3d4" stroke-width="2"/>
+<circle id="head" r="5.5" fill="#ffbd62" stroke="#0c1b29" stroke-width="2"/>
+<g id="marks" text-anchor="middle"></g>
+</svg>
+<div class="bar">
+ <div class="score" role="status"><span id="hits">0 / 3</span><span id="status"></span></div>
+ <div class="row"><button id="play">Pause</button><button id="retry">Retry</button><button id="reset">Source preset</button></div>
+</div>
+</section>
+<section class="tuner" aria-label="Tuning controls">
+ <div class="tune">
+  <div class="readout"><label for="dial" id="label">Spring stiffness</label><output id="value" for="dial">400 N/m</output></div>
+  <div class="track">
+   <button id="down" aria-label="Decrease by one step">−</button>
+   <input type="range" id="dial" min="100" max="2500" step="100" value="400" aria-describedby="goal">
+   <button id="up" aria-label="Increase by one step">+</button>
+  </div>
+ </div>
+ <div class="mission" id="goal">
+  <span class="small">Target</span>
+  <strong id="objective">Halve the period</strong>
+  <span id="given">Start at 400 N/m. Keep the same mass.</span>
+ </div>
+</section>
+<div class="links">
+ <details id="work">
+  <summary>Show the worked solution</summary>
+  <article>
+   <div id="springText">
+    <b>Spring challenge</b>
+    <p>A load oscillates freely up and down on a light spring of stiffness 400 N/m. Which replacement spring would give the same load half its original period?</p>
+    <p>The period T is the time for one complete bounce. For an ideal spring, T = 2π√(m/k). Keeping the mass m fixed gives T₁/T₀ = √(k₀/k₁).</p>
+    <p class="formula">½ = √(400 N/m ÷ k₁)<br>¼ = 400 N/m ÷ k₁<br><b>k₁ = 4 × 400 N/m = 1,600 N/m</b></p>
+    <p>Doubling stiffness gets only √2 times as many bounces. Quadrupling it fits two complete bounces into the original period.</p>
+   </div>
+   <div id="massText" hidden>
+    <b>Mass challenge</b>
+    <p>A 0.16 kg load oscillates freely up and down on a spring. What replacement mass will halve the frequency on that same spring?</p>
+    <p>Frequency f counts cycles per second. For an ideal spring, f = √(k/m)/(2π). Keeping stiffness k fixed gives f₁/f₀ = √(m₀/m₁).</p>
+    <p class="formula">½ = √(0.16 kg ÷ m₁)<br>¼ = 0.16 kg ÷ m₁<br><b>m₁ = 4 × 0.16 kg = 0.64 kg</b></p>
+    <p>At the original mass, the pod reaches the top twice per beat. The heavier load takes two original periods to make one bounce.</p>
+   </div>
+   <small>Independent calculation. The graph measures displacement from each setup’s own equilibrium. It assumes no damping. Each adjustment restarts at the top. Playback scales each target beat to the same screen duration.</small>
+  </article>
+ </details>
+ <a id="source" target="_blank" rel="noopener noreferrer">FIPI B86809 ↗</a>
+</div>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),dial=el('dial'),tau=2*Math.PI;
+const mint='#79f3d4',amber='#ffbd62';
+const modes=[
+ {id:'B86809',name:'Spring stiffness',unit:'N/m',min:100,max:2500,step:100,start:400,period:.5,
+  goal:'Halve the period',given:'Start at 400 N/m. Keep the same mass.'},
+ {id:'D2EF85',name:'Load mass',unit:'kg',min:.04,max:1,step:.04,start:.16,period:2,
+  goal:'Halve the frequency',given:'Start at 0.16 kg. Keep the same spring.'}
+];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let mode,ratio,beat,phase,last,checks,trace,frame;
+function attr(id,k,v){el(id).setAttribute(k,v)}
+function height(cycles){return 163-74*Math.cos(tau*cycles)}
+function point(t,r){return (403+200*t).toFixed(2)+' '+height(t*r).toFixed(2)}
+function path(r){
+ let d='M'+point(0,r);
+ for(let i=1;i<=600;i++)d+='L'+point(i/200,r);
+ return d;
+}
+// At beat n the pod must have made n cycles, within 1/16 of a cycle.
+function caught(n,r){return Math.abs(n*r-n)<=1/16}
+function render(){
+ const replay=phase==='replay',done=phase==='end',t=beat,x=403+200*t,y=height(t*ratio);
+ const hits=checks.filter(Boolean).length;
+ const good=hits===3;
+ const pulse=Math.max(0,1-(t-Math.floor(t))*4);
+ attr('pod','transform','translate(163 '+y+')');
+ let d='M163 24V28',step=(y-64)/7;
+ for(let j=0;j<7;j++){
+  const sy=28+j*step;
+  d+='C122 '+sy+' 204 '+(sy+step)+' 163 '+(sy+step);
+ }
+ d+='V'+(y-32);
+ attr('wire','d',d);attr('wireShadow','d',d);
+ attr('ring','opacity',.38+.62*pulse);attr('front','opacity',.4+.6*pulse);
+ attr('pulse','opacity',pulse);attr('pulse','rx',100-33*pulse);attr('pulse','ry',26-11*pulse);
+ attr('eyes','d',good?'M-16 3Q-11 -6 -6 3M6 3Q11 -6 16 3':'M-11 -3V5M11 -3V5');
+ attr('window','width',replay||done?601:t*200);
+ attr('guide','d','M209 '+y+'H326M403 '+y+'H'+x);
+ attr('cursor','d','M'+x+' 70V248');
+ for(const id of ['aim','head'])attr(id,'cx',x);
+ attr('aim','cy',height(t));attr('head','cy',y);
+}
+function message(){
+ const hits=checks.filter(Boolean).length,good=hits===3;
+ el('hits').textContent=hits+' / 3';
+ el('play').textContent=({live:'Pause',ready:'Start',paused:'Resume',end:'Run again',replay:'Skip replay'})[phase];
+ let s='Watch the amber pod against the dashed beat.';
+ if(phase==='ready')s='Start or change the slider to launch.';
+ else if(phase==='paused')s='Paused at '+(beat*mode.period).toFixed(2)+' T₀.';
+ else if(good)s=(phase==='replay'?'Replay · ':'In sync! ')+(mode===modes[0]?'Two bounces per original period.':'One bounce every two original periods.');
+ else if(checks.includes(false)){
+  if(Math.abs(ratio-2)<1e-6)s='Two bounces per beat. Try a heavier load.';
+  else s=(ratio<1?'Too slow':'Too fast')+' · '+ratio.toFixed(2)+' cycles per beat. Aim for 1.';
+ }else if(hits)s='On beat. Watch for drift.';
+ el('status').textContent=s;
+ let html='';
+ for(let i=1;i<=3;i++){
+  const ok=checks[i-1],color=ok===undefined?'#315062':ok?mint:amber;
+  html+='<g transform="translate('+(403+i*200)+' 58)"><circle r="12" fill="'+color+'"/><text class="number" style="fill:'+(ok===undefined?'white':'#101e2c')+'" y="5">'+(ok===undefined?i:ok?'✓':'×')+'</text></g>';
+ }
+ el('marks').innerHTML=html;
+}
+function animate(now){
+ const dt=Math.max(0,Math.min(.12,(now-last)/1000));last=now;
+ beat=Math.min(3,beat+dt/(phase==='replay'?.95:1.65));
+ if(phase==='live'){
+  while(checks.length<Math.floor(beat)){checks.push(caught(checks.length+1,ratio));message()}
+ }
+ if(beat===3){
+  if(phase==='live'&&checks.every(Boolean)&&!reduced){phase='replay';beat=0}
+  else phase='end';
+  message();
+ }
+ render();
+ if(phase!=='end')frame=requestAnimationFrame(animate);
+}
+function run(next){
+ cancelAnimationFrame(frame);phase=next;last=performance.now();
+ message();render();
+ if(phase==='live'||phase==='replay')frame=requestAnimationFrame(animate);
+}
+function launch(ready=false){
+ const v=Number(dial.value);
+ ratio=mode.period*Math.sqrt(mode===modes[0]?v/mode.start:mode.start/v);
+ beat=0;checks=[];trace=path(ratio);attr('signal','d',trace);
+ const label=v.toFixed(mode===modes[0]?0:2)+' '+mode.unit;
+ el('value').textContent=label;attr('dial','aria-valuetext',label);
+ el('down').disabled=v<=mode.min;el('up').disabled=v>=mode.max;
+ run(ready?'ready':'live');
+}
+function preset(i,initial=false){
+ mode=modes[i];el('work').open=false;
+ attr('spring','aria-pressed',i===0);attr('mass','aria-pressed',i===1);
+ el('springText').hidden=i!==0;el('massText').hidden=i!==1;
+ el('label').textContent=mode.name;el('objective').textContent=mode.goal;el('given').textContent=mode.given;
+ el('source').href='https://ege.fipi.ru/bank/index.php?proj=BA1F39653304A5B041B656915DC36B38&qid='+mode.id;
+ el('source').textContent='FIPI '+mode.id+' ↗';
+ dial.min=mode.min;dial.max=mode.max;dial.step=mode.step;dial.value=mode.start;
+ let html='';
+ for(let j=0;j<=6;j++)html+='<text class="number" x="'+(403+100*j)+'" y="266">'+(mode.period*j/2)+'</text>';
+ el('ticks').innerHTML=html;
+ launch(initial&&reduced);
+}
+el('spring').onclick=()=>preset(0);el('mass').onclick=()=>preset(1);
+el('play').onclick=()=>{
+ if(phase==='end')launch();
+ else if(phase==='replay'){beat=3;run('end')}
+ else run(phase==='live'?'paused':'live');
+};
+el('reset').onclick=()=>preset(modes.indexOf(mode));
+el('retry').onclick=()=>launch();
+el('down').onclick=()=>{dial.stepDown();launch()};
+el('up').onclick=()=>{dial.stepUp();launch()};
+dial.oninput=()=>launch();
+el('work').ontoggle=()=>{
+ if(el('work').open)el('work').scrollIntoView({block:'nearest'});
+};
+attr('target','d',path(1));preset(0,true);
+</script>
+</body>
+</html>

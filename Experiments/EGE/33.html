@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Last Flake · Heat 33</title>
+<style>
+:root{color-scheme:dark;--ink:#101e2c;--panel:#182e40;--line:#365065;--mint:#79f3d4;--amber:#ffbd62;--ivory:#fff4dd;--soft:#b6ccd7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--ivory);font:16px/1.38 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1140px;margin:auto;padding:16px 2vw}
+header,.row,nav,.controls,.pair,footer,.head{display:flex;align-items:center;gap:12px}
+header,.head,.pair,footer{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:32px;letter-spacing:-.045em}
+.tag,.label{color:var(--soft);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.tag{border-left:1px solid var(--line);padding-left:14px}
+button,a,input{cursor:pointer}
+button{background:#213e52;color:var(--ivory);border:1px solid #496378;border-radius:9px;min-height:40px;padding:9px 15px;font:600 15px "Segoe UI",sans-serif;white-space:nowrap}
+button:hover{background:#325672}button:active{transform:translateY(1px)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+nav{background:#0b1926;border:1px solid #294153;border-radius:12px;gap:3px;padding:4px}
+nav button{border-color:transparent;background:none;color:var(--soft);min-height:34px;padding:7px 16px}
+nav button[aria-pressed=true],#go{background:var(--mint);border-color:var(--mint);color:#092c2c}
+nav button[aria-pressed=true]:hover,#go:hover{background:#acffe8}
+#go{min-width:132px}
+.brief{margin:12px 0 14px;font-size:17px;color:var(--soft)}
+strong{color:var(--ivory)}
+.board,.controls,dialog{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.board{display:grid;grid-template-columns:60% 40%}
+#scene{width:100%;height:100%;display:block;background:#233d54;cursor:pointer}
+.panel{display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:18px 22px;border-left:1px solid var(--line)}
+#stage{color:var(--mint)}#trials{letter-spacing:.07em}
+.pair{align-items:baseline}
+.num{font-size:30px;font-weight:700;line-height:1.15;letter-spacing:-.03em}
+#temp,output{color:var(--amber)}#mass{color:#95e6ff}
+.track{height:8px;background:#0b1926;position:relative;margin-top:9px;border-radius:6px}
+.track i{display:block;border-radius:6px;height:100%;background:var(--amber)}
+#icebar{background:#95e6ff}
+#marker{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--mint);border-radius:2px}
+.feedback{border-top:1px solid var(--line);padding-top:12px;min-height:77px}
+#result{font-size:19px;font-weight:700;color:var(--mint)}
+#tip,#history,footer{color:var(--soft);font-size:14px}
+#tip{margin-top:3px}#history{font-size:13px;padding:8px 10px;border-radius:7px;background:#0e2131}
+.controls{padding:14px 18px;margin-top:12px;gap:18px}
+.knob{flex:1;min-width:150px}
+.knob button{min-width:34px;min-height:30px;padding:4px 9px;font-size:18px}
+.knob .row{gap:10px;margin-top:3px}
+output{font-size:21px;font-weight:700}
+input{width:100%;accent-color:var(--amber);margin:0}
+.actions{border-left:1px solid var(--line);padding-left:18px}
+footer{margin-top:14px;gap:20px}
+a{color:var(--mint);font-weight:600;text-underline-offset:3px;white-space:nowrap}
+footer p{flex:1}
+dialog{color:var(--ivory);max-width:570px;padding:24px;overflow:auto}
+dialog::backdrop{background:#061321c9}
+dialog p{margin:15px 0;color:#c7dce4}
+.math{background:#0d2030;padding:14px 16px;border-radius:10px;color:var(--mint);font-size:17px;line-height:1.7}
+[hidden]{display:none!important}
+@media(max-width:960px){.panel{gap:9px;padding:14px}.actions{padding-left:12px}.controls{gap:12px}.row{gap:8px}button{padding:8px 11px}.board{grid-template-columns:57% 43%}.tag{display:none}.brief{font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="row"><svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="12" fill="#183e43" stroke="#377070"/><path d="M19 23V10a4 4 0 0 0-8 0v13a7 7 0 1 0 8 0ZM24 12h8m-8 6h5" fill="none" stroke="#79f3d4" stroke-width="2.5" stroke-linecap="round"/><path d="M15 28V16" stroke="#ffbd62" stroke-width="3"/><circle cx="15" cy="29" r="4" fill="#ffbd62"/></svg>
+<h1>Last Flake</h1><span class="tag">33 &nbsp; Heat</span></div>
+<nav aria-label="Challenge"><button id="first" aria-pressed="true">1 · Set the heat</button><button id="second" aria-pressed="false">2 · Size the ice</button></nav>
+</header>
+<p class="brief"><strong>Float the duck.</strong> <span id="goal"></span></p>
+<section class="board" aria-label="Calorimeter">
+<svg id="scene" viewBox="0 0 640 360" role="img" aria-label="A toy duck rides an ice block into a glass tank. Click to release the block.">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#234367"/><stop offset=".44" stop-color="#ffb981"/><stop offset="1" stop-color="#775875"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#ffe3a4"/><stop offset="1" stop-color="#ffbd62" stop-opacity="0"/></radialGradient>
+<linearGradient id="water" x2="0" y2="1"><stop id="surface" stop-color="#6bf8ef"/><stop offset="1" stop-color="#1669a0"/></linearGradient>
+<linearGradient id="glass"><stop stop-color="#b9fffc" stop-opacity=".42"/><stop offset=".09" stop-color="#b9fff8" stop-opacity=".1"/><stop offset=".65" stop-color="#b9fffc" stop-opacity=".03"/><stop offset=".98" stop-color="#e1ffff" stop-opacity=".34"/></linearGradient>
+<linearGradient id="frost" x2=".6" y2="1"><stop stop-color="#f1ffff"/><stop offset=".52" stop-color="#92e3ff"/><stop offset="1" stop-color="#50a5ef"/></linearGradient>
+<linearGradient id="gold" x2=".2" y2="1"><stop stop-color="#fff492"/><stop offset=".52" stop-color="#ffc334"/><stop offset="1" stop-color="#e77b1d"/></linearGradient>
+<clipPath id="inside"><path d="M149 117H491V297Q491 318 470 318H170Q149 318 149 297Z"/></clipPath>
+<path id="fir" d="M0 0L-9 25H-5L-15 44H-9L-22 67H-3V77H3V67H22L9 44H15L5 25H9Z"/>
+<path id="spark" d="M0-10L2-2 8 0 2 2 0 10-2 2-8 0-2-2Z" fill="#fff5ba"/>
+</defs>
+<path fill="url(#sky)" d="M0 0H640V360H0Z"/>
+<circle cx="495" cy="100" r="155" fill="url(#glow)"/><circle cx="495" cy="100" r="44" fill="#fff2bf"/>
+<path d="M0 139L82 78 154 128 254 56 357 130 392 109 450 145 573 80 640 118V268H0Z" fill="#746f8b"/>
+<path d="M82 78L58 113 86 99 105 114 94 95 137 117ZM254 56L162 124 219 101 231 111 251 85 292 113 288 96 330 112ZM573 80L498 120 557 104 545 125 579 97 610 111Z" fill="#fff2d9"/>
+<path d="M0 104L116 166 180 144 320 207 409 143 509 179 640 106V300H0Z" fill="#385675"/>
+<path d="M0 169Q152 236 294 198T640 166V320H0Z" fill="#7994ab"/>
+<g fill="#1c4258"><use href="#fir" transform="translate(9 85) scale(2.4)"/><use href="#fir" transform="translate(66 124) scale(1.6)"/><use href="#fir" transform="translate(111 161)"/><use href="#fir" transform="translate(587 129) scale(1.9)"/><use href="#fir" transform="translate(636 82) scale(2.6)"/><use href="#fir" transform="translate(533 151) scale(1.25)"/></g>
+<path d="M0 236L93 221 205 267 505 249 640 200V297H0Z" fill="#d0e5ed"/>
+<path d="M0 256L167 276 416 273 640 218V300H0Z" fill="#8daec3"/>
+<path fill="#1a3447" d="M0 286H640V360H0Z"/><path d="M0 287H640M0 321H640M65 287L10 360M550 287L610 360" stroke="#3d5e6e" stroke-width="2"/>
+<ellipse cx="320" cy="337" rx="249" ry="16" fill="#091827" opacity=".65"/>
+<rect x="122" y="311" width="396" height="32" rx="13" fill="#102636" stroke="#527789" stroke-width="3"/>
+<rect x="136" y="322" width="368" height="6" rx="3" fill="#6cd6da"/>
+<path d="M149 117H491V297Q491 318 470 318H170Q149 318 149 297Z" fill="#08273c" opacity=".63"/>
+<path d="M140 117H500" stroke="#b7ecff" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+<g clip-path="url(#inside)">
+<path id="liquid" fill="url(#water)" opacity=".91"/>
+<path id="crest" fill="none" stroke="#deffff" stroke-width="3"/>
+</g>
+<g id="block">
+<rect x="-42" width="84" height="84" rx="13" fill="url(#frost)" stroke="#dbffff" stroke-width="3"/>
+<path d="M-39 38L-11 4H15L-38 66ZM-15 81L38 19V34L-4 81Z" fill="#eaffff" opacity=".52"/>
+<path d="M-32 15L-23 9H21M34 45V65L25 76H-14" stroke="#fff" fill="none" stroke-width="4" stroke-linecap="round" opacity=".72"/>
+<g fill="none" stroke="#3286bc" stroke-width="2" opacity=".75"><circle cx="14" cy="47" r="5"/><circle cx="24" cy="34" r="2"/><circle cx="-22" cy="58" r="3"/></g>
+</g>
+<g id="duck">
+<path d="M-36-22Q-25-16-11-22Q-18-42 0-49Q18-55 24-40Q28-30 18-24Q31-15 23-6Q15 3-8 0Q-34-1-36-22Z" fill="url(#gold)" stroke="#924618" stroke-width="2"/>
+<path d="M20-36Q27-33 36-34Q35-26 21-27Z" fill="#ff7433" stroke="#9d421e" stroke-width="1.6"/>
+<path d="M-24-17Q-10-23 2-15Q-5-3-19-10Z" fill="#f39b21"/>
+<circle cx="12" cy="-39" r="3.7" fill="#122436"/><circle cx="13" cy="-40" r="1.2" fill="white"/>
+<path d="M-9-39Q-5-47 3-46" fill="none" stroke="#fff5b6" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g id="splash" fill="none" stroke="#d4ffff" stroke-width="4" stroke-linecap="round"><path d="M-61-6l-10-13m13-9-4-15M58-7l17-21m-16-1 2-9"/><ellipse rx="105" ry="6"/></g>
+<path d="M149 117V297Q149 318 170 318H470Q491 318 491 297V117" fill="url(#glass)" stroke="#cefbff" stroke-width="4"/>
+<path d="M161 132V284M479 128V190" stroke="white" opacity=".52" stroke-width="5" stroke-linecap="round"/>
+<path d="M480 154h-23m23 16h-12m12 16h-23m23 16h-12m12 16h-23m23 16h-12m12 16h-23m23 16h-12m12 16h-23" stroke="#eeffff" stroke-width="2"/>
+<g id="stars"><use href="#spark" x="-63" y="-33"/><use href="#spark" x="61" y="-61"/><use href="#spark" x="79" y="-22"/></g>
+<g font-size="15" font-weight="600" fill="#fff4dd" text-anchor="middle">
+<rect x="15" y="16" width="187" height="36" rx="9" fill="#102638" opacity=".94"/><text id="waterTag" x="108" y="39"></text>
+<rect x="461" y="16" width="164" height="36" rx="9" fill="#102638" opacity=".94"/><text id="iceTag" x="543" y="39"></text>
+<rect x="230" y="307" width="180" height="33" rx="8" fill="#0e2030" stroke="#54768a"/><text id="target" x="320" y="329" fill="#79f3d4"></text>
+</g>
+</svg>
+<div class="panel">
+<div class="head label"><span id="stage">Ready</span><span id="trials"></span></div>
+<div><div class="pair"><span>Water temperature</span><span class="num" id="temp"></span></div>
+<div class="track"><i id="heatbar"></i><b id="marker"></b></div></div>
+<div><div class="pair"><span>Ice remaining</span><span class="num" id="mass"></span></div>
+<div class="track"><i id="icebar"></i></div></div>
+<div class="feedback" role="status"><div id="result"></div><p id="tip"></p></div>
+<div id="history"></div>
+</div>
+</section>
+<section class="controls" aria-label="Experiment controls">
+<div class="knob">
+<div class="pair"><label for="setting" id="caption"></label><output for="setting" id="value"></output></div>
+<div class="row"><button id="minus" aria-label="Decrease by one">−</button><input type="range" id="setting" min="5" max="80" step="1" value="24"><button id="plus" aria-label="Increase by one">+</button></div>
+</div>
+<div class="row actions"><button id="go">Drop ice</button><button id="retry">Retry</button><button id="solve">Worked solution</button></div>
+</section>
+<footer>
+<p id="question"></p>
+<a id="source0" target="_blank" rel="noopener noreferrer" href="https://ege.fipi.ru/bank/index.php?proj=BA1F39653304A5B041B656915DC36B38&amp;qid=C07219">FIPI C07219 ↗</a>
+<a id="source1" hidden target="_blank" rel="noopener noreferrer" href="https://ege.fipi.ru/bank/index.php?proj=BA1F39653304A5B041B656915DC36B38&amp;qid=2C5924">FIPI 2C5924 ↗</a>
+</footer>
+</main>
+<dialog id="solution" aria-labelledby="title">
+<div class="head"><h2 id="title">Worked solution</h2><button id="close">Close</button></div>
+<p id="problem"></p>
+<p>Use c = 4.2 J/(g·°C) for water and L = 330 J/g for melting ice. The insulated cup and toy absorb no heat.</p>
+<div id="answer0">
+<p>At 0 °C, the water can give up heat by cooling. If the last ice just melts, all that heat goes into the phase change.</p>
+<div class="math">250 × 4.2 × (T − 0) = 140 × 330<br>T = 46,200 / 1,050 = <strong>44 °C</strong></div>
+<p>Colder starting water would also end at 0 °C, but some ice would survive. Warmer water would melt it all and finish above zero.</p>
+</div>
+<div id="answer1">
+<p>The warm water cools by 40 °C. Each gram of ice needs 330 J to melt and another 21 J to warm from 0 to 5 °C.</p>
+<div class="math">351 × 4.2 × (45 − 5) = m × (330 + 4.2 × 5)<br>m = 58,968 / 351 = <strong>168 g</strong></div>
+<p>Ignoring the warming of the meltwater would make you add too much ice.</p>
+</div>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const put=(id,s)=>$(id).textContent=s;
+const set=(id,key,s)=>$(id).setAttribute(key,s);
+const transform=(id,x,y,extra='')=>set(id,'transform','translate('+x+' '+y+') '+extra);
+const modes=[
+ {water:250,target:0,start:24,min:5,max:80,unit:' °C',label:'Starting water temperature',
+ goal:'Melt all the ice and finish at exactly 0 °C. Set the water temperature, then drop the ice.',
+ question:'A 140 g block of ice at 0 °C melts completely in 250 g of water. The mixture settles at 0 °C. How warm was the water initially? Ignore heat exchange with the cup and surroundings.'},
+ {water:351,target:5,start:100,min:40,max:240,unit:' g',label:'Ice mass',
+ goal:'The water now starts at 45 °C. Choose enough ice to finish at exactly 5 °C.',
+ question:'A calorimeter and its 351 g of water start at 45 °C. Adding ice at 0 °C brings both to 5 °C. What mass of ice was added? Ignore the cup’s heat capacity and assume perfect insulation.'}
+];
+const slider=$('setting'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const c=4.2,L=330;
+let mode,index,run,phase,frame=0,started=0;
+const records=modes.map(()=>({count:0,last:'',won:false}));
+function balance(w,t,i,target){
+ const energy=w*c*t,latent=i*L;
+ const left=Math.max(0,(latent-energy)/L);
+ const final=Math.max(0,(energy-latent)/(c*(w+i)));
+ return {w,t,i,left,final,heat:w*c*(t-final),win:left<1e-8&&Math.abs(final-target)<1e-8};
+}
+function fmt(n,d=2){return String(+n.toFixed(d))}
+function paint(fall,fraction,swim=0){
+ const {w,t,i,heat}=run,q=fraction*heat;
+ const left=Math.max(0,i-q/L),temp=Math.max(0,t-q/(w*c));
+ const rise=Math.min(1,Math.max(0,(fall-.6)/.4)),y=318-.264*(w+i*rise);
+ const size=left<1e-7?0:Math.cbrt(left/140);
+ const top=63+(y-8.4*size-63)*fall;
+ const wave=Math.sin(Math.PI*rise)*6+Math.sin(fraction*6*Math.PI)*3*(1-fraction);
+ const path='M148 '+y+' q43 '+(-wave)+' 86 0t86 0t86 0t86 0';
+ set('liquid','d',path+'V320H148Z');set('crest','d',path);
+ set('surface','stop-color','hsl('+(182-151*Math.min(temp/60,1))+' 85% 68%)');
+ transform('block',320,top,'scale('+size+')');
+ const x=320+66*swim,dy=top+3+wave-10*Math.sin(Math.PI*swim);
+ transform('duck',x,dy,'rotate('+(wave*2-12*Math.sin(Math.PI*swim))+')');
+ transform('splash',320,y,'scale('+(0.7+rise/2)+')');
+ set('splash','opacity',Math.sin(rise*Math.PI));
+ transform('stars',x,dy);set('stars','opacity',run.win&&fraction===1?1:0);
+ put('temp',fmt(temp)+' °C');put('mass',fmt(left,1)+' g');
+ $('heatbar').style.width=(temp/80*100)+'%';
+ $('icebar').style.width=(left/240*100)+'%';
+}
+function report(stage,title,tip){
+ put('stage',stage);put('result',title);put('tip',tip);
+}
+function record(){
+ const r=records[index];
+ put('trials','Drops · '+r.count);put('history',r.last||'Your last drop will appear here.');
+ ['first','second'].forEach((id,j)=>put(id,(j?'2 · Size the ice':'1 · Set the heat')+(records[j].won?' ✓':'')));
+}
+function ready(){
+ cancelAnimationFrame(frame);
+ phase='ready';
+ const value=+slider.value;
+ run=balance(mode.water,index?45:value,index?value:140,mode.target);
+ put('value',value+mode.unit);slider.setAttribute('aria-valuetext',value+mode.unit);
+ put('waterTag',run.w+' g water · '+run.t+' °C');put('iceTag',run.i+' g ice · 0 °C');
+ $('minus').disabled=value===mode.min;$('plus').disabled=value===mode.max;
+ put('go','Drop ice');
+ report('Ready','On the launch pad',index?'Adjust the size of the ice block. More ice takes more heat to melt.':'Choose a starting temperature. Watch both gauges as the block melts.');
+ paint(0,0);record();
+}
+function choose(j){
+ index=j;mode=modes[j];
+ ['first','second'].forEach((id,k)=>{
+ set(id,'aria-pressed',String(k===j));$('source'+k).hidden=$('answer'+k).hidden=k!==j;
+ });
+ for(const id of ['question','problem'])put(id,mode.question);
+ put('goal',mode.goal);put('caption',mode.label);put('target','Target · '+mode.target+' °C · 0 g ice');
+ $('marker').style.left=mode.target/80*100+'%';
+ slider.min=mode.min;slider.max=mode.max;slider.value=mode.start;
+ ready();
+}
+function finish(){
+ phase='done';paint(1,1,run.left<1e-8?1:0);
+ const {left,final,win}=run;
+ put('go',win?(index?'Play first':'Size the ice'):'Drop again');
+ if(win)report('Balanced','Perfect landing!',index?'The ice melted and its water warmed to 5 °C. Both steps took heat.':'The last ice melted at 0 °C. Try sizing the ice for warmer water.');
+ else if(left>1e-8)report('Equilibrium','Still on ice',index?'Ice survived at 0 °C. Use a smaller block to leave heat for warming.':'The water reached 0 °C too soon. Start warmer to melt the remaining '+fmt(left,1)+' g.');
+ else if(final>mode.target)report('Equilibrium','Too warm by '+fmt(final-mode.target)+' °C',index?'The duck is afloat. Increase the ice mass to absorb more heat.':'All the ice melted with heat to spare. Lower the starting temperature.');
+ else report('Equilibrium','Too cold by '+fmt(mode.target-final)+' °C','The ice melted, but cooled the water too far. Try a smaller block.');
+}
+function complete(){
+ const r=records[index];r.count++;r.won ||= run.win;
+ r.last='Last · '+slider.value+mode.unit+' → '+fmt(run.final)+' °C / '+fmt(run.left,1)+' g ice';
+ record();
+ if(run.win&&!reduced){
+ phase='replay';started=performance.now();
+ put('go','Skip replay');
+ report('Replay · Balanced','Perfect landing!',index?'Watch the heat split between melting ice and warming meltwater.':'Watch both gauges reach zero together.');
+ frame=requestAnimationFrame(tick);
+ }else finish();
+}
+function tick(now){
+ const replay=phase==='replay',elapsed=Math.max(0,now-started);
+ const drop=replay?250:420,melt=replay?1200:1650;
+ const p=Math.min(1,elapsed/drop),f=Math.min(1,Math.max(0,(elapsed-drop)/melt));
+ const s=Math.min(1,Math.max(0,(elapsed-drop-melt)/360));
+ paint(p*p,f,run.left<1e-8?s:0);
+ if(p===1){
+ const heat=f*run.heat,latent=Math.min(heat,L*run.i);
+ put('stage',replay?'Replay · Balanced':heat<=L*run.i?'Melting':'Warming meltwater');
+ put('tip',fmt(latent/1000,3)+' kJ to melt ice · '+fmt((heat-latent)/1000,3)+' kJ to warm meltwater');
+ }
+ if(s===1){if(replay)finish();else complete()}
+ else frame=requestAnimationFrame(tick);
+}
+function play(){
+ cancelAnimationFrame(frame);
+ if(phase==='replay'){finish();return}
+ if(phase==='live'){complete();return}
+ if(phase==='done'&&run.win){choose(1-index);return}
+ phase='live';started=performance.now();
+ report('Dropping','Heat transferred','Watch the ice shrink as the water cools.');
+ put('go','Skip drop');paint(0,0);
+ if(reduced)complete();else frame=requestAnimationFrame(tick);
+}
+$('first').onclick=()=>choose(0);$('second').onclick=()=>choose(1);
+$('go').onclick=play;$('scene').onclick=()=>{if(phase==='ready'||phase==='done'&&!run.win)play()};
+slider.oninput=ready;
+$('minus').onclick=()=>{slider.stepDown();ready()};$('plus').onclick=()=>{slider.stepUp();ready()};
+$('retry').onclick=()=>{if(phase==='ready')slider.value=mode.start;ready()};
+$('solve').onclick=()=>$('solution').showModal();$('close').onclick=()=>$('solution').close();
+choose(0);
+</script>
+</body>
+</html>

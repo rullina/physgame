@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Pressure Lock · Thermal physics</title>
+<style>
+:root{color-scheme:dark;--navy:#101e2c;--deep:#0b1926;--panel:#162a3b;--line:#344b5b;--mint:#7ee9c8;--amber:#ffc16a;--ink:#fff3db;--dim:#b0c5d1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:var(--ink);font:15px/1.35 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1160px;margin:auto;padding:16px 20px;display:grid;gap:12px}
+header,.row,.head,.mode,.goal,.source,.brand,.metric,.legend{display:flex;align-items:center}
+header,.row,.head,.source{justify-content:space-between;gap:12px}
+.brand{gap:14px}
+h1,h2,p{margin:0}
+h1{font-size:27px;font-weight:680;letter-spacing:-.85px;line-height:1.1}
+h2{font-size:16px;font-weight:650}
+small,.tag{font-size:11px;letter-spacing:1.45px;text-transform:uppercase;font-weight:700;color:var(--dim)}
+.brand small{color:var(--mint)}
+button,a{font:inherit;font-size:14px;font-weight:600}
+button{cursor:pointer;border-radius:8px;border:1px solid var(--line);padding:9px 15px;color:var(--ink);background:#1c3346}
+button:hover:enabled{border-color:var(--mint);color:var(--mint)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+button:disabled{color:#99adba;cursor:default}
+.mode{gap:3px;background:var(--deep);padding:3px;border:1px solid var(--line);border-radius:10px}
+.mode button{background:none;color:var(--dim);border:1px solid transparent;padding:7px 14px;border-radius:7px}
+.mode button[aria-pressed=true],.mode button[aria-pressed=true]:hover{background:var(--mint);color:var(--deep)}
+.goal,.panel,.paper{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.goal{padding:14px 18px;gap:15px;background:linear-gradient(110deg,#21394b,#172a3b)}
+.seal{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid #82684a;display:grid;place-items:center;background:#352f2a;color:var(--amber)}
+#shackle{transform-origin:11px 14px;transition:transform .25s}
+.won #shackle{transform:translate(-3px,-4px) rotate(-25deg)}
+.won .seal{color:var(--mint);background:#143a39;border-color:var(--mint)}
+.brief{flex:1}
+#objective{font-size:17px;line-height:1.25;margin-bottom:4px}
+#instruction,.muted{font-size:14px;color:var(--dim)}
+.metric{display:block;min-width:165px;border-left:1px solid #40596b;padding-left:17px}
+.metric small{display:flex;align-items:center;gap:7px;letter-spacing:1.1px}
+.metric small::before{content:"";display:inline-grid;place-items:center;width:12px;height:12px;border:1px solid var(--amber);border-radius:50%}
+.metric.hit small::before{content:"✓";color:var(--deep);background:var(--mint);border-color:var(--mint);font-size:10px}
+.metric b{font-size:24px;letter-spacing:-.7px;font-weight:600}
+.metric span{color:var(--amber);font-size:14px;font-weight:600;margin-left:6px}
+.hit b,.hit span{color:var(--mint)}
+.instruments{display:grid;grid-template-columns:1.08fr 1fr;gap:12px}
+.panel{padding:12px 17px 14px;min-width:0;display:flex;flex-direction:column}
+.head{min-height:31px}
+.minor{padding:5px 9px;font-size:12px;background:var(--navy);color:var(--dim)}
+#chamber{width:100%;display:block;height:clamp(156px,17vw,194px);cursor:ew-resize;touch-action:none;user-select:none}
+svg text{font-family:inherit;fill:var(--dim);font-size:14px}
+#piston:hover #grip{fill:#ffdc98}
+#dial{background:var(--deep);border-radius:10px;padding:11px 14px;margin-top:auto}
+.control{display:grid;grid-template-columns:100px 1fr 68px;align-items:center;gap:12px;min-height:40px}
+.control+.control{border-top:1px solid #253947}
+label{font-size:14px;font-weight:550}
+output{color:var(--amber);font-weight:650;font-size:17px;text-align:right}
+#tempOut{color:var(--mint)}
+input{margin:0;accent-color:var(--amber);width:100%;height:24px;cursor:ew-resize;min-width:50px}
+#temp{accent-color:var(--mint)}
+input:disabled{cursor:default;opacity:.55}
+.legend{gap:6px;color:var(--dim);font-size:12px}
+.legend::before{content:"";border-top:2px dashed var(--amber);width:22px}
+#plot{width:100%;height:clamp(213px,22vw,254px);display:block}
+#plot text{font-size:14px}
+#plot .axis{font-weight:600;fill:var(--ink)}
+.note{border-top:1px solid var(--line);padding-top:9px;margin-top:auto;min-height:50px;font-size:14px}
+#status{color:var(--mint);font-weight:600}
+.note button{white-space:nowrap}
+.paper{background:#132535}
+.source{padding:13px 17px}
+.source p{font-size:14px;margin-top:5px}
+a{color:var(--mint);text-underline-offset:3px}
+.source small{margin-left:12px;letter-spacing:1px}
+#explain{white-space:nowrap;color:var(--amber);border-color:#826549;background:#302e2a}
+#solution{padding:15px 18px;border-top:1px solid var(--line);background:#0e1d29}
+#solution p{margin-top:6px;line-height:1.5}
+#solution article{display:grid;grid-template-columns:1fr 245px;gap:20px;align-items:center}
+.compare{border-left:1px solid var(--line);padding-left:16px}
+.compare b{display:block;font-weight:500;font-size:13px;margin-top:10px}
+.compare i{display:block;height:10px;margin-top:5px;border-radius:2px;background:var(--amber)}
+.compare i:last-child{background:var(--mint)}
+@media(max-width:820px){#solution article{grid-template-columns:1fr}.compare{width:250px}}
+#solution strong{color:var(--mint)}
+#solution h2{color:var(--amber)}
+footer{font-size:13px;color:var(--dim);text-align:center}
+@media(max-width:980px){main{padding:12px;gap:10px}.metric{min-width:140px;padding-left:12px}.metric b{font-size:21px}.goal{gap:11px;padding:12px}.panel{padding:11px}.control{grid-template-columns:90px 1fr 60px;gap:6px}#objective{font-size:16px}}
+@media(max-width:820px){.instruments{grid-template-columns:1fr}.goal,header,.source{flex-wrap:wrap}.brief{min-width:65%}.metric{flex:1}#chamber{height:190px}#plot{height:245px}}
+@media(max-width:500px){main{padding:8px}.mode button,button{padding:7px 9px}.source small{display:block;margin:6px 0 0}.metric{min-width:126px}.row{gap:6px}.panel{padding:10px}#chamber{height:150px}.control{grid-template-columns:82px 1fr 62px}#dial{padding:5px 8px}.legend{font-size:11px}}
+@media(min-width:821px) and (max-height:720px){main{padding-block:12px;gap:10px}.goal,.source{padding-block:11px}#plot{height:236px}#chamber{height:179px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">
+<svg aria-hidden="true" viewBox="0 0 48 48" width="45" height="45" fill="none" stroke="#7ee9c8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M7 11h34M7 37h34M9 11v26M26 24h17"/><path stroke="#ffc16a" stroke-width="5" d="M26 16v16"/>
+<path stroke-width="4" d="M16 19h.1M20 24h.1M15 29h.1"/></svg>
+<div><small>18 &nbsp; / &nbsp; Thermal physics</small><h1>Pressure Lock</h1></div></div>
+<div class="row"><div role="group" aria-label="Source problem" class="mode">
+<button id="he" aria-pressed="true">01 &nbsp; Helium</button><button id="h2" aria-pressed="false">02 &nbsp; Hydrogen</button>
+</div><button id="retry">↺ &nbsp;Retry</button></div>
+</header>
+<section class="goal" id="goal" aria-label="Lock conditions">
+<div class="seal"><svg aria-hidden="true" viewBox="0 0 32 32" width="30" height="30" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round">
+<path id="shackle" d="M10 14V9a6 6 0 0 1 12 0v5"/><rect x="6" y="14" width="20" height="14" rx="3" fill="currentColor"/><path stroke="#101e2c" d="M16 19v4"/></svg></div>
+<div class="brief"><h2 id="objective"></h2><p id="instruction"></p></div>
+<div class="metric" id="condition"><small id="condTitle"></small><b id="condNow"></b><span id="condTarget"></span></div>
+<div class="metric" id="pressure"><small>Pressure · kPa</small><b id="pressureNow"></b><span id="pressureTarget"></span></div>
+</section>
+<div class="instruments">
+<section class="panel" aria-label="Piston controls">
+<div class="head"><h2 id="chamberName">Sealed chamber</h2><button class="minor" id="motion">Pause particles</button></div>
+<svg id="chamber" viewBox="0 0 510 195" role="img" aria-label="Sealed cylinder. Move the gold piston with the volume slider.">
+<defs>
+<linearGradient id="rail" x2="0" y2="1">
+<stop stop-color="#c4d1d5"/><stop offset=".21" stop-color="#758b9b"/><stop offset=".5" stop-color="#526a7d"/><stop offset="1" stop-color="#253c50"/></linearGradient>
+<linearGradient id="steel" x2="0" y2="1">
+<stop stop-color="#637f92"/><stop offset=".27" stop-color="#c5d3d6"/><stop offset=".48" stop-color="#a3b5be"/><stop offset=".86" stop-color="#445f74"/><stop offset="1" stop-color="#263d50"/></linearGradient>
+<linearGradient id="glass" x2="0" y2="1"><stop stop-color="#0b1c29"/><stop offset=".47" stop-color="#15434d"/><stop offset="1" stop-color="#0b1c29"/></linearGradient>
+<pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V10" stroke="#223744" stroke-width="3"/></pattern>
+<g id="bolt"><circle r="5" fill="#142636" stroke="#8a9ead"/><path d="M-2.6 1.5l5.2-3" stroke="#90a9b8" stroke-width="1.6"/></g>
+<clipPath id="inside"><rect x="36" y="49" width="412" height="112"/></clipPath>
+</defs>
+<g id="ruler"></g>
+<path d="M44 162v15H23v6h67v-6H72v-15M399 162v15h-19v6h67v-6h-20v-15" fill="#50697d"/>
+<rect x="21" y="43" width="438" height="123" fill="#0b1723"/>
+<rect x="21" y="43" width="438" height="123" fill="url(#hatch)"/>
+<rect id="gas" x="36" y="49" height="112" width="390" fill="url(#glass)"/>
+<g id="particles" clip-path="url(#inside)"></g>
+<path d="M36 51H438M36 159H438" stroke="#9ad4d3" stroke-opacity=".16" stroke-width="3"/>
+<g fill="url(#rail)" stroke="#0c1a26" stroke-width="1.4">
+<rect x="16" y="36" width="452" height="13" rx="3"/><rect x="16" y="161" width="452" height="13" rx="3"/>
+<rect x="13" y="34" width="23" height="142" rx="5"/><rect x="454" y="34" width="17" height="142" rx="5"/></g>
+<use href="#bolt" x="24.5" y="46"/><use href="#bolt" x="24.5" y="164"/><use href="#bolt" x="462.5" y="46"/><use href="#bolt" x="462.5" y="164"/>
+<rect x="450" y="85" width="25" height="40" rx="4" fill="#405869" stroke="#0c1a26" stroke-width="2"/>
+<rect id="rod" x="442" y="94" width="53" height="22" rx="3" fill="url(#steel)" stroke="#101e2c"/>
+<rect x="489" y="83" width="11" height="44" rx="3" fill="url(#rail)"/>
+<g id="piston" transform="translate(426 0)">
+<path d="M0 34l-6-9h12Z" fill="#ffc16a"/>
+<rect x="0" y="48" width="27" height="114" rx="3" fill="#ae6626" stroke="#142735" stroke-width="1.5"/>
+<rect id="grip" x="1" y="51" width="22" height="108" rx="2" fill="#ffc16a"/>
+<path d="M6 53v104M18 53v104" stroke="#f19c46" stroke-width="2"/>
+<rect x="-10" y="84" width="45" height="42" rx="9" fill="#ffc16a" stroke="#35281e" stroke-width="2"/>
+<path d="M-2 105h28m-21-7-7 7 7 7m14-14 7 7-7 7" fill="none" stroke="#35281e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>
+<div id="dial">
+<div class="control"><label for="vol">Volume</label><input id="vol" type="range" min="0.8" max="6" value="6" step="0.1"><output id="volOut" for="vol">6.0 L</output></div>
+<div class="control"><label for="temp" id="tempLabel">Thermostat</label><input id="temp" type="range" min="60" max="300" value="300" step="5"><output id="tempOut" for="temp">300 K</output></div>
+</div>
+</section>
+<section class="panel" aria-label="Pressure and volume">
+<div class="head"><h2>Pressure vs. volume</h2><span class="legend">Target pressure</span></div>
+<svg id="plot" viewBox="0 0 456 252" role="img" aria-label="Your pressure and volume history">
+<g id="grid"></g>
+<text x="12" y="14" class="axis">Pressure (kPa)</text><text x="442" y="247" text-anchor="end" class="axis">Volume (L)</text>
+<path id="target" stroke="#ffc16a" stroke-width="2" stroke-dasharray="6 5"/>
+<path id="projection" stroke="#7ee9c8" stroke-dasharray="3 4" fill="none" opacity=".7"/>
+<path id="trace" stroke="#7ee9c8" stroke-width="3" stroke-linejoin="round" fill="none"/>
+<circle id="origin" stroke="#fff3db" fill="#142638" r="4.8" stroke-width="2"/>
+<g id="dot"><circle r="12" fill="#7ee9c8" fill-opacity=".17"/><circle r="6" fill="#7ee9c8" stroke="#101e2c" stroke-width="2"/></g>
+<g id="ghost" visibility="hidden"><circle r="8" stroke="#101e2c" stroke-width="2" fill="#fff3db"/><circle r="3.5" fill="#101e2c"/></g>
+</svg>
+<div class="row note"><p id="status" role="status"></p><button id="replay" class="minor" disabled>Replay path</button></div>
+</section>
+</div>
+<section class="paper">
+<div class="source">
+<div><a href="https://ege.fipi.ru/bank/index.php?proj=BA1F39653304A5B041B656915DC36B38&amp;qid=4D0A9D" id="source" target="_blank" rel="noopener noreferrer">FIPI 4D0A9D ↗</a><small>Source problem · English adaptation</small><p id="question"></p></div>
+<button id="explain" aria-controls="solution" aria-expanded="false">Show solution</button>
+</div>
+<div id="solution" hidden><h2>Worked solution · independent calculation</h2><article><div id="steps"></div><div class="compare">
+<small id="comparison"></small>
+<b id="before"></b><i></i><b id="after"></b><i id="bar"></i>
+</div></article></div>
+</section>
+<footer>Simulation settings &nbsp;·&nbsp; 6.0 L &nbsp; / &nbsp; 100 kPa &nbsp; / &nbsp; 300 K &nbsp;·&nbsp; Fixed amount of ideal gas. The exam gives ratios only.</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const cases=[
+ {id:'4D0A9D',name:'Helium',goal:200,
+ title:'Reach 6× the starting number density and 2× the pressure.',
+ hint:'Drag the gold piston left. Use the thermostat to fine-tune pressure.',
+ question:'A piston compresses helium. The number of atoms per unit volume rises sixfold and the pressure doubles. By what factor does the mean thermal energy per atom fall?',
+ steps:'<p><b>1. Separate crowding from motion.</b> Let c = N/V be the number of atoms per unit volume (m⁻³). For an ideal gas, p = c k<sub>B</sub>T, where k<sub>B</sub> is the Boltzmann constant. The mean kinetic energy of a helium atom is E = 3k<sub>B</sub>T/2 = 3p/(2c), in joules (Pa · m³).</p><p><b>2. Compare the two states.</b> E₂/E₁ = (p₂/p₁) ÷ (c₂/c₁) = 2 ÷ 6 = 1/3. <strong>Mean energy falls by a factor of 3.</strong> Each square centimetre of wall receives more hits per second, even though the atoms move more slowly on average.</p><p><b>In this chamber</b>, 6.0 L ÷ 6 = 1.0 L. With p₂ = 200 kPa, T₂ = 300 K × 2/6 = 100 K. Try cooling first on the next run. The curve changes, but the same pressure and density still give 100 K.</p>'},
+ {id:'A11EAF',name:'Hydrogen',goal:500,
+ title:'Raise the pressure to 5× its starting value.',
+ hint:'Drag the gold piston. The thermostat holds the gas at 300 K.',
+ question:'A fixed mass of dilute hydrogen is compressed at constant temperature until its pressure is five times as high. By what factor has its volume decreased?',
+ steps:'<p><b>1. Hold temperature fixed.</b> The ideal gas law gives pV = Nk<sub>B</sub>T, where k<sub>B</sub> is the Boltzmann constant. The particle count N and absolute temperature T stay constant, so p₁V₁ = p₂V₂.</p><p><b>2. Compare the two states.</b> V₂/V₁ = p₁/p₂ = 1/5. <strong>Volume falls by a factor of 5.</strong> Each square centimetre of wall receives more hits per second, with the same mean translational energy per molecule.</p><p><b>In this chamber</b>, p₁V₁ = 100 kPa × 6.0 L = 600 kPa · L. At 500 kPa, V₂ = 600 kPa · L ÷ 500 kPa = 1.2 L.</p>'}
+];
+function svg(tag,attrs,parent,value){
+ const elem=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const key in attrs) elem.setAttribute(key,attrs[key]);
+ if(value!=null)elem.textContent=value;
+ parent.appendChild(elem);return elem;
+}
+const x=v=>49+63.5*v, y=p=>207-.225*p, face=v=>36+65*v;
+const grid=$('grid'),ruler=$('ruler');
+for(let i=0;i<=6;i++){
+ svg('path',{d:'M'+x(i)+' 27V207',stroke:i?'#30495b':'#77909f'},grid);
+ svg('text',{x:x(i),y:225,'text-anchor':'middle'},grid,i);
+ svg('text',{x:face(i),y:16,'text-anchor':'middle'},ruler,i);
+}
+svg('text',{x:459,y:16},ruler,'L');
+for(let i=0;i<=60;i++){
+ svg('path',{d:'M'+face(i/10)+' 33v-'+(i%10===0?11:i%5===0?8:4),stroke:'#7993a4'},ruler);
+}
+for(let i=0;i<=800;i+=100){
+ svg('path',{d:'M49 '+y(i)+'H430',stroke:i?'#30495b':'#77909f'},grid);
+ svg('text',{x:39,y:y(i)+4.5,'text-anchor':'end'},grid,i);
+}
+$('origin').setAttribute('cx',x(6));$('origin').setAttribute('cy',y(100));
+let mode=0,v=6,t=300,path=[],success=false,record=null,drag=null;
+let paused=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const particles=Array.from({length:40},(_,i)=>{
+ const g=svg('g',{},$('particles'));
+ svg('circle',{r:3.5,fill:'#86efd2'},g);
+ const pair=svg('circle',{r:3.5,cx:5.3,fill:'#b5e3ff'},g);
+ const a=i*2.4,s=30+(i*31%51);
+ return {g,pair,u:(i*.619+.08)%1,w:(i*.357+.14)%1,dx:Math.cos(a)*s,dy:Math.sin(a)*s,a};
+});
+function drawParticles(dt){
+ const span=v*65-16,rate=dt*Math.sqrt(t/300)*(mode?1.41:1);
+ for(const b of particles){
+  b.u+=rate*b.dx/span;b.w+=rate*b.dy/96;
+  if(b.u<0||b.u>1){b.u=b.u<0?-b.u:2-b.u;b.dx*=-1}
+  if(b.w<0||b.w>1){b.w=b.w<0?-b.w:2-b.w;b.dy*=-1}
+  b.a+=rate*75;
+  b.g.setAttribute('transform','translate('+(44+b.u*span)+' '+(57+b.w*96)+')'+(mode?' rotate('+b.a+')':''));
+ }
+}
+function state(volume,kelvin){
+ const pressure=100*(6/volume)*(kelvin/300);
+ return {v:volume,t:kelvin,p:pressure,x:x(volume),y:y(pressure)};
+}
+function addPoint(pt){
+ path.push(pt);
+ if(path.length>1600)path=path.filter((p,i)=>i%2===0);
+}
+function traceTo(pt){
+ const old=path[path.length-1];
+ if(!old){addPoint(pt);return}
+ if(old.v===pt.v&&old.t===pt.t)return;
+ // A slider may jump several ticks. Sample the curve between the two states.
+ const n=Math.max(1,Math.round(Math.max(Math.abs(pt.v-old.v)*10,Math.abs(pt.t-old.t)/5)));
+ for(let i=1;i<n;i++)addPoint(state(old.v+(pt.v-old.v)*i/n,old.t+(pt.t-old.t)*i/n));
+ addPoint(pt);
+}
+const num=n=>+n.toFixed(1);
+function feedback(s,condOK,pressOK){
+ if(condOK&&pressOK)return mode?'Unlocked! One fifth of the volume, same temperature.':'Unlocked! Pressure doubled while mean energy fell to one third.';
+ if(mode)return s.p>500?'Past the target. Pull the piston back to the right.':'Move left to compress. The thermostat removes heat as you push.';
+ if(condOK)return s.p>200?'Density set. Cool the gas without moving the piston.':'Density set. Warm the gas without moving the piston.';
+ if(pressOK)return 'Pressure matched. Change the volume to adjust atoms per litre.';
+ if(v<1)return 'Too crowded. Pull the piston right to reduce number density.';
+ if(s.p>200)return 'Pressure is high. Cooling slows the atoms down.';
+ if(v===6&&t<300)return 'Cooling lowers pressure. The number of atoms per litre has stayed the same.';
+ if(v===6&&t===300)return 'The mint dot marks your state. Move the piston to draw a path.';
+ return 'Same atom count, less space. Watch both gauges as you compress.';
+}
+function render(){
+ const c=cases[mode],s=state(v,t),density=6/v;
+ const condOK=mode?t===300:v===1,pressOK=Math.abs(s.p-c.goal)<1e-7;
+ success=condOK&&pressOK;
+ $('vol').value=v;$('temp').value=t;
+ $('volOut').textContent=v.toFixed(1)+' L';$('tempOut').textContent=t+' K';
+ $('vol').setAttribute('aria-valuetext',v.toFixed(1)+' litres');
+ $('temp').setAttribute('aria-valuetext',t+' kelvin');
+ $('condNow').textContent=mode?t+' K':+density.toFixed(2)+'×';
+ $('pressureNow').textContent=num(s.p);
+ $('condition').classList.toggle('hit',condOK);
+ $('pressure').classList.toggle('hit',pressOK);
+ $('goal').classList.toggle('won',success);
+ $('piston').setAttribute('transform','translate('+face(v)+' 0)');
+ $('rod').setAttribute('x',face(v)+14);$('rod').setAttribute('width',480-face(v));
+ $('gas').setAttribute('width',v*65);
+ drawParticles(0);
+ traceTo(s);
+ $('trace').setAttribute('d',path.map((p,i)=>(i?'L':'M')+p.x.toFixed(2)+' '+p.y.toFixed(2)).join(''));
+ $('projection').setAttribute('d','M49 '+s.y+'H'+s.x+'V207');
+ $('dot').setAttribute('transform','translate('+s.x+' '+s.y+')');
+ $('plot').setAttribute('aria-label','Pressure '+num(s.p)+' kPa at '+v.toFixed(1)+' L. Target '+c.goal+' kPa.');
+ $('replay').disabled=path.length<2;
+ const message=feedback(s,condOK,pressOK);
+ if($('status').textContent!==message)$('status').textContent=message;
+}
+function stopReplay(){
+ record=null;$('ghost').setAttribute('visibility','hidden');$('replay').textContent='Replay path';
+}
+function play(){
+ if(record){stopReplay();return}
+ if(path.length<2)return;
+ record={start:performance.now(),duration:Math.min(3800,1250+path.length*15)};
+ $('replay').textContent='Skip replay';$('ghost').setAttribute('visibility','visible');
+ $('ghost').setAttribute('transform','translate('+path[0].x+' '+path[0].y+')');
+}
+function finish(){
+ if(success&&!paused&&!record)play();
+}
+let last=0;
+function tick(now){
+ if(!paused)drawParticles(Math.min(.04,Math.max(0,(now-last)/1000)));
+ last=now;
+ if(record){
+  const f=Math.max(0,(now-record.start)/record.duration);
+  if(f>=1)stopReplay();
+  else{
+   const k=f*(path.length-1),i=Math.floor(k),a=path[i],b=path[i+1];
+   $('ghost').setAttribute('transform','translate('+(a.x+(b.x-a.x)*(k-i))+' '+(a.y+(b.y-a.y)*(k-i))+')');
+  }
+ }
+ requestAnimationFrame(tick);
+}
+function explain(show){
+ $('solution').hidden=!show;
+ $('explain').textContent=show?'Hide solution':'Show solution';
+ $('explain').setAttribute('aria-expanded',String(show));
+ if(show)$('solution').scrollIntoView({block:'nearest'});
+}
+function reset(which){
+ mode=which;v=6;t=300;path=[];drag=null;stopReplay();explain(false);
+ const c=cases[mode];
+ $('he').setAttribute('aria-pressed',String(!mode));$('h2').setAttribute('aria-pressed',String(!!mode));
+ $('objective').textContent=c.title;$('instruction').textContent=c.hint;
+ $('condTitle').textContent=mode?'Temperature':'Number density';
+ $('condTarget').textContent=mode?'fixed':'→ 6×';
+ $('pressureTarget').textContent='→ '+c.goal;
+ $('target').setAttribute('d','M49 '+y(c.goal)+'H430');
+ $('chamberName').textContent=c.name+' · sealed chamber';
+ $('temp').disabled=!!mode;$('tempLabel').textContent=mode?'T locked':'Thermostat';
+ $('source').textContent='FIPI '+c.id+' ↗';
+ $('source').href='https://ege.fipi.ru/bank/index.php?proj=BA1F39653304A5B041B656915DC36B38&qid='+c.id;
+ $('question').textContent=c.question;$('steps').innerHTML=c.steps;
+ $('comparison').textContent=mode?'Gas volume':'Mean energy per atom';
+ $('before').textContent=mode?'Start · 6.0 L':'Start · 6.21 × 10⁻²¹ J';
+ $('after').textContent=mode?'Target · 1.2 L':'Target · 2.07 × 10⁻²¹ J';
+ $('bar').style.width=mode?'20%':'33.3333%';
+ for(const b of particles)b.pair.setAttribute('visibility',mode?'visible':'hidden');
+ render();
+}
+function toggleLabel(){$('motion').textContent=paused?'Start particles':'Pause particles'}
+$('motion').onclick=()=>{paused=!paused;toggleLabel();if(paused)stopReplay()};
+$('he').onclick=()=>reset(0);$('h2').onclick=()=>reset(1);$('retry').onclick=()=>reset(mode);
+$('explain').onclick=()=>explain($('solution').hidden);
+$('replay').onclick=play;
+for(const el of [$('vol'),$('temp')]){
+ el.oninput=()=>{stopReplay();v=+$('vol').value;t=mode?300:+$('temp').value;render()};
+ el.onchange=finish;
+}
+const chamber=$('chamber');
+function localX(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(chamber.getScreenCTM().inverse()).x}
+function slide(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ const pos=localX(e)-drag.offset;
+ const next=Math.max(.8,Math.min(6,Math.round((pos-36)/6.5)/10));
+ if(next!==v){stopReplay();v=next;render()}
+}
+chamber.onpointerdown=e=>{
+ if(e.button!==0||drag)return;
+ const dx=localX(e)-face(v);
+ drag={id:e.pointerId,offset:dx>=-12&&dx<=36?dx:0};
+ chamber.setPointerCapture(e.pointerId);slide(e);
+};
+chamber.onpointermove=slide;
+chamber.onpointerup=e=>{if(drag&&drag.id===e.pointerId){slide(e);drag=null;finish()}};
+chamber.onlostpointercapture=chamber.onpointercancel=e=>{if(drag&&drag.id===e.pointerId)drag=null};
+toggleLabel();reset(0);requestAnimationFrame(tick);
+</script>
+</body>
+</html>
