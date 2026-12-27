@@ -24,6 +24,7 @@ namespace Meadow.Movement
         Quaternion homeTurn;
         PhysicsMaterial surface;
         internal MeadowSound Sound;
+        internal float ImpactPitch = 1;
         float nextHit;
         Vector3 incoming, previous;
         float recentSpeed, lastKnock;

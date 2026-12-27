@@ -46,6 +46,7 @@ namespace Meadow.Movement
         internal void Clear()
         {
             Lift = open = bounce = 0;
+            if (bloom) bloom.localScale = new Vector3(1, .64f, 1);
             Ready = false;
             bloomAt = -10;
             cup.gameObject.SetActive(false);
@@ -71,9 +72,9 @@ namespace Meadow.Movement
             if (Lift > .008f) cup.localScale = new Vector3(1, Lift, 1);
             if (!spray.gameObject.activeSelf) return;
             float t = Time.time - bloomAt;
-            if (t > .96f) { spray.gameObject.SetActive(false); return; }
-            spray.localPosition = Vector3.up * (4.65f * t - 4.9f * t * t);
-            spray.localScale = Vector3.one * (.60f + 1.30f * t);
+            if (t > 1.01f) { spray.gameObject.SetActive(false); return; }
+            spray.localPosition = Vector3.up * (4.25f * t - 4.9f * t * t);
+            spray.localScale = Vector3.one * (.72f + 1.18f * t);
             spray.localRotation = Quaternion.Euler(0, 62 * t, 0);
         }
 
@@ -108,22 +109,22 @@ namespace Meadow.Movement
                 faces.Add(start + 2);
                 faces.Add(start + 3);
             }
-            int n = part == 0 ? 22 : part == 1 ? 12 : 36;
+            int n = part == 0 ? 22 : part == 1 ? 9 : 46;
             for (int i = 0; i < n; ++i)
             {
                 float angle = (i + Next(-.19f,.19f)) * Mathf.PI * 2 / n;
                 Vector3 radial = Dir(angle), side = Dir(angle + Mathf.PI * .5f);
                 if (part == 1)
                 {
-                    Blade(radial * .28f, radial * .11f + Vector3.up * 1.08f, side, .094f,
+                    Blade(radial * .16f, radial * Next(.14f, .29f) + Vector3.up * Next(1, 1.18f), side, .058f,
                         i % 2 == 0 ? Green : new Color(.22f,.456f,.065f));
                     continue;
                 }
                 var root = radial * Next(.49f, .68f);
                 if (part == 2)
                 {
-                    root += radial * Next(-.24f, .10f) + Vector3.up * Next(.01f, .35f);
-                    Blade(root, root + radial * Next(.06f, .12f) + Vector3.up * Next(-.05f, .095f), side, .032f,
+                    root += radial * Next(-.24f, .10f) + Vector3.up * Next(-.09f, .38f);
+                    Blade(root, root + radial * Next(.07f, .15f) + Vector3.up * Next(-.15f, .185f), side, .053f,
                         i % 3 == 0 ? Gold : Cream);
                     continue;
                 }

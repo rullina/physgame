@@ -27,7 +27,7 @@ namespace Meadow.Benchmark
                 var v = hands.LastLaunch;
                 launchSpeed = v.magnitude;
                 levelAttempt = Mathf.Abs(hands.LastAim.y) < .0001f;
-                poseCase = photoCases < 2 || !levelAttempt;
+                poseCase = photoCases < 2 || !levelAttempt || (launchSpeed > 9 && matchedLevels == 0);
                 if (levelAttempt)
                 {
                     levelPairs++;
@@ -81,7 +81,7 @@ namespace Meadow.Benchmark
             if (pair.InFlight && levelAttempt)
             {
                 seen++;
-                if (Offscreen(pair.Flyer.Centre) || Offscreen(pair.Twin.Centre)) cropped++;
+                if (Cropped(pair.Flyer) || Cropped(pair.Twin)) cropped++;
                 var a = view.WorldToScreenPoint(pair.Flyer.Centre);
                 var b = view.WorldToScreenPoint(pair.Twin.Centre);
                 float radius = pair.Flyer.Radius;
@@ -97,6 +97,14 @@ namespace Meadow.Benchmark
             {
                 Capture("pair-" + starts + "-" + F(elapsed));
                 images++;
+            }
+
+            bool Cropped(CarryProp ball)
+            {
+                var right = view.transform.right * ball.Radius;
+                var up = view.transform.up * ball.Radius;
+                return Offscreen(ball.Centre - right) || Offscreen(ball.Centre + right) ||
+                    Offscreen(ball.Centre - up) || Offscreen(ball.Centre + up);
             }
 
             bool Visible(CarryProp p)

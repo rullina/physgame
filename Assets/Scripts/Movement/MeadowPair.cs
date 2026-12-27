@@ -7,7 +7,7 @@ namespace Meadow.Movement
     [DefaultExecutionOrder(30)]
     public sealed class MeadowPair : MonoBehaviour
     {
-        internal static readonly Vector3 CloseMark = new(.91f, 0, .71f);
+        internal static readonly Vector3 CloseMark = new(-.16f, 0, -1.17f);
         internal static readonly Vector3 FarMark = new(-.46f, 0, 4.79f);
         const float SweetSpot = .68f;
         internal CarryProp Twin { get; private set; }
@@ -45,6 +45,8 @@ namespace Meadow.Movement
             static float Weight(Vector3 v)
             {
                 float edge = Mathf.Max(Mathf.Abs(v.x + .15f) - 1.65f, Mathf.Abs(v.z - 2.8f) - 2.7f);
+                float cup = Mathf.Max(Mathf.Abs(v.x - CloseMark.x), Mathf.Abs(v.z - CloseMark.z)) - .42f;
+                edge = Mathf.Min(edge, cup * 2);
                 return 1 - Mathf.SmoothStep(0, 1, Mathf.Clamp01(edge / 1.25f));
             }
             if (cover)
@@ -85,6 +87,7 @@ namespace Meadow.Movement
             var surface = Flyer.Shape.sharedMaterial;
             Twin.Prepare(PropKind.Ball, Flyer.Radius, surface.bounciness, surface.dynamicFriction, Flyer.Body.angularDamping);
             Twin.Sound = player.Sound;
+            Twin.ImpactPitch = 1.23f;
             var paint = grass.GetComponent<Renderer>().sharedMaterial;
             near = LandingFlowers.Plant(CloseMark, paint, 8);
             far = LandingFlowers.Plant(FarMark, paint, 17);
@@ -127,7 +130,7 @@ namespace Meadow.Movement
                 else if (Time.fixedTime - StartTime > 2.25f) ResetPair();
                 return;
             }
-            offered = InReach();
+            offered = InReach() && player.Velocity.sqrMagnitude < (offered ? .56f : .23f);
             raised = Mathf.MoveTowards(raised, offered ? Flyer.Centre.y : -Twin.Radius, Time.fixedDeltaTime * 3.8f);
             bool visible = raised > -Twin.Radius + .001f;
             if (Twin.gameObject.activeSelf != visible) Twin.gameObject.SetActive(visible);

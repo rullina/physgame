@@ -153,15 +153,19 @@ namespace Meadow.Movement
             if (!framing || load > 0 || grip.Active)
                 weight = Mathf.MoveTowards(weight, load, dt * 3);
             float sideView = grip && grip.Pair && grip.Pair.Framing ? 1 : 0;
-            pairView = Mathf.MoveTowards(pairView, sideView, dt * 2.15f);
+            pairView = Mathf.MoveTowards(pairView, sideView, dt * (sideView > pairView ? 1.38f : 1.15f));
             float pair = Mathf.SmoothStep(0, 1, pairView);
-            float boomYaw = Yaw - (27 + 12 * weight) * bias - pair * 26;
+            float boomYaw = Yaw - (27 + 12 * weight) * bias - pair * 51;
             bool lookDown = grip && grip.Active && grip.Item.Kind == PropKind.Plank && grip.State == MeadowGrip.Phase.Reaching;
             lowReach = Mathf.MoveTowards(lowReach, lookDown ? 1 : 0, dt * 3.5f);
-            float boomPitch = Mathf.Lerp(pitch, Mathf.Min(pitch + 9 + 12 * lowReach + 6 * weight + 4 * pair, 55), bias);
-            var offset = Quaternion.Euler(0, boomYaw, 0) * Vector3.right * (1.10f * bias * Mathf.Min(1, shown / 3.6f));
+            float boomPitch = Mathf.Lerp(pitch, Mathf.Min(pitch + 9 + 12 * lowReach + 6 * weight - 3 * pair, 55), bias);
+            var offset = Quaternion.Euler(0, boomYaw, 0) * Vector3.right * ((1.10f + .34f * pair) * bias * Mathf.Min(1, shown / 3.6f));
             if (bias > 0) focus += offset.normalized * Clearance(focus, offset.normalized, offset.magnitude);
-            float min = Mathf.Min(2.95f, distance);
+            // Keep the two drop sites and both hands in a single broadside shot.
+            // The horizontal bearing and elevation still come from the player's controls.
+            float width = Screen.width / (float)Mathf.Max(1, Screen.height);
+            float framed = Mathf.Lerp(distance, Mathf.Max(distance, 4.95f, 9.75f / Mathf.Max(1, width)), pair);
+            float min = Mathf.Min(2.95f, framed);
             float best = -1000, nextLift = 0, nextSide = 0;
             float room = 0;
             var motion = target.Velocity;
@@ -173,7 +177,7 @@ namespace Meadow.Movement
             {
                 float angle = Mathf.Clamp(boomPitch + vertical, -10, 68);
                 var back = Quaternion.Euler(angle, boomYaw + side, 0) * Vector3.back;
-                float space = Clearance(focus, back, distance);
+                float space = Clearance(focus, back, framed);
                 if (space < 1.6f) return false;
                 var end = focus + back * space;
                 if (Blocked(torso, end) || Blocked(end, torso) || Blocked(end, head)) return false;
@@ -238,7 +242,7 @@ namespace Meadow.Movement
             shoulder = Mathf.MoveTowards(shoulder, Mathf.Lerp(shoulder, nextSide, blend), 165 * dt);
             var rotation = Quaternion.Euler(Mathf.Clamp(boomPitch + lift, -10, 68), boomYaw + shoulder, 0);
             var dir = rotation * Vector3.back;
-            float free = Clearance(focus, dir, distance);
+            float free = Clearance(focus, dir, framed);
             var cameraPoint = focus + dir * free;
             if (free < Mathf.Min(room, 2.15f) || Blocked(torso, cameraPoint) ||
                 Blocked(cameraPoint, torso) || Blocked(cameraPoint, head))
@@ -251,7 +255,7 @@ namespace Meadow.Movement
                     {
                         float mid = (low + high) * .5f;
                         var ray = Quaternion.Euler(boomPitch + mid, boomYaw + nextSide, 0) * Vector3.back;
-                        float length = Clearance(focus, ray, distance);
+                        float length = Clearance(focus, ray, framed);
                         var eye = focus + ray * length;
                         if (length >= 2.65f && !Blocked(eye, torso) && !Blocked(torso, eye) && !Blocked(eye, head))
                             high = mid;
@@ -262,7 +266,7 @@ namespace Meadow.Movement
                 lift = nextLift;
                 shoulder = nextSide;
                 rotation = Quaternion.Euler(boomPitch + lift, boomYaw + shoulder, 0);
-                free = Clearance(focus, rotation * Vector3.back, distance);
+                free = Clearance(focus, rotation * Vector3.back, framed);
             }
             // Check the actual relaxed distance, not just the point at the end of the boom.
             free = Mathf.Max(1.45f, free);

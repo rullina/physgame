@@ -125,7 +125,7 @@ namespace Meadow.Movement
         internal void Impact(CarryProp source, Vector3 at, float impulse)
         {
             var kind = source.Kind;
-            Play(Cue.Impact, foley.Hits[(int)kind], at, ImpactGain(impulse), 1, kind, impulse);
+            Play(Cue.Impact, foley.Hits[(int)kind], at, ImpactGain(impulse), source.ImpactPitch, kind, impulse);
         }
 
         void OnDestroy() => foley?.Dispose();
