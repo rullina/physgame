@@ -4,7 +4,7 @@
 
 **Before proposing a change**, read [why these decisions were made](DecisionHistory.md) and [the reference guide](References.md). Human: Fall Flat sets the target for forgiving physical control. RV There Yet? guides the journey, light and scale.
 
-**Current design task.** Carry forward the vision and student learning goals. Agree the story, then physical concepts, mechanics and level order, one step at a time. Start with kinematics and basic projectile motion. [PR #16](https://github.com/rullina/physgame/pull/16) removed the three retired level experiments.
+**Current design task.** Follow the [gated plan](Plan.md): build the grab-and-throw toy while the story is discussed. Carry forward the vision and student learning goals. Start with kinematics and basic projectile motion. [PR #16](https://github.com/rullina/physgame/pull/16) removed the three retired level experiments.
 
 ## What the player comes back for
 
@@ -45,7 +45,7 @@ The owner's direction for what replaces them:
 
 - A story that develops gradually and introduces mechanics and physics progressively, without contraptions before the basics.
 - Start with kinematics and simple projectile motion. In uniform gravity without drag, an oblique launch combines constant horizontal velocity with changing vertical velocity. At the apex only the vertical component is zero. Acceleration still points down. Acceleration tells how velocity changes. Its component along the motion changes speed and its perpendicular component changes direction.
-- Agree each design step with the owner before implementing it: vision and learning goals, story, concepts, mechanics, level order.
+- Agree each design step with the owner before implementing it: vision and learning goals, story, concepts, mechanics, level order. Exception: stage 1 of the [plan](Plan.md) builds the toy while the story is discussed.
 
 Earlier the same day the owner also asked for a third-person view instead of a flat side view, and better fonts.
 

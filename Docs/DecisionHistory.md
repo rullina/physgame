@@ -11,6 +11,15 @@ Read this before interviewing the owner. [Interview coverage](Recovery.md) maps 
 - **Retired as levels.** The sled, pumpkin drop and Gorge Crossing catapult felt disconnected, too complex too soon and foreign to the game. Older build notes document tests. Preserve the physics insights, third-person staging, readable typography and ambition for one excellent playable scene. Do not expand those tests as the campaign.
 - **Open.** The exact event connecting the meadow to the journey, the first playable sequence and how to show understanding in play. Check for newer decisions first. A useful remaining question concerns what the player wants to achieve in the scene. Asking again which game should inspire movement wastes the owner's time.
 
+## Gated plan (2026-12-27)
+
+The owner agreed to the [gated plan](Plan.md) after a review found no playable core. Choices and reasons:
+
+- Freeze new features until each gate passes. Parallel work produced volume that nobody could run or choose from.
+- Archive the trials and exam pages from [#30](https://github.com/rullina/physgame/pull/30) and [#31](https://github.com/rullina/physgame/pull/31). No winner had been chosen.
+- Build the toy before the story is settled. This replaces the story-before-mechanics order for stage 1 only.
+- Game PRs need the owner's yes. This replaces agent self-merge for game changes.
+
 ## Player promise
 
 **Settled.** Aim for at least 30 minutes of voluntary play. A student should be able to show a surprising result to a classmate, predict a changed case and explain it in their own words. A memorable failure is valuable if its cause is legible. Retention, learning and sharing remain unmeasured.
