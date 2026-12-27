@@ -35,6 +35,7 @@ namespace Physgame.Trials
         TruckController truck;
         Transform ground, road;
         Material paint;
+        Texture2D localNoise;
         Mesh tracks;
         MeshRenderer display;
         bool dirty;
@@ -60,6 +61,16 @@ namespace Physgame.Trials
             }
 
             var noise = Resources.Load<Texture2D>("GlobalSnow/Textures/Noise5");
+            string path = System.IO.Path.Combine(Application.streamingAssetsPath, "TrialData", "Noise5.jpg");
+            if (!noise && System.IO.File.Exists(path))
+            {
+                localNoise = new Texture2D(2, 2, TextureFormat.RGB24, true, true);
+                if (ImageConversion.LoadImage(localNoise, System.IO.File.ReadAllBytes(path), true))
+                {
+                    localNoise.wrapMode = TextureWrapMode.Repeat;
+                    noise = localNoise;
+                }
+            }
             paint = new Material(map.surface) { name = "Packed snow" };
             paint.SetTexture("_Detail", noise ? noise : map.detail);
             paint.SetFloat("_Bump", .004f);
@@ -212,6 +223,7 @@ namespace Physgame.Trials
         {
             if (tracks) Destroy(tracks);
             if (paint) Destroy(paint);
+            if (localNoise) Destroy(localNoise);
         }
     }
 }

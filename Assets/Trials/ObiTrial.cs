@@ -205,7 +205,9 @@ namespace Physgame.Trials
             var v=points[points.Length-1];
             elapsed+=dt;
             if(!loaded || elapsed>lastCross+.5f){
+#if TRIAL_CHECK
                 Debug.Log($"[Bell] particles={points.Length} end={v:F2} length={length:F2} hits={score}");
+#endif
                 lastCross=elapsed;loaded=true;
             }
             for(int i=0;i<3;i++)if(struck[i]<0 && Vector3.Distance(v,bullseyes[i])<Radius){

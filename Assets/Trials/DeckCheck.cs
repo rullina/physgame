@@ -45,6 +45,28 @@ namespace Physgame.Trials
                 yield return Frames(35);
                 Status("start");
                 switch(trial){
+                    case "landing":
+                        yield return Hold(16,Key.G);yield return Hold(19);yield return Shot(trial);
+                        yield return Frames(25);yield return Shot("hen");yield return Frames(64);
+                        yield return Tap(Key.Digit1);yield return Frames(35);yield return Tap(Key.B);
+                        yield return Hold(16,Key.G);yield return Hold(98);break;
+                    case "delivery":
+                        yield return Tap(Key.E);yield return Frames(8);yield return Tap(Key.K);
+                        yield return Frames(46);yield return Shot(trial);yield return Frames(29);
+                        yield return Hold(250,Key.Space);yield return Hold(5);yield return Shot("delivered");break;
+                    case "post":
+                        yield return Tap(Key.G);yield return Frames(85);yield return Tap(Key.R);
+                        for(int n=0;n<5;n++)yield return Tap(Key.J);
+                        yield return Tap(Key.G);yield return Frames(18);yield return Shot(trial);
+                        yield return Frames(62);yield return Shot("posted");break;
+                    case "rescue":
+                        var patrol=UnityEngine.Object.FindFirstObjectByType<RescueTrial>();
+                        yield return Hold(33,Key.E,Key.O);
+                        yield return Hold(2,Key.E,Key.O,Key.U,Key.A);
+                        for(int n=0;n<100&&!patrol.ReadyToRelease;n++)yield return Hold(1,Key.E,Key.O,Key.A);
+                        yield return Hold(3,Key.E,Key.O,Key.A);yield return Shot(trial);
+                        yield return Hold(14);yield return Shot("saved");yield return Frames(44);
+                        Debug.Log("CHECK rescue points="+patrol.Score);break;
                     case "cargo":
                         yield return Tap(Key.E);
                         yield return Hold(42,Key.W);
@@ -97,9 +119,12 @@ namespace Physgame.Trials
                         yield return Hold(36,Key.D);yield return Shot(trial);yield return Hold(46,Key.A);
                         yield return Hold(34,Key.J);yield return Frames(35);yield return Tap(Key.R);yield return Frames(25);break;
                     case "nwh":
-                        yield return Tap(Key.E);yield return Frames(21);yield return Tap(Key.J);yield return Frames(63);
+                        yield return Tap(Key.E);yield return Hold(65,Key.W);Status("accelerate");
+                        yield return Hold(8);yield return Tap(Key.J);yield return Frames(63);
                         yield return Shot(trial);Status("brake");yield return Frames(255);Status("after");
-                        yield return Tap(Key.K);yield return Tap(Key.J);yield return Frames(382);Status("snow-stop");break;
+                        yield return Tap(Key.K);yield return Tap(Key.J);yield return Frames(405);Status("snow-stop");
+                        yield return Tap(Key.K);yield return Tap(Key.J);yield return Frames(724);Status("ice-stop");
+                        yield return Tap(Key.B);yield return Tap(Key.J);yield return Frames(271);Status("native-stop");break;
                     case "snow":
                         yield return Tap(Key.E);yield return Hold(87,Key.W);yield return Shot(trial); Status("driving");break;
                     default:

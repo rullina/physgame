@@ -9,7 +9,11 @@ unity build . --target StandaloneWindows64 --execute-method TrialBuild.Studio --
 unity build . --target StandaloneWindows64 --execute-method TrialBuild.Check --output Experiments/Players/Proof/Proof.exe
 ~~~
 
-Use the first player to play. Select a tile or add -trial bounce. F1 returns to trials. Try Bounce, Two explorers and Snowman Express. Compare At the apex with Apex Camera in the browser. No design choices are final.
+Use the first player to play. Arrows select a tile, Enter starts, Tab switches pages and F1 returns to the menu. Start with Double Yolk or pass -trial landing. Hold G briefly and release to bounce through two nests. Repeat with B to compare softer rubber.
+
+Try -trial delivery to stop the snowman by the flags. E drives, K launches and Space brakes. In -trial post aim with J and K before kicking with G. In -trial rescue hold E and O to catch, tap U to clip a rescue strap, tow left with A and release inside the ring. Press P for a helper. The rescue suit has reduced friction while towing. Only the rescue trial transfers the grip to a torso tether.
+
+Use the trials page to isolate individual mechanics. Compare At the apex with Apex Camera in the browser. No design choices are final.
 
 The default build omits optional packages. Enable only installed modules by passing Unity -trialPlugins FIK,PM,RA,OBI,NWH,FEEL,ALINE with the applicable subset. The NWH adapter expects the PhysNwh presets under Resources. Snow tracks use native mesh ribbons and can run without any plugins. Supply optional captures under Assets/StreamingAssets/Deck/<id>.jpg. Keep vendor files and generated players local.
 

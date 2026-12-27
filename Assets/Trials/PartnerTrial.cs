@@ -273,6 +273,7 @@ namespace Physgame.Trials
             grip.angularXMotion = grip.angularYMotion = grip.angularZMotion = ConfigurableJointMotion.Free;
             grip.enableCollision = true;
             grip.enablePreprocessing = false;
+            rescueGrip=false;
             strain = messageUntil = 0;
             Debug.Log("[Partner] Caught, palm distance " + Vector3.Distance(a.Tip, b.Tip).ToString("F3") + " m");
         }
@@ -295,6 +296,21 @@ namespace Physgame.Trials
 #if TRIAL_CHECK
         int offerSteps;
 #endif
+        bool rescueGrip;
+        internal void ClipHarness(Rigidbody first,Rigidbody second)
+        {
+            if(!grip || rescueGrip) return;
+            grip.xMotion=grip.yMotion=grip.zMotion=ConfigurableJointMotion.Free;
+            Destroy(grip);
+            grip=first.gameObject.AddComponent<ConfigurableJoint>();
+            grip.autoConfigureConnectedAnchor=false;
+            grip.connectedBody=second;
+            grip.anchor=grip.connectedAnchor=Vector3.zero;
+            grip.xMotion=grip.yMotion=grip.zMotion=ConfigurableJointMotion.Limited;
+            grip.linearLimit=new SoftJointLimit{limit=Vector3.Distance(first.position,second.position)+.02f};
+            grip.enableCollision=true;
+            rescueGrip=true;
+        }
         void FixedUpdate()
         {
 #if TRIAL_CHECK
@@ -306,6 +322,12 @@ namespace Physgame.Trials
                 if (grip) Drop(true);
                 return;
             }
+            if(grip && rescueGrip){
+                strain = grip.currentForce.sqrMagnitude > 1400*1400 ? strain+Time.fixedDeltaTime : 0;
+                if(strain>=.16f || !Clear(grip.transform.position,grip.connectedBody.position) ||
+                    !(one.Limp ^ two.Limp)) Drop(true);
+                return;
+            }
             if (!grip) SelectHands();
 #if TRIAL_CHECK
             if (!grip && wantA && wantB && (++offerSteps == 1 || offerSteps == 30))
@@ -315,6 +337,9 @@ namespace Physgame.Trials
 #endif
             if (a.Unsafe || b.Unsafe || !Clear(a.Tip, b.Tip))
             {
+#if TRIAL_CHECK
+                if(grip)Debug.Log($"[Partner] Stretch={a.Unsafe || b.Unsafe}, blocked path={!Clear(a.Tip,b.Tip)}");
+#endif
                 if (grip) Drop(true);
                 return;
             }
@@ -329,7 +354,13 @@ namespace Physgame.Trials
             }
             // Sustained overload slips. A brief landing impulse alone should not drop a friend.
             strain = grip.currentForce.sqrMagnitude > 850 * 850 ? strain + Time.fixedDeltaTime : 0;
-            if (strain >= .16f || (a.Tip - b.Tip).sqrMagnitude > .32f * .32f) Drop(true);
+            const float limit=.32f;
+            if (strain >= .16f || (a.Tip - b.Tip).sqrMagnitude > limit * limit) {
+#if TRIAL_CHECK
+                Debug.Log($"[Partner] Overload={strain:F3}, gap={Vector3.Distance(a.Tip,b.Tip):F2}");
+#endif
+                Drop(true);
+            }
         }
 
         // Fit each explorer's padded silhouette even when one runs toward the camera.

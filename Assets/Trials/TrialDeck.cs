@@ -61,11 +61,17 @@ namespace Physgame.Trials
             new Page("snow", "Snow tracks", "E to drive  /  watch the wheel tracks", "WINTER",true),
 #endif
             new Page("meadow", "Meadow", "E to push  /  G to kick  /  V vectors", "ORIGINAL"),
-            new Page("winter", "Winter pass", "E gets in or out  /  1–5 jump to a stop", "ORIGINAL",true)
+            new Page("winter", "Winter pass", "E gets in or out  /  1–5 jump to a stop", "ORIGINAL",true),
+            new Page("landing", "Double Yolk", "Hold G to hit both nests   /   B changes bounce", "KICK"),
+            new Page("delivery", "Snowman delivery", "E drive   /   K launch   /   Space brake   /   B belt", "DRIVE",true),
+            new Page("post", "Air Mail", "J / K aim   /   U / I lift   /   G kick through the slot", "WIND"),
+            new Page("rescue", "Flop Patrol", "Hold E + O   /   U flop   /   A tow   /   Release in ring", "CO-OP")
         };
         public static TrialDeck Current;
-        static int Columns => Pages.Length > 16 ? 5 : 4;
-        public int selected, active=-1;
+        static int StartOfAdventures => Pages.Length-4;
+        bool Adventures => selected>=StartOfAdventures;
+        int Columns => Adventures?2:(StartOfAdventures>16?5:4);
+        public int selected=StartOfAdventures, active=-1;
         public bool menu=true, busy;
         float initialFixed;
         static readonly Color Navy=new Color32(13,28,40,255), Ink=new Color32(24,45,59,255);
@@ -123,6 +129,10 @@ namespace Physgame.Trials
             yield return null; yield return null;
             var trial=new GameObject("Trial "+Pages[i].id);
             switch(Pages[i].id){
+                case "landing": trial.AddComponent<LandingTrial>();break;
+                case "post": trial.AddComponent<PostTrial>();break;
+                case "delivery": trial.AddComponent<DeliveryTrial>();break;
+                case "rescue": trial.AddComponent<PartnerTrial>();trial.AddComponent<RescueTrial>();break;
                 case "bounce": trial.AddComponent<BounceTrial>();
 #if PHYS_FEEL
                     trial.AddComponent<FeelTrial>();
@@ -182,7 +192,9 @@ namespace Physgame.Trials
             if(k.escapeKey.wasPressedThisFrame) {Application.Quit();return;}
             int d=(k.leftArrowKey.wasPressedThisFrame?-1:0)+(k.rightArrowKey.wasPressedThisFrame?1:0)
                 +(k.upArrowKey.wasPressedThisFrame?-Columns:0)+(k.downArrowKey.wasPressedThisFrame?Columns:0);
-            selected=(selected+d+Pages.Length)%Pages.Length;
+            int first=Adventures?StartOfAdventures:0,count=Adventures?4:StartOfAdventures;
+            selected=first+(selected-first+d+count)%count;
+            if(k.tabKey.wasPressedThisFrame) selected=Adventures?0:StartOfAdventures;
             if(k.enterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame) Open(selected);
         }
 
@@ -205,28 +217,36 @@ namespace Physgame.Trials
                 GUI.matrix=save;return;
             }
             MeadowUi.Head(new Rect(42,14,950,64),"PHYSGAME",54,White);
-            MeadowUi.Text(new Rect(300,38,730,33),"Choose a trial. Change one thing and try again.",23,Slate);
-            MeadowUi.Head(new Rect(1088,28,301,40),"MEADOW   /   WINTER",24,Mint,TextAnchor.MiddleRight);
-            for(int i=0;i<Pages.Length;i++){
+            MeadowUi.Text(new Rect(330,34,530,33),"Arrows to choose   /   Enter to play",22,Slate);
+            for(int tab=0;tab<2;tab++){
+                var area=new Rect(876+264*tab,22,250,48);
+                bool chosen=Adventures==(tab==0);
+                MeadowUi.Fill(area,chosen?Mint:Ink);
+                MeadowUi.Head(area,tab==0?"4   ADVENTURES":StartOfAdventures+"   TRIALS",22,chosen?Navy:White,TextAnchor.MiddleCenter);
+                if(GUI.Button(area,GUIContent.none,GUIStyle.none)&&!chosen)selected=tab==0?StartOfAdventures:0;
+            }
+            int first=Adventures?StartOfAdventures:0,last=Adventures?Pages.Length:StartOfAdventures;
+            float height=Adventures?352:168,photo=Adventures?256:104;
+            for(int i=first;i<last;i++){
                 Page p=Pages[i];
                 float step=1368f/Columns, width=step-16;
-                float x=44+step*(i%Columns),y=92+184*(i/Columns);
-                var r=new Rect(x,y,width,168);
+                float x=44+step*((i-first)%Columns),y=92+(height+16)*((i-first)/Columns);
+                var r=new Rect(x,y,width,height);
                 bool over=r.Contains(Event.current.mousePosition);
                 if(over&&Event.current.type==EventType.MouseMove) selected=i;
                 bool sel=i==selected||over;
-                MeadowUi.Fill(new Rect(x-2,y-2,width+4,172),sel?Amber:Ink);
+                MeadowUi.Fill(new Rect(x-2,y-2,width+4,height+4),sel?Amber:Ink);
                 MeadowUi.Fill(r,sel?new Color32(43,66,75,255):Ink);
-                var pic=new Rect(x,y,width,104);
+                var pic=new Rect(x,y,width,photo);
                 if(p.image) GUI.DrawTexture(pic,p.image,ScaleMode.ScaleAndCrop);
                 else MeadowUi.Fill(pic,p.winter?new Color(.2f,.39f,.55f):new Color(.17f,.4f,.33f));
                 MeadowUi.Fill(new Rect(x,y,116,30),Navy);
                 MeadowUi.Head(new Rect(x+9,y+3,120,24),$"{i+1:00}   {p.zone}",17,sel?Amber:Mint);
-                MeadowUi.Head(new Rect(x+10,y+104,width-13,35),p.title,25,White);
-                MeadowUi.Text(new Rect(x+11,y+137,width-15,25),p.keys,Columns==5?14:16,Slate);
+                MeadowUi.Head(new Rect(x+10,y+photo,width-13,Adventures?53:35),p.title,Adventures?34:25,White);
+                MeadowUi.Text(new Rect(x+11,y+photo+(Adventures?53:33),width-15,Adventures?32:25),p.keys,Adventures?21:(Columns==5?14:16),Slate);
                 if (GUI.Button(r,GUIContent.none,GUIStyle.none)){Open(i);break;}
             }
-            MeadowUi.Text(new Rect(44,845,1185,38),"WASD    Move       /       R    Reset       /       Esc    Release mouse       /       F1    All trials",20,Slate);
+            MeadowUi.Text(new Rect(44,845,1185,38),"Tab    Switch page       /       WASD    Move       /       R    Reset       /       F1    Menu",20,Slate);
             var close=new Rect(1244,831,149,49);
             MeadowUi.Fill(close,close.Contains(Event.current.mousePosition)?new Color(.25f,.3f,.35f):Ink);
             MeadowUi.Head(close,"ESC    EXIT",20,White,TextAnchor.MiddleCenter);
