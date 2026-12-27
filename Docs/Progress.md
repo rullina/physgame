@@ -262,3 +262,14 @@ The mix uses the project's procedural sound approach. Live air pressure and body
 5. The fall squeaks higher than the jump. The character sounds synthetic. They respond to movement without prerecorded samples. Listen again in the Windows capture.
 
 Windows measurement deferred while the owner was playing another game. Play Mode stopped and the editor returned to idle.
+
+**[M04 Windows](Progress/M04.jpg) · c12661b**. Win64 release. No build warnings or errors. RTX 3060, D3D12, 1920×1080, VSync off. 19,981 frames in 69.002 s at 289.57 FPS. Median 3.07 ms, p95 6.41, p99 11.01, max 49.95. No stalls above 50 ms. All six first landings sounded, 75 supported steps, 10/10 efforts, 6/6 grabs and 5/5 throws. One stereo listener, peak 0.3852, RMS 0.01701, no clipping or invalid samples. Four jumps, four recoveries, zero offscreen or occluded frames. All 30 protected launch steps passed. Exit 0.
+
+## 5. A throw and a drop
+
+Pass conditions set before the paired release
+
+1. A player at the starting flowers can pick up the striped ball and throw normally. A second striped ball must visibly lift beside it, then drop on the very same physics step. No lesson text, extra action or automatic aiming.
+2. Use equal radii, gravity and release heights (within 0.005 m). For a stationary level throw start both with zero vertical velocity, keep the dropped ball within 0.01 m horizontally and the thrown ball's planar velocity within 0.01 m/s of its release vector until first contact.
+3. Exercise at least four level throws, including a tap and a full charge. Each pair must touch down on the same step or within 0.0201 s. Never move a ball in flight. Require a genuine two-target hit and genuine misses, with one response per success and no reward on a miss or bounce.
+4. Keep both balls in frame through the opening pair and keep the explorer visible. Retest the five props, gait, falls, grabs, audio and console. Check Windows at ≥60 FPS. Human recognition and unprompted retries remain open.
