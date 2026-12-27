@@ -11,9 +11,9 @@ namespace Meadow.Movement
         public void Place(List<CarryProp> props, Collider pasture)
         {
             PlaceOne(ball, "Trail ball", PropKind.Ball, .12f, .48f, 0, .38f, .74f, .38f, .32f);
-            PlaceOne(crate, "Packing crate", PropKind.Crate, -2.44f, 1.04f, -18, .315f, .06f, .62f, 1.02f);
-            PlaceOne(plank, "Pine plank", PropKind.Plank, -2.12f, -1.65f, -8, .15f, .03f, .46f, 1.45f);
-            PlaceOne(barrel, "Oak barrel", PropKind.Barrel, 1.82f, 1.65f, 22, .38f, .14f, .52f, .56f);
+            PlaceOne(crate, "Packing crate", PropKind.Crate, -2.48f, -.38f, -18, .315f, .06f, .62f, 1.02f);
+            PlaceOne(plank, "Pine plank", PropKind.Plank, -2.12f, -2.17f, -8, .15f, .03f, .46f, 1.45f);
+            PlaceOne(barrel, "Oak barrel", PropKind.Barrel, 2.73f, .48f, 22, .38f, .14f, .52f, .56f);
             PlaceOne(stone, "Counterweight", PropKind.Stone, 1.62f, -1.68f, -21, .32f, 0, .94f, 2.10f);
 
             void PlaceOne(GameObject source, string label, PropKind kind, float x, float z, float yaw,

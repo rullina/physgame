@@ -9,7 +9,7 @@ namespace Meadow.Benchmark
     {
         int starts, readResults, levelPairs, matchedLevels, early, late, missed, falseSuccess, seen, cropped, obscured;
         int images, photoCases, overlapped;
-        float minSpacing = float.PositiveInfinity;
+        float minSpacing = float.PositiveInfinity, worstScale, releaseAlignment;
         bool levelAttempt, poseCase;
         float peakPlanar, peakDrop, peakDelta, peakHeight, peakLaunch, launchSpeed;
         Vector3 shoot;
@@ -121,7 +121,7 @@ namespace Meadow.Benchmark
             if (module < 5 || !pair) return;
             File.WriteAllText(Path.Combine(folder, "flight.csv"), flightRows.ToString());
             results.Add($"Pair level {levelPairs} of {starts}, finished {readResults}, matches {matchedLevels}/{pair.Matches}, false {falseSuccess}, early {early} late {late} missing {missed}");
-            results.Add($"Pair max height gap {F(peakHeight)} m, launch error {F(peakLaunch)}, planar drift {F(peakPlanar)} m/s, fall drift {F(peakDrop)} m, time gap {F(peakDelta)} s, cropped {cropped}/{seen}, center blocked {obscured}, overlap {overlapped}, spacing {F(minSpacing)}");
+            results.Add($"Pair max height gap {F(peakHeight)} m, launch error {F(peakLaunch)}, planar drift {F(peakPlanar)} m/s, fall drift {F(peakDrop)} m, time gap {F(peakDelta)} s, cropped {cropped}/{seen}, center blocked {obscured}, overlap {overlapped}, spacing {F(minSpacing)}, size difference {F(worstScale)}, release offset {F(releaseAlignment)}");
         }
     }
 }

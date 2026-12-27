@@ -155,16 +155,16 @@ namespace Meadow.Movement
             float sideView = grip && grip.Pair && grip.Pair.Framing ? 1 : 0;
             pairView = Mathf.MoveTowards(pairView, sideView, dt * (sideView > pairView ? 1.38f : 1.15f));
             float pair = Mathf.SmoothStep(0, 1, pairView);
-            float boomYaw = Yaw - (27 + 12 * weight) * bias - pair * 51;
+            float boomYaw = Yaw - (27 + 12 * weight) * bias - pair * 61;
             bool lookDown = grip && grip.Active && grip.Item.Kind == PropKind.Plank && grip.State == MeadowGrip.Phase.Reaching;
             lowReach = Mathf.MoveTowards(lowReach, lookDown ? 1 : 0, dt * 3.5f);
-            float boomPitch = Mathf.Lerp(pitch, Mathf.Min(pitch + 9 + 12 * lowReach + 6 * weight - 3 * pair, 55), bias);
+            float boomPitch = Mathf.Lerp(pitch, Mathf.Min(pitch + 9 + 12 * lowReach + 6 * weight + 5 * pair, 55), bias);
             var offset = Quaternion.Euler(0, boomYaw, 0) * Vector3.right * ((1.10f + .34f * pair) * bias * Mathf.Min(1, shown / 3.6f));
             if (bias > 0) focus += offset.normalized * Clearance(focus, offset.normalized, offset.magnitude);
             // Keep the two drop sites and both hands in a single broadside shot.
             // The horizontal bearing and elevation still come from the player's controls.
             float width = Screen.width / (float)Mathf.Max(1, Screen.height);
-            float framed = Mathf.Lerp(distance, Mathf.Max(distance, 4.95f, 9.75f / Mathf.Max(1, width)), pair);
+            float framed = Mathf.Lerp(distance, Mathf.Max(distance, 4.82f, 9.35f / Mathf.Max(1, width)), pair);
             float min = Mathf.Min(2.95f, framed);
             float best = -1000, nextLift = 0, nextSide = 0;
             float room = 0;

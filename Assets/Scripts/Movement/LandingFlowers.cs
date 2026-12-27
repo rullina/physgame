@@ -68,8 +68,10 @@ namespace Meadow.Movement
             float pulse = open * (.17f + .085f * Mathf.Sin(Time.time * 6));
             float hit = Mathf.Sin(bounce * Mathf.PI);
             bloom.localScale = new Vector3(1, .64f + pulse + .42f * open + 1.1f * hit, 1) * (1 + .15f * hit);
-            cup.gameObject.SetActive(Lift > .008f);
-            if (Lift > .008f) cup.localScale = new Vector3(1, Lift, 1);
+            float raised = cup.gameObject.activeSelf ? cup.localScale.y : 0;
+            raised = Mathf.MoveTowards(raised, Lift, Time.deltaTime * 5.8f);
+            cup.gameObject.SetActive(raised > .008f);
+            if (raised > .008f) cup.localScale = new Vector3(1, raised, 1);
             if (!spray.gameObject.activeSelf) return;
             float t = Time.time - bloomAt;
             if (t > 1.01f) { spray.gameObject.SetActive(false); return; }

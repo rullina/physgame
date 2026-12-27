@@ -7,7 +7,7 @@ namespace Meadow.Movement
     [DefaultExecutionOrder(30)]
     public sealed class MeadowPair : MonoBehaviour
     {
-        internal static readonly Vector3 CloseMark = new(-.16f, 0, -1.17f);
+        internal static readonly Vector3 CloseMark = new(-.42f, 0, -1.11f);
         internal static readonly Vector3 FarMark = new(-.46f, 0, 4.79f);
         const float SweetSpot = .68f;
         internal CarryProp Twin { get; private set; }
@@ -34,7 +34,7 @@ namespace Meadow.Movement
         readonly Collider[] occupants = new Collider[8];
         int flyHits, dropHits;
         bool offered, onMark, onHome;
-        float raised;
+        float raised, retract;
 
         // Grade a narrow strip of grass, feathering the edges into the slope. Build the
         // visible surface and the collider from the same vertices. Leave all hills intact.
@@ -107,6 +107,7 @@ namespace Meadow.Movement
             Twin.Body.position = CloseMark - Vector3.up;
             Twin.gameObject.SetActive(false);
             raised = -Twin.Radius;
+            retract = -1;
             near.Clear();
             far.Clear();
         }
@@ -127,7 +128,25 @@ namespace Meadow.Movement
             if (!Twin.Held)
             {
                 if (InFlight) ReadContacts();
-                else if (Time.fixedTime - StartTime > 2.25f) ResetPair();
+                else if (retract > 0)
+                {
+                    // Return the spent flower ball to its cup after the last small bounce.
+                    float t = (Time.fixedTime - retract) / .32f;
+                    if (t >= 1) ResetPair();
+                    else Twin.Body.position = CloseMark - Vector3.up * Mathf.SmoothStep(0, .85f, t);
+                }
+                else if (Time.fixedTime - StartTime > 2.05f)
+                {
+                    if (Vector3.Distance(Twin.Centre, CloseMark + Vector3.up * Twin.Radius) > .10f)
+                    {
+                        ResetPair();
+                        return;
+                    }
+                    Twin.Body.collisionDetectionMode = CollisionDetectionMode.Discrete;
+                    Twin.Body.detectCollisions = false;
+                    Twin.Body.isKinematic = true;
+                    retract = Time.fixedTime;
+                }
                 return;
             }
             offered = InReach() && player.Velocity.sqrMagnitude < (offered ? .56f : .23f);
