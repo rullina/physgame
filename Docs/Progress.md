@@ -205,3 +205,11 @@ Pass conditions set before introducing the new props
 3. The counterweight hid behind the torso. Pull the heavy load clear and use a wider camera angle.
 4. The highest rebound mixed boulder strikes and gentle drops. Track the first set-down separately.
 5. The early shots missed the settling period. Capture each dropped prop again 1.7 s after release.
+
+**[M3C](Progress/M3C.jpg) · f4137f6 · 312.01 s**. 26/26 grips. Longest reach 0.450 s, palm p95 0.086 m. Four pickups of every shape. No unwanted release, contact fault (108 checks), inversion, camera loss or console error. 13 clean jumps and recoveries. The editor saved a 2542 × 1230 Game view and the final 1271 × 615 capture.
+
+1. The plank still rocked at 0.876 rad/s after being put down. At 71.30–71.96 s the center hovered at 0.054 m while velocity reversed across the grain. Let PhysX sleep the board below 0.032 J/kg, keeping all other thresholds unchanged.
+2. A low center speed alone could conceal rocking. Add a separate sleeping-body count beside the linear and angular checks.
+3. The stone was clear when aimed but the coat covered its center for up to 0.666 s in turns. Increase the heavy-load offset.
+4. The crate and barrel centers were visible on every scored frame. The near glove still crossed their silhouettes at 62.56 and 86.55 s. Try small independent offsets for those shapes.
+5. The first barrel contact still had downward velocity. Report zero upward rebound for downward motion. The ball rose 0.252 m after a drop, the crate and stone 0 m.
