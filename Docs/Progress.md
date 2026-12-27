@@ -73,3 +73,13 @@ Five worst findings and changes for E
 3. The camera approaches to roughly 1.6 m on one hillside. Reject short boom candidates and search multiple elevations on either side.
 4. The relaxed distance could sit behind geometry even with a clear endpoint. Recheck the final line of sight before placing the camera.
 5. The transient anchor gap reaches 0.192 m at a snag. Project separated anchors earlier and measure the physical gap separately from interpolation.
+
+**[1E](Progress/M1E.jpg) · c7a4ef0 · movement checks passed** 605.000 active seconds, 607.419 wall, 112,513 frames, 30,254 physics steps. 26/26 jumps (0.816–0.819 m), 25/25 recoveries (≤1.888 s), walk/sprint 3.40/6.983 m/s and brake residual 0.006 m/s. Inversion ≤0.100 s while deliberately down. No uncommanded falls, inversions, resets, lost frames, obstructions or console errors. The first reset establishes the start point. Measured peak physical anchor separation 0.162 m on the left thigh, visual sample 0.152 m. Neither persisted. This is the fallback revision.
+
+Five remaining faults, in priority order, for F
+
+1. The camera turned 145.4° within a frame under 50 ms beside the tree at 495.69 s. Strongly prefer a short correction on the current side.
+2. Low branches act like a concrete roof (10–12). Preserve rigid bark and separate the flexible crown using the authored mesh colours. All 120 trees have 84 bark vertices each.
+3. The player remains technically visible at 15.27 s but the nearest crown consumes the view. Fade intervening needles around the line of sight. Keep hard geometry in the occlusion check. Judge actual foliage coverage from images.
+4. The pitch changes by 58.8° in 0.1 s at 17.118 s. Prefer nearby corrections before trying a distant angle. Add five targeted shots of the transition.
+5. Uncapped editor rendering competes with other local projects. Request 60 FPS during scripted editor tests only. Restore on exit and leave the Windows performance measurement uncapped.
