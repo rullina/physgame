@@ -118,6 +118,13 @@ namespace Meadow.Benchmark
             flat.y = 0;
             if (movementBlock && hero.Sprint && hero.Grounded && hero.SlopeAngle < 1.5f)
                 levelEmpty = Mathf.Max(levelEmpty, flat.magnitude);
+            if (hands.State == MeadowGrip.Phase.Reaching)
+            {
+                var left = hero.Palm(-1);
+                var right = hero.Palm(1);
+                l = Vector3.Distance(left, p.Shape.ClosestPoint(left));
+                r = Vector3.Distance(right, p.Shape.ClosestPoint(right));
+            }
             if (hands.State == MeadowGrip.Phase.Carrying)
             {
                 var to = p.Centre - hero.PhysicalChest;
@@ -181,7 +188,7 @@ namespace Meadow.Benchmark
             if (hands.Drops != dropsObserved)
             {
                 dropsObserved = hands.Drops;
-                if (carryExpected && actionTime < 2.80f && !pad.selectButton.isPressed && !movementBlock )
+                if (carryExpected && actionTime < 2.80f && !pad.selectButton.isPressed && !movementBlock)
                     accidental++;
                 carryExpected = false;
             }

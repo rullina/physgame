@@ -18,8 +18,9 @@ namespace Meadow.Movement
         internal float FollowThrough { get; private set; }
         internal bool PoseArms => Active || FollowThrough > 0;
         internal float ShoulderTime { get; private set; }
-        internal float Effort => Active ? 7 * (1 - lift) - 11 * extension : 14 * FollowThrough;
-        public float Crouch => !Active ? 0 : Mathf.Lerp(Item.Kind == PropKind.Plank ? .188f : .115f,
+        internal float Effort => !Active ? 14 * FollowThrough :
+            (Item.Kind == PropKind.Plank ? 40 : 7) * (1 - lift) + Strain * 8 - 11 * extension;
+        public float Crouch => !Active ? 0 : Mathf.Lerp(Item.Kind == PropKind.Plank ? .231f : .115f,
             Mathf.Lerp(.024f, .126f, Strain), lift);
         float Strain => Active ? Mathf.Clamp01((Item.Body.mass - 6) / 74) : 0;
         public float Charge { get; private set; }
@@ -174,13 +175,20 @@ namespace Meadow.Movement
             var flat = Vector3.ProjectOnPlane(Item.Centre - hero.PhysicalChest, Vector3.up);
             if (State == Phase.Reaching)
             {
+                if (Item.Kind == PropKind.Plank)
+                {
+                    var axis = Item.Body.rotation * Vector3.right;
+                    var hinge = Item.Centre + axis * Mathf.Clamp(Vector3.Dot(hero.Feet - Item.Centre, axis), -.82f, .82f);
+                    flat = Vector3.ProjectOnPlane(hinge - hero.Feet, Vector3.up);
+                }
                 // Follow a rolling prop as it moves. Only close the grip once a glove touches.
                 if (flat.sqrMagnitude > .02f)
                 {
                     holdYaw = Mathf.MoveTowardsAngle(holdYaw, Mathf.Atan2(flat.x, flat.z) * Mathf.Rad2Deg, 240 * dt);
                     Heading = Quaternion.Euler(0, holdYaw, 0) * Vector3.forward;
                 }
-                Approach = flat.normalized * Mathf.Clamp((flat.magnitude - Item.Radius - .13f) * 2, 0, .58f);
+                float reachDistance = Item.Kind == PropKind.Plank ? .46f : Item.Radius + .13f;
+                Approach = flat.normalized * Mathf.Clamp((flat.magnitude - reachDistance) * 2, 0, .58f);
                 if (stateTime > 1.40f || flat.magnitude > (Item.Kind == PropKind.Plank ? 2.65f : 1.80f)) { Drop(); return; }
                 float gap = Mathf.Min(DistanceToPalm(-1), DistanceToPalm(1));
                 if (stateTime < .11f || gap > .096f) return;
@@ -204,7 +212,8 @@ namespace Meadow.Movement
             float sag = Strain;
             var centre = hero.PhysicalChest + Vector3.up * (.185f - sag * .31f + extension * (.245f - .155f * sag));
             centre += Heading * (.285f + radius - .055f * extension + (Item.Kind == PropKind.Plank ? .075f : 0));
-            if (Item.Kind == PropKind.Barrel) centre += Heading * .065f;
+            if (Item.Kind == PropKind.Barrel) centre += Heading * .075f;
+            if (Item.Kind == PropKind.Crate) centre += Heading * .078f;
             var error = centre - Item.Centre;
             var speedError = hero.Velocity - rb.linearVelocity;
             if (releasePending && stateTime >= .22f)
@@ -240,9 +249,10 @@ namespace Meadow.Movement
                 if (Vector3.Dot(width, right) < 0) width = -width;
                 probe = centre + width * (.32f * side) - Heading * .20f;
                 if (State == Phase.Reaching)
-                    probe += width * Mathf.Clamp(Vector3.Dot(hero.PhysicalChest - centre, width), -.87f, .87f);
+                    probe += Vector3.up * .11f + width * Mathf.Clamp(Vector3.Dot(hero.PhysicalChest - centre, width), -.87f, .87f);
             }
-            if (Item.Kind == PropKind.Stone) probe += Vector3.up * .30f;
+            if (Item.Kind == PropKind.Stone) probe = centre + Vector3.up * .34f + right * (side * .18f) - Heading * .16f;
+            if (Item.Kind == PropKind.Crate) probe = centre + right * (side * .27f) - Heading * .4f;
             var point = Item.Shape.ClosestPoint(probe);
             return point + (probe - point).normalized * .018f;
         }

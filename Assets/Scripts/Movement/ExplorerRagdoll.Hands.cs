@@ -90,13 +90,14 @@ namespace Meadow.Movement
                 int side = hand.Arm.Side;
                 var goal = Grip.Contact(side);
                 AimHand(hand, goal);
-                if (Grip.State != MeadowGrip.Phase.Carrying) continue;
+                bool low = Grip.State == MeadowGrip.Phase.Reaching && Grip.Item.Kind == PropKind.Plank;
+                if (!low && Grip.State != MeadowGrip.Phase.Carrying) continue;
                 var palm = Palm(side);
                 var forearm = hand.Forearm.Body;
                 var relative = Grip.Item.Body.GetPointVelocity(goal) - forearm.GetPointVelocity(palm);
                 // Bias the glove into the grip through sudden starts and landings.
                 var correction = (goal - palm) * 510 + relative * 17;
-                forearm.AddForceAtPosition(Vector3.ClampMagnitude(correction, 72), palm, ForceMode.Force);
+                forearm.AddForceAtPosition(Vector3.ClampMagnitude(correction, low ? 48 : 72), palm, ForceMode.Force);
             }
         }
     }

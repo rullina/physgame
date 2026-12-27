@@ -28,7 +28,7 @@ namespace Meadow.Movement
         ExplorerRagdoll target;
         HashSet<Collider> blockers;
         readonly RaycastHit[] hits = new RaycastHit[16];
-        float lift, shoulder, carrying;
+        float lift, shoulder, carrying, lowReach;
         float pitch = 10, distance = 4.6f, shown = 4.6f, sinceManual, focusY;
 
         public void Follow(ExplorerRagdoll explorer, HashSet<Collider> solid)
@@ -43,7 +43,7 @@ namespace Meadow.Movement
             pitch = startPitch;
             sinceManual = 0;
             focusY = target.Feet.y;
-            lift = shoulder = carrying = 0;
+            lift = shoulder = carrying = lowReach = 0;
             shown = distance;
         }
 
@@ -143,7 +143,9 @@ namespace Meadow.Movement
             carrying = Mathf.MoveTowards(carrying, framing ? 1 : 0, dt * (framing ? 2.25f : 1.55f));
             float bias = Mathf.SmoothStep(0, 1, carrying);
             float boomYaw = Yaw - 27 * bias;
-            float boomPitch = Mathf.Lerp(pitch, Mathf.Min(pitch + 9, 55), bias);
+            bool lookDown = grip && grip.Active && grip.Item.Kind == PropKind.Plank && grip.State == MeadowGrip.Phase.Reaching;
+            lowReach = Mathf.MoveTowards(lowReach, lookDown ? 1 : 0, dt * 3.5f);
+            float boomPitch = Mathf.Lerp(pitch, Mathf.Min(pitch + 9 + 12 * lowReach, 55), bias);
             var offset = Quaternion.Euler(0, boomYaw, 0) * Vector3.right * (1.10f * bias * Mathf.Min(1, shown / 3.6f));
             if (bias > 0) focus += offset.normalized * Clearance(focus, offset.normalized, offset.magnitude);
             float min = Mathf.Min(2.95f, distance);

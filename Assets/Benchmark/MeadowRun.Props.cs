@@ -9,13 +9,13 @@ namespace Meadow.Benchmark
     {
         sealed class ItemStats
         {
-            public int Tries, Catches, Shots, Drops, Hits;
-            public float FullSpeed, Rebound, Rise, PeakSpin, Turn, Travel;
+            public int Tries, Catches, Shots, Drops, Hits, Still;
+            public float FullSpeed, Rebound, Rise, PeakSpin, Turn, Travel, EndSpin;
         }
 
         readonly Dictionary<PropKind, ItemStats> byKind = new();
         CarryProp intended, airborne;
-        bool propTrial, setDown, clearedBall, greeted;
+        bool propTrial, setDown, clearedBall, greeted, measuredEnd;
         int currentTrial = -1, propImage, wrongItem, launchContacts, launchReturns;
         float headingAtLift, landY, after;
         Vector3 carriedFrom;
@@ -42,7 +42,7 @@ namespace Meadow.Benchmark
                 currentTrial = trial;
                 intended = hands.Props[id % 5];
                 setDown = id >= 5 && (trial / 13 + round) % 2 == 1;
-                clearedBall = greeted = false;
+                measuredEnd = clearedBall = greeted = false;
                 propImage = 0;
                 airborne = null;
                 headingAtLift = 0;
@@ -138,6 +138,13 @@ namespace Meadow.Benchmark
                 }
                 if (after >= 0 && elapsed - after < .50f)
                     stats.Rise = Mathf.Max(stats.Rise, p.Centre.y - landY);
+                if (setDown && t > 6.56f && !measuredEnd)
+                {
+                    stats.EndSpin = Mathf.Max(stats.EndSpin, p.Body.angularVelocity.magnitude);
+                    if (p.Body.angularVelocity.magnitude < .45f && p.Body.linearVelocity.magnitude < .25f)
+                        stats.Still++;
+                    measuredEnd = true;
+                }
             }
             if (!Application.isEditor || trial >= 10 || propImage >= 4) return;
             float shot = propImage switch { 0 => 1.98f, 1 => 3.55f, 2 => 4.68f, _ => 5.30f };
@@ -153,7 +160,7 @@ namespace Meadow.Benchmark
             foreach (var pair in byKind)
             {
                 var s = pair.Value;
-                results.Add($"{pair.Key} caught {s.Catches}/{s.Tries}, turn {F(s.Turn)} deg, travel {F(s.Travel)} m, full {F(s.FullSpeed)} m/s, released {s.Shots}+{s.Drops}, first contacts {s.Hits}, rebound {F(s.Rebound)} m/s and {F(s.Rise)} m, spin {F(s.PeakSpin)}");
+                results.Add($"{pair.Key} caught {s.Catches}/{s.Tries}, turn {F(s.Turn)} deg, travel {F(s.Travel)} m, full {F(s.FullSpeed)} m/s, released {s.Shots}+{s.Drops}, first contacts {s.Hits}, rebound {F(s.Rebound)} m/s and {F(s.Rise)} m, spin {F(s.PeakSpin)}, still after drop {s.Still}/{s.Drops} peak end {F(s.EndSpin)}");
             }
             results.Add($"Wrong prop {wrongItem}");
         }
