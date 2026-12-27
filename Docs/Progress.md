@@ -156,3 +156,13 @@ Pass conditions set before implementing hands
 3. The throw prompt never changed with effort. Differentiate a full wind-up and a tap.
 4. Gamepad movement still showed a keyboard prompt on approach. Track the device before the first grab and show how to resume after Escape.
 5. The walk statistic included the new sprint. Exclude sprint laps. Check restored contacts and pick up the same dropped ball again before resetting.
+
+**[M2D](Progress/M2D.jpg) · c46b425 · 312.02 s**. 30/30 pickups, ≤0.321 s, including four unassisted second grabs. Palm p95 0.082 m, backing 2.64°, 5.759 vs 6.398 m/s level, six full releases at 10.600, tap ≤6.233, aim and carrier errors <0.001. Recovered 13/13 with no camera loss, early release or console error.
+
+1. One of 54 launch masks was clear at a render sample. A frame can contain several fixed steps. Move verification to every physics tick before simulation, then repeat.
+2. The final held prop reached the end of the run. The other 29 releases restored contact, including reset and trip. Retest the last pattern before exit.
+3. A slow frame stretched a tap, increasing speed to 6.23 m/s. The full wind-up still beat the tap by 70%. Recheck on Windows.
+4. The moving grip had been the least stable. The first stride now peaked near 0.11 m in the opening trace. Keep the rapid turn and sprint in the regression.
+5. The ball still overlaps the helmet when the explorer pitches on a slope. Center visibility rose to 1,702/1,760 frames. Review longer shapes under the same camera in module 3.
+
+Shared CPU load slowed the editor to 33.31 FPS with a 1.09 s worst frame. The real-time run took 333.76 s. Report standalone performance separately.
