@@ -63,3 +63,13 @@ Five worst findings and changes for D
 3. At full speed both hands disappear behind the coat (4). Slow the fastest step cadence and give the arms a little more clearance.
 4. The orbit looks almost straight down by the tree (17–18, 20). Lower the manual pitch limit and prevent automatic yaw steering a held strafe.
 5. The finite back edge seen in the interrupted probe could still show behind the explorer. Extend the grass mesh from the authored dry edges. Drive toward both the lake and rear bank and return under stick input.
+
+**[1D](Progress/M1D.jpg) · cdb8a98 · failed** Continuous 605.005 s, 613.411 wall, 103,945 frames, 30,259 physics steps. The only reset was at the start. Walk/sprint 3.40/7.007 m/s, residual 0.006. 26/26 jumps (0.818–0.819 m), 25/25 recoveries (≤1.894 s). Zero extra falls, uncommanded inversions, discontinuities, console errors or lost markers. Longest inversion during a deliberate trip 0.220 s. The camera failed the 0.20 s occlusion budget at 0.223 s.
+
+Five worst findings and changes for E
+
+1. A spruce blocks the torso at (8.2, 1.2, 3.9) during a downhill return. Search below the lower branches as well as above.
+2. The view changes pitch by 46° in 0.10 s by the granite. Check up to 0.58 m ahead of the moving explorer and limit corrective turn rates while clearance allows.
+3. The camera approaches to roughly 1.6 m on one hillside. Reject short boom candidates and search multiple elevations on either side.
+4. The relaxed distance could sit behind geometry even with a clear endpoint. Recheck the final line of sight before placing the camera.
+5. The transient anchor gap reaches 0.192 m at a snag. Project separated anchors earlier and measure the physical gap separately from interpolation.
