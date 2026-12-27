@@ -86,8 +86,8 @@ namespace Meadow.Movement
             var point = hero.Feet + Quaternion.Euler(0, hero.Facing, 0) * Vector3.right * (side * .31f);
             float run = Mathf.InverseLerp(.6f, 6.5f, speed);
             float stride = (side < 0 ? .96f : 1.04f) * (.9f + .2f * (float)varies.NextDouble());
-            Play(Cue.Step, foley.Steps[boot], point, (.072f + run * .076f) * stride, (.71f + .12f * run) * stride);
-            Play(Cue.Sole, foley.Sole, point, (.066f + .098f * run) / stride, stride);
+            Play(Cue.Step, foley.Steps[boot], point, (.070f + run * .048f) * stride, (.71f + .12f * run) * stride);
+            Play(Cue.Sole, foley.Sole, point, (.044f + .063f * run) / stride, stride);
             boot = (boot + 1 + varies.Next(3)) % foley.Steps.Length;
         }
 
@@ -95,7 +95,7 @@ namespace Meadow.Movement
         {
             if (speed < 1.35f) return;
             quietUntil = Time.fixedTime + .14f;
-            Play(Cue.Landing, foley.Landing, hero.Feet, Mathf.Lerp(.10f, .47f, Mathf.InverseLerp(1.35f, 6, speed)));
+            Play(Cue.Landing, foley.Landing, hero.Feet, Mathf.Lerp(.095f, .355f, Mathf.InverseLerp(1.35f, 6, speed)));
         }
 
         internal void Effort(float pitch)
@@ -110,13 +110,13 @@ namespace Meadow.Movement
         internal void Grip(CarryProp prop)
         {
             float weight = Mathf.InverseLerp(6, 65, prop.Body.mass);
-            Play(Cue.Grip, foley.Grab, prop.Centre, .242f, 1.04f - .3f * weight);
+            Play(Cue.Grip, foley.Grab, prop.Centre, .242f, 1.04f - .3f * weight, prop.Kind);
             if (weight > .35f) Effort(.92f);
         }
 
         internal void Toss(CarryProp prop, float charge)
         {
-            Play(Cue.Toss, foley.Throw, prop.Centre, .225f + .14f * charge, .91f + .18f * charge);
+            Play(Cue.Toss, foley.Throw, prop.Centre, .142f + .117f * charge, .79f + .22f * charge, prop.Kind);
         }
 
         internal static float ImpactGain(float impulse) =>

@@ -24,7 +24,7 @@ namespace Meadow.Movement
         internal MeadowSound Sound;
         float nextHit;
         Vector3 incoming, previous;
-        float recentSpeed;
+        float recentSpeed, lastKnock;
 
         public void Prepare(PropKind kind, float radius, float bounce, float friction, float rolling)
         {
@@ -130,7 +130,10 @@ namespace Meadow.Movement
                 if (impulse < Body.mass * .38f) impulse = Body.mass * stop;
             }
             else if (approach < .64f) return;
+            // The hoop rolls across adjacent triangles. Don't replay one thud on every seam.
+            if (Kind == PropKind.Barrel && Time.fixedTime - lastKnock < .40f && impulse < Body.mass * .96f) return;
             if (impulse < Mathf.Max(1.5f, Body.mass * .14f)) return;
+            lastKnock = Time.fixedTime;
             Sound.Impact(this, point.point, impulse);
             nextHit = Time.fixedTime + (Kind == PropKind.Ball ? .095f : .15f);
         }

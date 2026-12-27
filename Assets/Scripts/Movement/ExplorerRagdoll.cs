@@ -425,7 +425,9 @@ namespace Meadow.Movement
             if (swing > 0)
             {
                 float stride = (Meadow ? 2.55f : 1.8f) * Mathf.Sin(Mathf.Max(swing, 8) * Mathf.Deg2Rad);
-                float cadence = Meadow ? Mathf.Min(2.48f, speed / stride) : Mathf.Min(3.5f, speed / stride);
+                // Without a speed-dependent cap even a walk hits the sprint cadence.
+                float cadence = Meadow ? Mathf.Lerp(1.35f, 2.48f, Mathf.InverseLerp(.5f, 6.16f, speed)) : 3.5f;
+                cadence = Mathf.Min(cadence, speed / stride);
                 int previous = Mathf.FloorToInt(step / Mathf.PI + .16f);
                 step += dt * cadence * 2 * Mathf.PI;
                 if (Sound && Mathf.FloorToInt(step / Mathf.PI + .16f) != previous)

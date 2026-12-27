@@ -65,7 +65,8 @@ namespace Meadow.Movement
                 opening += (pressure - opening) * delta * 68;
                 random = unchecked(random * 1664525u + 1013904223u);
                 float air = (random >> 9) * (2f / 8388608f) - 1;
-                float breath = 112 + 83 * opening + 25 * shift;
+                float breath = 115 + 68 * opening + 25 * shift;
+                if (stress > 1.2f) breath += 71 * pressure - 22;
                 phase += delta * breath * (stress + shift + air * .034f);
                 if (phase >= 1) phase -= 1;
                 // Pulse of air as the airway opens, then the muffled closing edge.
