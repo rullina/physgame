@@ -325,10 +325,13 @@ namespace Meadow.Movement
                 }
                 else if (walkable)
                 {
-                    push = MovementCore.GroundAcceleration(velocity, Wish, Sprint, normal, Profile, grip, gravity, dt);
+                    var command = Grip && Grip.Active ? Wish * Grip.Pace : Wish;
+                    if (Grip && Grip.State == MeadowGrip.Phase.Reaching && command.sqrMagnitude < .01f)
+                        command = Grip.Approach;
+                    push = MovementCore.GroundAcceleration(velocity, command, Sprint, normal, Profile, grip, gravity, dt);
                     // Settle the boots into slopes instead of carrying their downhill side in midair.
                     float sole = Meadow ? .018f + .042f * Mathf.InverseLerp(6, 28, SlopeAngle) : 0;
-                    float lift = MovementCore.SpringAcceleration(height + sole, torso.Body.linearVelocity.y, follow);
+                    float lift = MovementCore.SpringAcceleration(height + sole + (Grip ? Grip.Crouch : 0), torso.Body.linearVelocity.y, follow);
                     // Rising from the ground is capped so the spring does not launch the body.
                     lift = gravity + Mathf.Min(lift, recovering ? 10 : 60);
                     torso.Body.AddForce((push + Vector3.up * lift) * (mass * strength), ForceMode.Force);
@@ -376,7 +379,7 @@ namespace Meadow.Movement
         void Turn(Vector3 velocity, float dt)
         {
             // Face the input while pressing, the travel direction while coasting.
-            var heading = Wish;
+            var heading = Grip && Grip.Active ? Grip.Heading : Wish;
             if (heading.sqrMagnitude <= .01f)
             {
                 heading = new Vector3(velocity.x, 0, velocity.z);
@@ -419,6 +422,7 @@ namespace Meadow.Movement
                 float cadence = Meadow ? Mathf.Min(2.48f, speed / stride) : Mathf.Min(3.5f, speed / stride);
                 step += dt * cadence * 2 * Mathf.PI;
             }
+            PoseGrips();
             float cycle = Mathf.Sin(step) * swing;
             float drive = Mathf.Lerp(Meadow ? .055f : .12f, 1, strength) * Profile.Stiffness;
             foreach (var part in parts)
@@ -454,11 +458,14 @@ namespace Meadow.Movement
                     pose = Quaternion.AngleAxis(part.Side * outward, Vector3.forward) *
                            Quaternion.AngleAxis(-forward, Vector3.right);
                 }
+                bool grasp = Grip && Grip.Active && !part.Leg && part.Side != 0 && !Limp;
+                var hand = grasp ? hands[part.Side > 0 ? 1 : 0] : null;
+                if (hand != null) pose = part.Lower ? hand.LowerPose : hand.UpperPose;
                 part.Joint.targetRotation = Quaternion.Inverse(pose);
                 part.Joint.slerpDrive = new JointDrive
                 {
-                    positionSpring = part.Spring * drive,
-                    positionDamper = part.Damper * Mathf.Sqrt(drive),
+                    positionSpring = hand != null ? (part.Lower ? 66 : 172) : part.Spring * drive,
+                    positionDamper = hand != null ? (part.Lower ? 3.4f : 8) : part.Damper * Mathf.Sqrt(drive),
                     maximumForce = 10000
                 };
             }

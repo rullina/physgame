@@ -97,6 +97,7 @@ namespace Meadow.Movement
                 reach = (At(name + "Hand") - forearm.Rest) * 1.5f; // Past the wrist, over the hand.
                 Capsule(forearm, reach * .5f, Quaternion.FromToRotation(Vector3.up, reach), .09f, reach.magnitude + .14f);
                 Join(forearm, arm, 14, 1.2f, -15, 135, 4, 4);
+                BindHand(arm, forearm, reach);
                 Follow(forearm, name + "LowerArm");
 
                 var leg = Add(hero, feet, "Leg " + letter, At(name + "UpperLeg"), 5, side);

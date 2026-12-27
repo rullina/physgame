@@ -9,6 +9,7 @@ namespace Meadow.Movement
     {
         const float MouseDegreesPerPixel = .12f, StickDegreesPerSecond = 160, FollowDelay = 2.5f;
 
+        internal float AimPitch => pitch;
         public float Yaw { get; private set; }
         public bool Meadow { get; set; }
         public bool AutoFollow { get; set; } = true;

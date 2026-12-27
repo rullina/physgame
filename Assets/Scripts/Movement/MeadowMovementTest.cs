@@ -26,6 +26,7 @@ namespace Meadow.Movement
 
         ExplorerRagdoll explorer;
         OrbitCamera orbit;
+        MeadowGrip grip;
         Collider terrain;
         int spot;
         float previousStepLimit;
@@ -76,6 +77,8 @@ namespace Meadow.Movement
             orbit.Meadow = true;
             orbit.Follow(explorer, solid);
             if (trees) orbit.Foliage = trees.GetComponent<MeshRenderer>();
+            grip = gameObject.AddComponent<MeadowGrip>();
+            grip.Initialise(explorer, orbit, terrain);
             Go(0);
         }
 
@@ -212,6 +215,7 @@ namespace Meadow.Movement
 
         void Go(int index)
         {
+            if (grip) grip.ResetProps();
             spot = index;
             explorer.Teleport(Ground(Spots[spot]), Spots[spot].Facing);
             orbit.Snap(Spots[spot].CameraYaw, Spots[spot].CameraPitch);
