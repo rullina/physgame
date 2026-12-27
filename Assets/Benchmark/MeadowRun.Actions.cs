@@ -21,7 +21,9 @@ namespace Meadow.Benchmark
         Vector3 beforeLaunch;
         int snapshots, sightFrames, inSight, graceChecks, graceFaults;
         float levelEmpty, levelLoaded, glove, bufferedSpeed;
-        float launchAt = -20, looseAt = -20;
+        float looseAt = -20;
+        int fixedThrows;
+        float sinceImpulse = 100;
         CarryProp released, previousLoad;
         int checkedReset, stuck, regains;
 
@@ -140,7 +142,6 @@ namespace Meadow.Benchmark
             if (hands.Throws != thrown)
             {
                 thrown = hands.Throws;
-                launchAt = elapsed;
                 carryExpected = false;
                 var velocity = hands.LastThrown.Body.linearVelocity;
                 var launch = hands.LastLaunch;
@@ -170,11 +171,6 @@ namespace Meadow.Benchmark
                     }
                 }
                 RecordLaunch();
-            }
-            if (hands.LastThrown && elapsed - launchAt < .065f && !pad.selectButton.isPressed)
-            {
-                ++graceChecks;
-                if (!hands.ContactsIgnored(hands.LastThrown)) graceFaults++;
             }
             if (hands.Drops != dropsObserved)
             {
@@ -218,6 +214,23 @@ namespace Meadow.Benchmark
                     snapshots++;
                 }
             }
+        }
+
+        // The grace period advances in fixed steps, even when one frame runs several ticks.
+        void CheckCollisionGrace()
+        {
+            if (!hands || !hands.LastThrown) return;
+            if (hands.Throws != fixedThrows)
+            {
+                fixedThrows = hands.Throws;
+                sinceImpulse = 0;
+            }
+            if (sinceImpulse < .119f && !pad.selectButton.isPressed)
+            {
+                ++graceChecks;
+                if (!hands.ContactsIgnored(hands.LastThrown)) graceFaults++;
+            }
+            sinceImpulse += Time.fixedDeltaTime;
         }
 
         partial void RecordLaunch();

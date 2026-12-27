@@ -42,6 +42,7 @@ namespace Meadow.Benchmark
         {
             if (!scripting || finished) return;
             physicalSteps++;
+            CheckCollisionGrace();
             bool over = (core.rotation * Vector3.up).y < 0;
             if (over && !previousFlip && !hero.Limp && !hero.Rising) freeFlips++;
             fixedInversion = over ? fixedInversion + Time.fixedDeltaTime : 0;
