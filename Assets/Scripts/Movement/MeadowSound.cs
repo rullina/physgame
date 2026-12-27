@@ -5,7 +5,7 @@ namespace Meadow.Movement
 {
     public sealed class MeadowSound : MonoBehaviour
     {
-        internal enum Cue { Step, Grip, Toss, Landing, Impact, Effort }
+        internal enum Cue { Step, Grip, Toss, Landing, Impact, Effort, Sole }
         internal event Action<Cue, PropKind, float, float> Played;
         internal bool WindPlaying => air && air.isPlaying;
         readonly AudioSource[] channels = new AudioSource[12];
@@ -18,7 +18,7 @@ namespace Meadow.Movement
         internal int Pulses => lungs.Pulses;
         internal float Peak => lungs.Peak;
         int cursor, boot;
-        float quietUntil, nextVoice;
+        float quietUntil, nextVoice, fallAt = float.PositiveInfinity;
 
         internal void Begin(ExplorerRagdoll player, Camera cameraRig, MeadowGrip grip)
         {
@@ -30,7 +30,7 @@ namespace Meadow.Movement
             air = Channel();
             air.clip = foley.Wind;
             air.loop = true;
-            air.volume = .043f;
+            air.volume = .028f;
             air.Play();
             var chamber = new GameObject("Explorer | air");
             chamber.transform.SetParent(hero.transform, false);
@@ -54,7 +54,13 @@ namespace Meadow.Movement
             var velocity = hero.Velocity;
             lungs.Load(velocity.y);
             velocity.y = 0;
-            float breeze = .043f + .041f * Mathf.InverseLerp(2, 7, velocity.magnitude);
+            float breeze = .028f + .030f * Mathf.InverseLerp(2, 7, velocity.magnitude);
+            air.panStereo = Mathf.Sin(Time.time * .53f) * .21f;
+            if (Time.time >= fallAt)
+            {
+                if (hero.Limp && hero.Grounded) Land(3.15f);
+                fallAt = float.PositiveInfinity;
+            }
             air.volume = Mathf.MoveTowards(air.volume, breeze, .055f * Time.deltaTime);
         }
 
@@ -79,7 +85,9 @@ namespace Meadow.Movement
             if (!hero.Grounded || hero.Limp || hero.Rising || Time.fixedTime < quietUntil || speed < .68f) return;
             var point = hero.Feet + Quaternion.Euler(0, hero.Facing, 0) * Vector3.right * (side * .31f);
             float run = Mathf.InverseLerp(.6f, 6.5f, speed);
-            Play(Cue.Step, foley.Steps[boot], point, .105f + run * .089f, .80f + .12f * run);
+            float stride = (side < 0 ? .96f : 1.04f) * (.9f + .2f * (float)varies.NextDouble());
+            Play(Cue.Step, foley.Steps[boot], point, (.072f + run * .076f) * stride, (.71f + .12f * run) * stride);
+            Play(Cue.Sole, foley.Sole, point, (.066f + .098f * run) / stride, stride);
             boot = (boot + 1 + varies.Next(3)) % foley.Steps.Length;
         }
 
@@ -92,22 +100,23 @@ namespace Meadow.Movement
 
         internal void Effort(float pitch)
         {
+            if (hero.Limp) fallAt = Time.time + .34f;
             if (Time.fixedTime < nextVoice) return;
             nextVoice = Time.fixedTime + .82f;
-            lungs.Squeeze(pitch * (.96f + .08f * (float)varies.NextDouble()));
+            lungs.Squeeze((hero.Limp ? 1.32f : pitch) * (.96f + .08f * (float)varies.NextDouble()));
             Played?.Invoke(Cue.Effort, PropKind.Ball, 0, 3600f / AudioSettings.outputSampleRate);
         }
 
         internal void Grip(CarryProp prop)
         {
             float weight = Mathf.InverseLerp(6, 65, prop.Body.mass);
-            Play(Cue.Grip, foley.Grab, prop.Centre, .34f, 1.04f - .3f * weight);
+            Play(Cue.Grip, foley.Grab, prop.Centre, .242f, 1.04f - .3f * weight);
             if (weight > .35f) Effort(.92f);
         }
 
         internal void Toss(CarryProp prop, float charge)
         {
-            Play(Cue.Toss, foley.Throw, prop.Centre, .26f + .18f * charge, .92f + .19f * charge);
+            Play(Cue.Toss, foley.Throw, prop.Centre, .225f + .14f * charge, .91f + .18f * charge);
         }
 
         internal static float ImpactGain(float impulse) =>

@@ -11,7 +11,7 @@ namespace Meadow.Movement
         const int Rate = 24000;
         readonly List<AudioClip> made = new();
         readonly System.Random source = new(1729);
-        internal readonly AudioClip Wind, Grab, Throw, Landing;
+        internal readonly AudioClip Wind, Grab, Throw, Landing, Sole;
         internal readonly AudioClip[] Steps = new AudioClip[4], Hits = new AudioClip[5];
 
         float Noise() => (float)source.NextDouble() * 2 - 1;
@@ -62,7 +62,7 @@ namespace Meadow.Movement
         {
             for (int i = 0; i < Steps.Length; ++i)
                 Steps[i] = Resources.Load<AudioClip>("MeadowAudio/step_grass" + i);
-            Air pine = default, water = default, leather = default, sleeve = default, boot = default;
+            Air pine = default, water = default, leather = default, sleeve = default, boot = default, sole = default;
             float gust = 0;
             Wind = Make("Fir branches over water", 13.7f, t =>
             {
@@ -73,26 +73,31 @@ namespace Meadow.Movement
             }, true);
             Grab = Make("Glove grip", .24f, t =>
             {
-                float close = Shape(t, 0, .007f, 40), squeeze = Shape(t, .047f, .012f, 23);
-                return leather.Band(Noise(), .033f, .49f) * (.47f * close + .21f * squeeze)
-                    + Mathf.Sin(t * (1160 - 1720 * t)) * close * .32f
-                    + Mathf.Sin(t * (1590 + 2100 * t)) * squeeze * .063f;
+                float close = Shape(t, 0, .019f, 40), squeeze = Shape(t, .055f, .022f, 25);
+                return leather.Band(Noise(), .020f, .28f) * (.31f * close + .26f * squeeze)
+                    + Mathf.Sin(t * (970 - 1180 * t)) * close * .36f
+                    + Mathf.Sin(t * (1405 + 3100 * t)) * squeeze * .13f;
             });
             Throw = Make("Sleeve rush", .36f, t =>
             {
-                float fold = Shape(t, 0, .009f, 60), rush = Shape(t, .01f, .036f, 16);
-                return sleeve.Band(Noise(), .034f, .12f + .22f * rush) * (fold + 2.4f * rush)
-                    + Mathf.Sin(t * (770 - 980 * t)) * rush * .21f;
+                float fold = Shape(t, 0, .025f, 48), rush = Shape(t, .005f, .104f, 10);
+                return sleeve.Band(Noise(), .013f, .15f + .29f * Mathf.Exp(-22 * t)) * (.28f * fold + 2.9f * rush)
+                    + Mathf.Sin(t * (890 - 950 * t)) * rush * .085f;
+            });
+            Sole = Make("Boot roll", .23f, t =>
+            {
+                var tread = Shape(t, 0, .010f, 38) + Shape(t, .045f, .016f, 24) * .51f;
+                return (sole.Band(Noise(), .012f, .129f) + .22f * Mathf.Sin(t * (613 - 774 * t))) * tread;
             });
             Landing = Make("Double boot landing", .42f, t =>
             {
                 float pressure = Shape(t, 0, .003f, 24) + Shape(t, .044f, .005f, 21) * .68f;
                 return (boot.Band(Noise(), .01f, .15f) + .43f * Mathf.Sin(t * (540 - 525 * t))) * pressure;
             });
-            Hits[(int)PropKind.Ball] = Impact("Rubber skin", 141, 241, 488, 19, .11f);
+            Hits[(int)PropKind.Ball] = Impact("Rubber skin", 165, 361, 677, 15, .055f);
             Hits[(int)PropKind.Crate] = Impact("Crate joints", 114, 272, 575, 32, .49f);
             Hits[(int)PropKind.Plank] = Impact("Pine flex", 176, 458, 982, 23, .38f);
-            Hits[(int)PropKind.Barrel] = Impact("Oak and hoops", 86, 231, 719, 14, .26f);
+            Hits[(int)PropKind.Barrel] = Impact("Oak and hoops", 87, 193, 720, 17, .31f);
             Hits[(int)PropKind.Stone] = Impact("Stone and grit", 63, 131, 390, 33, .71f);
         }
 

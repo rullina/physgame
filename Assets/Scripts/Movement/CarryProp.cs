@@ -23,6 +23,8 @@ namespace Meadow.Movement
         PhysicsMaterial surface;
         internal MeadowSound Sound;
         float nextHit;
+        Vector3 incoming, previous;
+        float recentSpeed;
 
         public void Prepare(PropKind kind, float radius, float bounce, float friction, float rolling)
         {
@@ -68,6 +70,7 @@ namespace Meadow.Movement
         {
             Returns++;
             nextHit = Time.fixedTime + .24f;
+            incoming = previous = Vector3.zero;
             Body.position = Home;
             Body.rotation = homeTurn;
             Body.linearVelocity = Vector3.zero;
@@ -78,6 +81,9 @@ namespace Meadow.Movement
         void FixedUpdate()
         {
             if (Held) return;
+            previous = incoming;
+            incoming = Body.linearVelocity + Physics.gravity * Time.fixedDeltaTime;
+            recentSpeed = Mathf.Max(incoming.sqrMagnitude, previous.sqrMagnitude);
             var at = Body.position;
             if (at.y < -3.1f || Mathf.Abs(at.x) > 17.6f || at.z < -13 || at.z > 15) ReturnHome();
         }
@@ -85,17 +91,7 @@ namespace Meadow.Movement
         void OnCollisionEnter(Collision collision)
         {
             if (Held || collision.contactCount == 0) return;
-            if (Sound && Time.fixedTime >= nextHit && collision.relativeVelocity.sqrMagnitude > .64f)
-            {
-                // A collision between two loose props notifies both bodies. Sound it once.
-                var other = collision.rigidbody ? collision.rigidbody.GetComponent<CarryProp>() : null;
-                float impulse = collision.impulse.magnitude;
-                if ((!other || other.Held || Kind < other.Kind) && impulse > .75f)
-                {
-                    Sound.Impact(this, collision.GetContact(0).point, impulse);
-                    nextHit = Time.fixedTime + .10f;
-                }
-            }
+            ContactSound(collision);
             if (collision.rigidbody) return;
             for (int i = 0; i < collision.contactCount; ++i)
             {
@@ -107,6 +103,36 @@ namespace Meadow.Movement
                 GroundY = Centre.y;
                 break;
             }
+        }
+
+        // The swept hulls may first enter a speculative contact with no impulse.
+        // Listen for the actual stop, which can arrive on a later solver step.
+        void OnCollisionStay(Collision collision)
+        {
+            if (!Held && Shape is MeshCollider) ContactSound(collision);
+        }
+
+        void ContactSound(Collision collision)
+        {
+            if (!Sound || Time.fixedTime < nextHit || collision.contactCount == 0) return;
+            var other = collision.rigidbody ? collision.rigidbody.GetComponent<CarryProp>() : null;
+            if (other && !other.Held && Kind > other.Kind) return;
+            float approach = collision.relativeVelocity.sqrMagnitude;
+            var point = collision.GetContact(0);
+            float impulse = collision.impulse.magnitude;
+            if (!collision.rigidbody && Shape is MeshCollider)
+            {
+                float closing = Mathf.Max(-Vector3.Dot(point.normal, incoming), -Vector3.Dot(point.normal, previous));
+                float stop = closing + Vector3.Dot(point.normal, Body.linearVelocity);
+                if (recentSpeed < .64f || closing < .66f || stop < .46f) return;
+                // Use the change in normal momentum if PhysX applied its impulse
+                // before the overlapping-contact callback.
+                if (impulse < Body.mass * .38f) impulse = Body.mass * stop;
+            }
+            else if (approach < .64f) return;
+            if (impulse < Mathf.Max(1.5f, Body.mass * .14f)) return;
+            Sound.Impact(this, point.point, impulse);
+            nextHit = Time.fixedTime + (Kind == PropKind.Ball ? .095f : .15f);
         }
 
         internal void Steady(float yaw)

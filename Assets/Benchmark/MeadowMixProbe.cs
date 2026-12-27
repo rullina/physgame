@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Meadow.Benchmark
 {
     // The playback check samples the game's AudioListener. It never touches the microphone
-    // or the desktop mix. Save just the first lap for offline listening.
+    // or the desktop mix. Save just the first three laps for offline listening.
     public sealed class MeadowMixProbe : MonoBehaviour
     {
         float[] opening = Array.Empty<float>();
@@ -18,7 +18,7 @@ namespace Meadow.Benchmark
         {
             rate = AudioSettings.outputSampleRate;
 #if UNITY_EDITOR
-            opening = new float[rate * 2 * 27];
+            opening = new float[rate * 2 * 73];
 #endif
             reading = true;
         }
