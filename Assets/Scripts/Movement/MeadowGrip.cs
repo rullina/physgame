@@ -19,7 +19,9 @@ namespace Meadow.Movement
         internal bool PoseArms => Active || FollowThrough > 0;
         internal float ShoulderTime { get; private set; }
         internal float Effort => Active ? 7 * (1 - lift) - 11 * extension : 14 * FollowThrough;
-        public float Crouch => Active ? Mathf.Lerp(.115f, .024f, lift) : 0;
+        public float Crouch => !Active ? 0 : Mathf.Lerp(Item.Kind == PropKind.Plank ? .188f : .115f,
+            Mathf.Lerp(.024f, .126f, Strain), lift);
+        float Strain => Active ? Mathf.Clamp01((Item.Body.mass - 6) / 74) : 0;
         public float Charge { get; private set; }
         public bool Charging { get; private set; }
         public int Grabs { get; private set; }
@@ -179,7 +181,7 @@ namespace Meadow.Movement
                     Heading = Quaternion.Euler(0, holdYaw, 0) * Vector3.forward;
                 }
                 Approach = flat.normalized * Mathf.Clamp((flat.magnitude - Item.Radius - .13f) * 2, 0, .58f);
-                if (stateTime > 1.25f || flat.magnitude > 1.80f) { Drop(); return; }
+                if (stateTime > 1.40f || flat.magnitude > (Item.Kind == PropKind.Plank ? 2.65f : 1.80f)) { Drop(); return; }
                 float gap = Mathf.Min(DistanceToPalm(-1), DistanceToPalm(1));
                 if (stateTime < .11f || gap > .096f) return;
                 LastTouch = gap;
@@ -195,13 +197,14 @@ namespace Meadow.Movement
             Approach = Vector3.zero;
             holdYaw = Mathf.MoveTowardsAngle(holdYaw, orbit.Yaw, 205 * dt);
             Heading = Quaternion.Euler(0, holdYaw, 0) * Vector3.forward;
-            lift = Mathf.MoveTowards(lift, 1, dt * 3.7f);
+            lift = Mathf.MoveTowards(lift, 1, dt * Mathf.Lerp(3.7f, 1.6f, Strain));
             extension = Mathf.MoveTowards(extension, Charging ? Charge : 0, dt * 5);
             var rb = Item.Body;
             var radius = Mathf.Clamp(Item.Radius, .10f, .55f);
-            float sag = Mathf.Clamp01((rb.mass - 6) / 74);
-            var centre = hero.PhysicalChest + Vector3.up * (.185f - sag * .24f + extension * .245f);
-            centre += Heading * (.285f + radius - .055f * extension);
+            float sag = Strain;
+            var centre = hero.PhysicalChest + Vector3.up * (.185f - sag * .31f + extension * (.245f - .155f * sag));
+            centre += Heading * (.285f + radius - .055f * extension + (Item.Kind == PropKind.Plank ? .075f : 0));
+            if (Item.Kind == PropKind.Barrel) centre += Heading * .065f;
             var error = centre - Item.Centre;
             var speedError = hero.Velocity - rb.linearVelocity;
             if (releasePending && stateTime >= .22f)
@@ -215,7 +218,9 @@ namespace Meadow.Movement
             acceleration += Vector3.ClampMagnitude(push, 20) * (.82f * Pace * lift);
             lastPace = hero.Velocity;
             rb.AddForce(Vector3.ClampMagnitude(acceleration * rb.mass, 1400), ForceMode.Force);
-            rb.AddTorque(Vector3.ClampMagnitude(-rb.angularVelocity * 10, 45), ForceMode.Acceleration);
+            if (Item.Kind == PropKind.Ball)
+                rb.AddTorque(Vector3.ClampMagnitude(-rb.angularVelocity * 10, 45), ForceMode.Acceleration);
+            else Item.Steady(holdYaw);
             if (error.magnitude > 1.50f && stateTime > .35f) { Drop(); return; }
 
         }
@@ -229,6 +234,15 @@ namespace Meadow.Movement
             var radial = Mathf.Clamp(Item.Radius, .12f, .55f);
             // Approach the near face with palms apart. ClosestPoint follows tilted and rolling shapes.
             var probe = centre + right * (side * (radial + .06f)) - Heading * (radial + .08f);
+            if (Item.Kind == PropKind.Plank)
+            {
+                var width = Item.Body.rotation * Vector3.right;
+                if (Vector3.Dot(width, right) < 0) width = -width;
+                probe = centre + width * (.32f * side) - Heading * .20f;
+                if (State == Phase.Reaching)
+                    probe += width * Mathf.Clamp(Vector3.Dot(hero.PhysicalChest - centre, width), -.87f, .87f);
+            }
+            if (Item.Kind == PropKind.Stone) probe += Vector3.up * .30f;
             var point = Item.Shape.ClosestPoint(probe);
             return point + (probe - point).normalized * .018f;
         }
@@ -263,7 +277,14 @@ namespace Meadow.Movement
             ShoulderTime = .73f;
             Release();
             prop.Body.AddForce(LastLaunch - prop.Body.linearVelocity, ForceMode.VelocityChange);
-            prop.Body.angularVelocity = Vector3.Cross(aim, Vector3.up) * (1.6f + 2.4f * LastCharge);
+            float spin = prop.Kind == PropKind.Ball ? 1.6f + 2.4f * LastCharge : prop.Kind switch
+            {
+                PropKind.Barrel => 2.8f,
+                PropKind.Plank => 1.4f,
+                PropKind.Crate => .18f,
+                _ => .05f
+            };
+            prop.Body.angularVelocity = Vector3.Cross(aim, Vector3.up) * spin;
             hero.Recoil(-aim * Mathf.Min(.65f, speed * prop.Body.mass / hero.Profile.Mass * .42f));
         }
 

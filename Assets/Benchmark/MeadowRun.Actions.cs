@@ -88,13 +88,17 @@ namespace Meadow.Benchmark
             }
         }
 
-        bool AlternateRoute(float t) => false;
+        bool AlternateRoute(float t)
+        {
+            if (module < 3) return false;
+            return PropRoute(t);
+        }
 
         partial void CheckAction(float dt)
         {
             if (!hands) return;
-            var p = hands.Item ? hands.Item : hands.Props[0];
-            if (pad.buttonWest.wasPressedThisFrame && (actionTime < 1 || actionTime is >= 4.5f and < 4.8f) && !movementBlock)
+            var p = hands.Item ? hands.Item : (propTrial && intended ? intended : hands.Props[0]);
+            if (pad.buttonWest.wasPressedThisFrame && (propTrial ? actionTime < 2.1f : actionTime < 1 || actionTime is >= 4.5f and < 4.8f) && !movementBlock)
             {
                 attempted++;
                 startGrip = elapsed;
@@ -104,7 +108,8 @@ namespace Meadow.Benchmark
                 caught = hands.Grabs;
                 carryExpected = true;
                 glove = Mathf.Max(glove, hands.LastTouch);
-                if (actionTime > 4.5f && pattern == 4) regains++;
+                if (propTrial) CheckPickup(p);
+                else if (actionTime > 4.5f && pattern == 4) regains++;
                 grabEvents++;
                 maxReach = Mathf.Max(maxReach, elapsed - startGrip);
             }
@@ -122,10 +127,10 @@ namespace Meadow.Benchmark
                 var front = core.rotation * Vector3.forward;
                 front.y = 0;
                 face = Vector3.Angle(front, to);
-                if (actionTime > 1.40f && hero.Grounded && hero.SlopeAngle < 8 && !movementBlock)
+                if (actionTime > (propTrial ? 2.9f : 1.40f) && hero.Grounded && hero.SlopeAngle < 8 && !movementBlock)
                     drift.Add(Mathf.Max(l, r));
-                if (pattern == 4 && actionTime is > 1.72f and < 2.50f) worstBack = Mathf.Max(worstBack, face);
-                if (pattern == 3 && actionTime is > 2.22f and < 2.85f) loadPeak = Mathf.Max(loadPeak, flat.magnitude);
+                if (!propTrial && pattern == 4 && actionTime is > 1.72f and < 2.50f) worstBack = Mathf.Max(worstBack, face);
+                if (!propTrial && pattern == 3 && actionTime is > 2.22f and < 2.85f) loadPeak = Mathf.Max(loadPeak, flat.magnitude);
                 if (pattern == 3 && !movementBlock && hero.Sprint && hero.Grounded && hero.SlopeAngle < 1.5f)
                     levelLoaded = Mathf.Max(levelLoaded, flat.magnitude);
                 if (!movementBlock && actionTime > 1.4f)
@@ -170,12 +175,13 @@ namespace Meadow.Benchmark
                         fullCount++;
                     }
                 }
+                if (propTrial) LaunchProp(hands.LastThrown, velocity);
                 RecordLaunch();
             }
             if (hands.Drops != dropsObserved)
             {
                 dropsObserved = hands.Drops;
-                if (carryExpected && actionTime < 2.80f && !pad.selectButton.isPressed && !movementBlock && module == 2)
+                if (carryExpected && actionTime < 2.80f && !pad.selectButton.isPressed && !movementBlock )
                     accidental++;
                 carryExpected = false;
             }
@@ -201,8 +207,9 @@ namespace Meadow.Benchmark
                 if (elapsed > nextReport - .10f && Application.isEditor)
                     File.WriteAllText(Path.Combine(folder, "actions.csv"), actions.ToString());
             }
+            if (module >= 3) WatchProps();
             ObserveExtra(dt);
-            if (Application.isEditor && !movementBlock && elapsed > nextPicture && snapshots < 18 && trial < 8)
+            if (Application.isEditor && !propTrial && !movementBlock && elapsed > nextPicture && snapshots < 18 && trial < 8)
             {
                 float t = actionTime;
                 if (trial == 0 && (t is > .51f and < 1.36f or > 2.64f and < 3.78f) ||
@@ -250,6 +257,7 @@ namespace Meadow.Benchmark
             results.Add($"Level sprint free {F(levelEmpty)}, loaded {F(levelLoaded)} m/s, item visible {inSight}/{sightFrames}, launch contact errors {graceFaults}/{graceChecks}");
             results.Add($"Initial glove distance max {F(glove)} m, pickup press and turn speed {F(bufferedSpeed)} m/s");
             results.Add($"Passive contact checks {checkedReset}, still ignored {stuck}, repeat grips {regains}");
+            if (module >= 3) PropResults();
             ExtraResults();
         }
     }

@@ -2,27 +2,37 @@ using UnityEngine;
 
 namespace Meadow.Movement
 {
+    public enum PropKind { Ball, Crate, Plank, Barrel, Stone }
+
     [RequireComponent(typeof(Rigidbody))]
     public sealed class CarryProp : MonoBehaviour
     {
         public Rigidbody Body { get; private set; }
         public Collider Shape { get; private set; }
         public float Radius { get; private set; }
+        public PropKind Kind { get; private set; }
+        public int GroundContacts { get; private set; }
+        public float GroundTime { get; private set; }
+        public float GroundSpeed { get; private set; }
+        public float GroundY { get; private set; }
+        public int Returns { get; private set; }
         public bool Held { get; internal set; }
         public Vector3 Centre => Body.worldCenterOfMass;
         public Vector3 Home { get; private set; }
         Quaternion homeTurn;
         PhysicsMaterial surface;
 
-        public void Prepare(float radius, float bounce, float friction, float rolling)
+        public void Prepare(PropKind kind, float radius, float bounce, float friction, float rolling)
         {
             Body = GetComponent<Rigidbody>();
             Shape = GetComponentInChildren<Collider>();
+            Kind = kind;
             Radius = radius;
             Home = Body.position;
             homeTurn = Body.rotation;
             Body.interpolation = RigidbodyInterpolation.Interpolate;
-            Body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            Body.collisionDetectionMode = Shape is MeshCollider || kind == PropKind.Plank
+                ? CollisionDetectionMode.ContinuousSpeculative : CollisionDetectionMode.ContinuousDynamic;
             Body.linearDamping = 0;
             Body.angularDamping = rolling;
             Body.maxDepenetrationVelocity = 5;
@@ -40,6 +50,7 @@ namespace Meadow.Movement
 
         public void ReturnHome()
         {
+            Returns++;
             Body.position = Home;
             Body.rotation = homeTurn;
             Body.linearVelocity = Vector3.zero;
@@ -52,6 +63,35 @@ namespace Meadow.Movement
             if (Held) return;
             var at = Body.position;
             if (at.y < -3.1f || Mathf.Abs(at.x) > 17.6f || at.z < -13 || at.z > 15) ReturnHome();
+        }
+
+        void OnCollisionEnter(Collision collision)
+        {
+            if (Held || collision.rigidbody || collision.contactCount == 0) return;
+            for (int i = 0; i < collision.contactCount; ++i)
+            {
+                var c = collision.GetContact(i);
+                if (c.normal.y < .65f) continue;
+                GroundContacts++;
+                GroundTime = Time.fixedTime;
+                GroundSpeed = Body.linearVelocity.y;
+                GroundY = Centre.y;
+                break;
+            }
+        }
+
+        internal void Steady(float yaw)
+        {
+            if (Kind == PropKind.Ball) return;
+            var target = Quaternion.Euler(0, yaw, 0);
+            if (Kind == PropKind.Plank && Vector3.Dot(Body.rotation * Vector3.right, target * Vector3.right) < 0)
+                target *= Quaternion.Euler(0, 180, 0);
+            var diff = target * Quaternion.Inverse(Body.rotation);
+            diff.ToAngleAxis(out float degrees, out var axis);
+            if (degrees > 180) degrees -= 360;
+            var torque = axis * (Mathf.Deg2Rad * degrees * 88) - Body.angularVelocity * 15;
+            if (float.IsFinite(torque.sqrMagnitude))
+                Body.AddTorque(Vector3.ClampMagnitude(torque, 60), ForceMode.Acceleration);
         }
 
         void OnDestroy()

@@ -13,3 +13,7 @@ MonoBehaviour:
   m_Name: MeadowKit
   m_EditorClassIdentifier: Assembly-CSharp::Meadow.Movement.MeadowKit
   ball: {fileID: -927199367670048503, guid: 1915d7af20dc3cfedcc689e5ca7d3d37, type: 3}
+  crate: {fileID: -927199367670048503, guid: 29bdefd31e38fa5b0cab89f5bcce96e2, type: 3}
+  plank: {fileID: -927199367670048503, guid: 0908882d0caeec1639ac0b5eeb224df1, type: 3}
+  barrel: {fileID: -927199367670048503, guid: 0ff1128a9cca194af302cb9e31d2487f, type: 3}
+  stone: {fileID: -927199367670048503, guid: 15c308bc4f5feaaa083b72abbe1fdd70, type: 3}
