@@ -38,7 +38,7 @@ namespace Meadow.Art
             public Entry[] models;
         }
 
-        public override uint GetVersion() => 1;
+        public override uint GetVersion() => 2;
 
         void OnPreprocessTexture()
         {
@@ -159,6 +159,7 @@ namespace Meadow.Art
                 default:
                     var collider = item.AddComponent<MeshCollider>();
                     collider.convex = kind == "Hull";
+                    mesh.SetPreBakeCollisionMesh(collider.convex, true);
                     collider.sharedMesh = mesh;
                     break;
             }

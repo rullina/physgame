@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 066f0b9cc4a9b594ba07ad6b95a5b094, type: 3}
+  m_Name: MeadowKit
+  m_EditorClassIdentifier: Assembly-CSharp::Meadow.Movement.MeadowKit
+  ball: {fileID: -927199367670048503, guid: 1915d7af20dc3cfedcc689e5ca7d3d37, type: 3}
+  crate: {fileID: -927199367670048503, guid: 29bdefd31e38fa5b0cab89f5bcce96e2, type: 3}
+  plank: {fileID: -927199367670048503, guid: 0908882d0caeec1639ac0b5eeb224df1, type: 3}
+  barrel: {fileID: -927199367670048503, guid: 0ff1128a9cca194af302cb9e31d2487f, type: 3}
+  stone: {fileID: -927199367670048503, guid: 15c308bc4f5feaaa083b72abbe1fdd70, type: 3}

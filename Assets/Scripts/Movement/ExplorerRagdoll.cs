@@ -25,6 +25,10 @@ namespace Meadow.Movement
         public float SlopeAngle { get; private set; }
         public float LastImpact { get; private set; }
         public float Facing { get; private set; }
+        internal bool Meadow { get; set; }
+        internal MeadowSound Sound;
+        internal Vector3 Chest => torso.Body.transform.TransformPoint(0, .2f, 0);
+        internal Vector3 Skull => head.Body.transform.TransformPoint(0, .21f, 0);
         public bool Lean { get; set; } = true;
         /// <summary>Point under the hips, interpolated for the camera.</summary>
         public Vector3 Feet => torso.Body.transform.position + Vector3.down * HipHeight;
@@ -58,6 +62,8 @@ namespace Meadow.Movement
         PhysicsMaterial skin;
         float jumpRequest, coyote, jumpLock, limp, strength = 1, grip = 1, step, stuck, hop;
         bool recovering;
+        float tumble;
+        int stumbleSide = 1;
 
         /// <summary>
         /// Builds the bodies for the rigged model, which takes the hero's place. Without that model the
@@ -94,7 +100,7 @@ namespace Meadow.Movement
             skull.center = new Vector3(0, .23f, 0);
             skull.radius = .27f;
             Register(skull);
-            Join(head, 90, 9, 35, 40, 30);
+            Join(head, Meadow ? 116 : 90, Meadow ? 12 : 9, 35, 40, Meadow ? 24 : 30);
         }
 
         void BuildPieces(Transform hero, Vector3 feet)
@@ -181,6 +187,12 @@ namespace Meadow.Movement
             joint.rotationDriveMode = RotationDriveMode.Slerp;
             joint.enablePreprocessing = false;
             joint.projectionMode = JointProjectionMode.PositionAndRotation;
+            if (Meadow)
+            {
+                // Pull a snagged limb back before the skinned mesh stretches across the opening.
+                joint.projectionDistance = .065f;
+                joint.projectionAngle = 30;
+            }
             part.Joint = joint;
             part.Parent = parent;
             part.Spring = spring;
@@ -197,10 +209,24 @@ namespace Meadow.Movement
 
         public void RequestJump() => jumpRequest = JumpBuffer;
 
+        // A missed step shifts the shoulders past the boots, even from a stationary start.
+        internal void Trip()
+        {
+            if (recovering) return;
+            Flop();
+            stumbleSide *= -1;
+            var axis = Quaternion.Euler(0, Facing, 0) * new Vector3(.50f, 0, .87f * stumbleSide);
+            torso.Body.AddTorque(axis * 5.3f, ForceMode.VelocityChange);
+            head.Body.AddForce(Vector3.Cross(axis, Vector3.up) * 1.85f, ForceMode.VelocityChange);
+        }
+
         /// <summary>Goes fully floppy, then gets up after the body settles.</summary>
         public void Flop()
         {
+            if (Meadow && recovering) return;
+            tumble = 0;
             limp = LimpTime;
+            if (Sound) Sound.Effort(1.11f);
             strength = 0;
             recovering = true;
             jumpRequest = coyote = stuck = 0;
@@ -245,15 +271,17 @@ namespace Meadow.Movement
             }
             var velocity = Velocity = momentum / mass;
 
+            if (Meadow) StayOnPasture(velocity);
             bool wasGrounded = Grounded;
             jumpLock -= dt;
             jumpRequest -= dt;
             grip = Mathf.MoveTowards(grip, 1, dt / GripRecovery);
             if (limp > 0)
             {
+                tumble += dt;
                 limp -= dt;
                 // Stay down while still sliding or tumbling.
-                if (limp <= 0 && velocity.magnitude > 1.5f) limp = .1f;
+                if (limp <= 0 && velocity.magnitude > 1.5f && (!Meadow || tumble < 1.88f)) limp = .1f;
             }
             else strength = Mathf.MoveTowards(strength, 1, dt / RiseTime);
 
@@ -274,6 +302,7 @@ namespace Meadow.Movement
             {
                 LastImpact = Mathf.Max(0, follow - velocity.y);
                 grip = MovementCore.LandingGrip(LastImpact);
+                if (Sound) Sound.Land(LastImpact);
                 if (LastImpact > Profile.FlopSpeed) Flop();
             }
             if (limp <= 0 && !recovering && Vector3.Angle(torso.Body.transform.up, Vector3.up) > 75) Flop();
@@ -295,12 +324,18 @@ namespace Meadow.Movement
                     foreach (var part in parts) part.Body.AddForce(kick, ForceMode.VelocityChange);
                     jumpRequest = coyote = 0;
                     jumpLock = .15f;
+                    if (Sound) Sound.Effort(1.04f);
                     Grounded = false;
                 }
                 else if (walkable)
                 {
-                    push = MovementCore.GroundAcceleration(velocity, Wish, Sprint, normal, Profile, grip, gravity, dt);
-                    float lift = MovementCore.SpringAcceleration(height, torso.Body.linearVelocity.y, follow);
+                    var command = Grip && Grip.Active ? Wish * Grip.Pace : Wish;
+                    if (Grip && Grip.State == MeadowGrip.Phase.Reaching && command.sqrMagnitude < .01f)
+                        command = Grip.Approach;
+                    push = MovementCore.GroundAcceleration(velocity, command, Sprint, normal, Profile, grip, gravity, dt);
+                    // Settle the boots into slopes instead of carrying their downhill side in midair.
+                    float sole = Meadow ? .018f + .042f * Mathf.InverseLerp(6, 28, SlopeAngle) : 0;
+                    float lift = MovementCore.SpringAcceleration(height + sole + (Grip ? Grip.Crouch : 0), torso.Body.linearVelocity.y, follow);
                     // Rising from the ground is capped so the spring does not launch the body.
                     lift = gravity + Mathf.Min(lift, recovering ? 10 : 60);
                     torso.Body.AddForce((push + Vector3.up * lift) * (mass * strength), ForceMode.Force);
@@ -317,12 +352,26 @@ namespace Meadow.Movement
             MoveLimbs(velocity, dt);
         }
 
+        // The authored terrain ends at the water and the back ridge. Brake uphill before
+        // the last triangle, preserving both tangential motion and the body's angular momentum.
+        void StayOnPasture(Vector3 velocity)
+        {
+            var at = torso.Body.position;
+            float Resist(float edge, float speed) =>
+                edge <= 0 ? 0 : Mathf.Min(58, 21 * edge + Mathf.Max(0, speed) * 4.8f);
+            float x = Resist(-15.6f - at.x, -velocity.x) - Resist(at.x - 15.6f, velocity.x);
+            float z = Resist(-10.5f - at.z, -velocity.z) - Resist(at.z - 11.6f, velocity.z);
+            if (x == 0 && z == 0) return;
+            var brake = new Vector3(x, 0, z);
+            foreach (var part in parts) part.Body.AddForce(brake, ForceMode.Acceleration);
+        }
+
         // Draped over a rock or wedged under branches, the legs find no ground to push up from.
         // After lying still for a while, hop free. Each try goes a different way unless the player steers.
         void Unstick(Vector3 velocity, float dt)
         {
             stuck = recovering && velocity.sqrMagnitude < .25f ? stuck + dt : 0;
-            if (stuck < StuckTime) return;
+            if (stuck < (Meadow ? 1f : StuckTime)) return;
             stuck = 0;
             hop += HopTurn;
             var across = Wish.sqrMagnitude > .01f ? Wish.normalized : Quaternion.Euler(0, hop, 0) * Vector3.forward;
@@ -334,7 +383,7 @@ namespace Meadow.Movement
         void Turn(Vector3 velocity, float dt)
         {
             // Face the input while pressing, the travel direction while coasting.
-            var heading = Wish;
+            var heading = Grip && Grip.Active ? Grip.Heading : Wish;
             if (heading.sqrMagnitude <= .01f)
             {
                 heading = new Vector3(velocity.x, 0, velocity.z);
@@ -350,6 +399,8 @@ namespace Meadow.Movement
             var tilt = Lean && Grounded
                 ? Vector3.ClampMagnitude(new Vector3(push.x, 0, push.z) * Profile.LeanPerAcceleration, 14)
                 : Vector3.zero;
+            if (Grip && Grip.PoseArms)
+                tilt = tilt * .55f + Grip.Heading * Grip.Effort;
             var lean = tilt.sqrMagnitude > .0001f
                 ? Quaternion.AngleAxis(tilt.magnitude, Vector3.Cross(Vector3.up, tilt.normalized))
                 : Quaternion.identity;
@@ -359,7 +410,8 @@ namespace Meadow.Movement
             if (float.IsNaN(axis.x) || float.IsInfinity(axis.x)) return;
             // Past a stumble the assist grows, so running over rough ground does not turn the explorer over.
             // Not while getting up, where the large angle would fling the body.
-            float firm = recovering || !Grounded ? 1 : 1 + Mathf.Max(0, Mathf.Abs(angle) - StumbleAngle) / 10;
+            float inclination = Meadow ? Vector3.Angle(torso.Body.rotation * Vector3.up, Vector3.up) : Mathf.Abs(angle);
+            float firm = recovering || !Grounded ? 1 : 1 + Mathf.Max(0, inclination - StumbleAngle) / 10;
             var turn = axis * (angle * Mathf.Deg2Rad * Profile.UprightSpring * firm) -
                        torso.Body.angularVelocity * (Profile.UprightDamping * Mathf.Sqrt(firm));
             torso.Body.AddTorque(turn * (strength * (Grounded ? 1 : .4f)), ForceMode.Acceleration);
@@ -372,11 +424,18 @@ namespace Meadow.Movement
             float swing = Grounded && speed > .2f ? Mathf.Min(42, speed * 8) : 0;
             if (swing > 0)
             {
-                float stride = 1.8f * Mathf.Sin(Mathf.Max(swing, 8) * Mathf.Deg2Rad);
-                step += dt * Mathf.Min(3.5f, speed / stride) * 2 * Mathf.PI;
+                float stride = (Meadow ? 2.55f : 1.8f) * Mathf.Sin(Mathf.Max(swing, 8) * Mathf.Deg2Rad);
+                // Without a speed-dependent cap even a walk hits the sprint cadence.
+                float cadence = Meadow ? Mathf.Lerp(1.35f, 2.48f, Mathf.InverseLerp(.5f, 6.16f, speed)) : 3.5f;
+                cadence = Mathf.Min(cadence, speed / stride);
+                int previous = Mathf.FloorToInt(step / Mathf.PI + .16f);
+                step += dt * cadence * 2 * Mathf.PI;
+                if (Sound && Mathf.FloorToInt(step / Mathf.PI + .16f) != previous)
+                    Sound.Step(speed, previous % 2 == 0 ? -1 : 1);
             }
+            PoseGrips();
             float cycle = Mathf.Sin(step) * swing;
-            float drive = Mathf.Lerp(.12f, 1, strength) * Profile.Stiffness;
+            float drive = Mathf.Lerp(Meadow ? .055f : .12f, 1, strength) * Profile.Stiffness;
             foreach (var part in parts)
             {
                 if (!part.Joint) continue;
@@ -387,7 +446,7 @@ namespace Meadow.Movement
                     float bend;
                     if (!Grounded) bend = part.Leg ? 45 : 35;
                     else if (!part.Leg) bend = Mathf.Clamp(speed * 10, 12, 65); // Never stiff-armed.
-                    else bend = swing > 0 ? 6 + Mathf.Max(0, -part.Side * Mathf.Cos(step)) * swing * 1.4f : 0;
+                    else bend = swing > 0 ? 6 + Mathf.Max(0, -part.Side * Mathf.Cos(step)) * swing * 1.4f : Meadow ? 9 : 0;
                     // Positive X folds a shin backward, negative X folds a forearm forward.
                     pose = Quaternion.AngleAxis(part.Leg ? bend : -bend, Vector3.right);
                 }
@@ -403,16 +462,21 @@ namespace Meadow.Movement
                     {
                         forward = -part.Side * cycle * (part.Leg ? 1 : -.8f);
                         if (!part.Leg) outward = Mathf.Min(20, speed * 3);
+                        if (Meadow && part.Leg) forward += 5;
+                        else if (Meadow) outward += Mathf.Abs(cycle) * .17f;
                     }
                     // Negative X swings a hanging limb forward. Positive Z raises the right arm.
                     pose = Quaternion.AngleAxis(part.Side * outward, Vector3.forward) *
                            Quaternion.AngleAxis(-forward, Vector3.right);
                 }
+                bool grasp = Grip && Grip.PoseArms && !part.Leg && part.Side != 0 && !Limp;
+                var hand = grasp ? hands[part.Side > 0 ? 1 : 0] : null;
+                if (hand != null) pose = part.Lower ? hand.LowerPose : hand.UpperPose;
                 part.Joint.targetRotation = Quaternion.Inverse(pose);
                 part.Joint.slerpDrive = new JointDrive
                 {
-                    positionSpring = part.Spring * drive,
-                    positionDamper = part.Damper * Mathf.Sqrt(drive),
+                    positionSpring = hand != null ? (part.Lower ? 66 : 172) : part.Spring * drive,
+                    positionDamper = hand != null ? (part.Lower ? 3.4f : 8) : part.Damper * Mathf.Sqrt(drive),
                     maximumForce = 10000
                 };
             }
