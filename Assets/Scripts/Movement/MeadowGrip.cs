@@ -38,7 +38,10 @@ namespace Meadow.Movement
         CarryProp candidate, separating;
         readonly RaycastHit[] hits = new RaycastHit[32];
         float stateTime, holdYaw, lift, separateTime, extension;
-        bool releasePending, padPrompt;
+        bool releasePending, padPrompt, resumeClick;
+        float aimFade;
+        public float LastTouch { get; private set; }
+        internal bool ContactsIgnored(CarryProp prop) => hero.AllContactsIgnored(prop.Shape);
         GUIStyle prompt;
         int learned;
         Vector3 Right => Vector3.Cross(Vector3.up, Heading).normalized;
@@ -102,6 +105,16 @@ namespace Meadow.Movement
             var keys = orbit.Keys;
             var mouse = orbit.Pointer;
             var pad = orbit.Pad;
+            if (keys != null && keys.escapeKey.wasPressedThisFrame)
+            {
+                resumeClick = true;
+                releasePending = Charging = false;
+                Charge = 0;
+            }
+            bool clicked = mouse != null && mouse.leftButton.wasPressedThisFrame;
+            bool startMouse = clicked && !resumeClick;
+            if (clicked) resumeClick = false;
+            aimFade = Mathf.MoveTowards(aimFade, Charging ? 1 : 0, Time.deltaTime * 10);
             bool grabPad = pad != null && pad.buttonWest.wasPressedThisFrame;
             bool grabKey = keys != null && keys.eKey.wasPressedThisFrame;
             if (grabKey || grabPad)
@@ -112,13 +125,12 @@ namespace Meadow.Movement
             }
             if (State == Phase.Free) { candidate = Nearest(); return; }
             if (hero.Limp || hero.Rising) { Drop(); return; }
-            if (State != Phase.Carrying) return;
-            bool press = (mouse != null && mouse.leftButton.wasPressedThisFrame) ||
+            bool press = startMouse ||
                          (pad != null && pad.rightShoulder.wasPressedThisFrame);
             bool release = (mouse != null && mouse.leftButton.wasReleasedThisFrame) ||
                            (pad != null && pad.rightShoulder.wasReleasedThisFrame);
-            if (press) { Charging = true; Charge = 0; }
-            if (Charging) Charge = Mathf.Clamp01(Charge + Time.deltaTime / .72f);
+            if (press && !releasePending) { Charging = true; Charge = 0; }
+            if (Charging && !releasePending) Charge = Mathf.Clamp01(Charge + Time.deltaTime / .72f);
             if (Charging && release) releasePending = true;
         }
 
@@ -156,11 +168,17 @@ namespace Meadow.Movement
             var flat = Vector3.ProjectOnPlane(Item.Centre - hero.PhysicalChest, Vector3.up);
             if (State == Phase.Reaching)
             {
-                Approach = flat.magnitude > Item.Radius + .26f ? flat.normalized * .53f : Vector3.zero;
+                // Follow a rolling prop as it moves. Only close the grip once a glove touches.
+                if (flat.sqrMagnitude > .02f)
+                {
+                    holdYaw = Mathf.MoveTowardsAngle(holdYaw, Mathf.Atan2(flat.x, flat.z) * Mathf.Rad2Deg, 240 * dt);
+                    Heading = Quaternion.Euler(0, holdYaw, 0) * Vector3.forward;
+                }
+                Approach = flat.normalized * Mathf.Clamp((flat.magnitude - Item.Radius - .13f) * 2, 0, .58f);
                 if (stateTime > 1.25f || flat.magnitude > 1.80f) { Drop(); return; }
-                float left = Vector3.Distance(hero.Palm(-1), Contact(-1));
-                float right = Vector3.Distance(hero.Palm(1), Contact(1));
-                if (stateTime < .11f || (Mathf.Min(left, right) > .22f && flat.magnitude > Item.Radius + .29f)) return;
+                float gap = Mathf.Min(DistanceToPalm(-1), DistanceToPalm(1));
+                if (stateTime < .11f || gap > .096f) return;
+                LastTouch = gap;
                 Item.Held = true;
                 hero.PropContacts(Item.Shape, false);
                 LastReachTime = stateTime;
@@ -181,7 +199,7 @@ namespace Meadow.Movement
             centre += Heading * (.285f + radius - .055f * extension);
             var error = centre - Item.Centre;
             var speedError = hero.Velocity - rb.linearVelocity;
-            if (releasePending)
+            if (releasePending && stateTime >= .22f)
             {
                 Throw();
                 return;
@@ -206,12 +224,23 @@ namespace Meadow.Movement
             return point + (probe - point).normalized * .018f;
         }
 
+        float DistanceToPalm(int side)
+        {
+            Vector3 at = hero.Palm(side);
+            return Vector3.Distance(at, Item.Shape.ClosestPoint(at));
+        }
+
+        Vector3 LaunchHeading()
+        {
+            float elevation = Mathf.Clamp((8 - orbit.AimPitch) * 2.8f, -32, 52);
+            if (Mathf.Abs(elevation) < 2.5f) elevation = 0;
+            return Quaternion.Euler(-elevation, orbit.Yaw, 0) * Vector3.forward;
+        }
+
         void Throw()
         {
             var prop = Item;
-            float elevation = Mathf.Clamp((8 - orbit.AimPitch) * 2.8f, -32, 52);
-            if (Mathf.Abs(elevation) < 2.5f) elevation = 0;
-            var aim = Quaternion.Euler(-elevation, orbit.Yaw, 0) * Vector3.forward;
+            var aim = LaunchHeading();
             float speed = Mathf.Lerp(4.8f, 10.6f, Mathf.SmoothStep(0, 1, Charge)) *
                           Mathf.Sqrt(6 / Mathf.Max(3, prop.Body.mass));
             LastCarrier = hero.Velocity;
@@ -266,6 +295,24 @@ namespace Meadow.Movement
 
         void OnGUI()
         {
+            if (State == Phase.Carrying && aimFade > .01f && Event.current.type == EventType.Repaint)
+            {
+                // A bearing, never a predicted landing. It follows aim even if the camera deflects.
+                var point = orbit.GetComponent<Camera>().WorldToScreenPoint(Item.Centre + LaunchHeading() * 3.4f);
+                if (point.z > 0)
+                {
+                    float size = Mathf.Clamp(Screen.height * .006f, 4, 13);
+                    var box = new Rect(point.x - size * .5f, Screen.height - point.y - size * .5f, size, size);
+                    var old = GUI.color;
+                    float edge = size * .28f;
+                    GUI.color = new Color(.08f,.10f,.12f, .66f * aimFade);
+                    GUI.DrawTexture(new Rect(box.x - edge, box.y - edge, size + 2 * edge, size + 2 * edge),
+                        Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, Color.white, 0, size);
+                    GUI.color = new Color(1,.98f,.85f, aimFade);
+                    GUI.DrawTexture(box, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, Color.white, 0, size);
+                    GUI.color = old;
+                }
+            }
             if (!hero || learned >= 3 || State == Phase.Reaching ||
                 (State == Phase.Free && (!candidate || hero.Limp || hero.Rising))) return;
             prompt ??= new GUIStyle(GUI.skin.label)

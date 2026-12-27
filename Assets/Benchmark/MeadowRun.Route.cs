@@ -134,7 +134,7 @@ namespace Meadow.Benchmark
             if (t >= 2.1f && t < 3.75f)
             {
                 sample.leftStick = Vector2.up;
-                sample.rightTrigger = t >= 3.05f ? 1 : 0;
+                sample.rightTrigger = t >= 3.05f || module >= 2 && cycle % 2 == 1 && t < 2.77f ? 1 : 0;
             }
             if (t >= 4.72f && t < 5.95f)
             {

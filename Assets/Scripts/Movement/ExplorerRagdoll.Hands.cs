@@ -31,6 +31,13 @@ namespace Meadow.Movement
             return body.position + body.rotation * hand.Palm;
         }
 
+        internal bool AllContactsIgnored(Collider prop)
+        {
+            foreach (var shape in shapes)
+                if (shape && !Physics.GetIgnoreCollision(shape, prop)) return false;
+            return true;
+        }
+
         internal void PropContacts(Collider prop, bool enabled)
         {
             if (!prop) return;
@@ -71,7 +78,19 @@ namespace Meadow.Movement
         {
             if (!Grip || !Grip.PoseArms) return;
             foreach (var hand in hands)
-                if (hand != null) AimHand(hand, Grip.Contact(hand.Arm.Side));
+            {
+                if (hand == null) continue;
+                int side = hand.Arm.Side;
+                var goal = Grip.Contact(side);
+                AimHand(hand, goal);
+                if (Grip.State != MeadowGrip.Phase.Carrying) continue;
+                var palm = Palm(side);
+                var forearm = hand.Forearm.Body;
+                var relative = Grip.Item.Body.GetPointVelocity(goal) - forearm.GetPointVelocity(palm);
+                // Bias the glove into the grip through sudden starts and landings.
+                var correction = (goal - palm) * 510 + relative * 17;
+                forearm.AddForceAtPosition(Vector3.ClampMagnitude(correction, 72), palm, ForceMode.Force);
+            }
         }
     }
 }

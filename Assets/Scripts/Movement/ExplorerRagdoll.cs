@@ -395,7 +395,8 @@ namespace Meadow.Movement
             var tilt = Lean && Grounded
                 ? Vector3.ClampMagnitude(new Vector3(push.x, 0, push.z) * Profile.LeanPerAcceleration, 14)
                 : Vector3.zero;
-            if (Grip && Grip.PoseArms) tilt += Grip.Heading * Grip.Effort;
+            if (Grip && Grip.PoseArms)
+                tilt = tilt * .55f + Grip.Heading * Grip.Effort;
             var lean = tilt.sqrMagnitude > .0001f
                 ? Quaternion.AngleAxis(tilt.magnitude, Vector3.Cross(Vector3.up, tilt.normalized))
                 : Quaternion.identity;

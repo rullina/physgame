@@ -20,7 +20,7 @@ namespace Meadow.Benchmark
         bool carryExpected;
         Vector3 beforeLaunch;
         int snapshots, sightFrames, inSight, graceChecks, graceFaults;
-        float levelEmpty, levelLoaded;
+        float levelEmpty, levelLoaded, glove, bufferedSpeed;
         float launchAt = -20;
 
         partial void SelectRoute()
@@ -73,6 +73,12 @@ namespace Meadow.Benchmark
                     Press(GamepadButton.East, t is >= 2.91f and < 3.08f);
                     break;
                 case 7:
+                    if (module == 2)
+                    {
+                        Press(GamepadButton.RightShoulder, t is >= .42f and < 1.71f);
+                        if (t is > .94f and < 1.70f) sample.rightStick = new Vector2(.73f, 0);
+                        break;
+                    }
                     if (t is > 1.65f and < 3.40f) sample.rightStick = Vector2.right * .94f;
                     break;
             }
@@ -93,6 +99,7 @@ namespace Meadow.Benchmark
             {
                 caught = hands.Grabs;
                 carryExpected = true;
+                glove = Mathf.Max(glove, hands.LastTouch);
                 grabEvents++;
                 maxReach = Mathf.Max(maxReach, elapsed - startGrip);
             }
@@ -114,7 +121,7 @@ namespace Meadow.Benchmark
                     drift.Add(Mathf.Max(l, r));
                 if (pattern == 4 && actionTime is > 1.72f and < 2.50f) worstBack = Mathf.Max(worstBack, face);
                 if (pattern == 3 && actionTime is > 2.22f and < 2.85f) loadPeak = Mathf.Max(loadPeak, flat.magnitude);
-                if (pattern == 3 && hero.Sprint && hero.Grounded && hero.SlopeAngle < 1.5f)
+                if (pattern == 3 && !movementBlock && hero.Sprint && hero.Grounded && hero.SlopeAngle < 1.5f)
                     levelLoaded = Mathf.Max(levelLoaded, flat.magnitude);
                 if (!movementBlock && actionTime > 1.4f)
                 {
@@ -137,13 +144,14 @@ namespace Meadow.Benchmark
                 var planarError = velocity - launch;
                 planarError.y = 0;
                 throwError = Mathf.Max(throwError, planarError.magnitude);
-                if (pattern is 0 or 1 or 2 or 3 && module == 2)
+                if ((pattern is 0 or 1 or 2 or 3 or 7) && module == 2)
                 {
                     Vector3 speed = velocity - hands.LastCarrier;
                     speed.y = 0;
                     float aim = Vector3.Angle(speed, Quaternion.Euler(0, orbit.Yaw, 0) * Vector3.forward);
                     aimError = Mathf.Max(aimError, aim);
-                    if (pattern == 2) { tapSpeed = Mathf.Max(tapSpeed, speed.magnitude); tapCount++; }
+                    if (pattern == 7) bufferedSpeed = speed.magnitude;
+                    else if (pattern == 2) { tapSpeed = Mathf.Max(tapSpeed, speed.magnitude); tapCount++; }
                     else if (pattern == 3)
                     {
                         var residual = hands.LastCarrier - beforeLaunch;
@@ -162,11 +170,8 @@ namespace Meadow.Benchmark
             }
             if (hands.LastThrown && elapsed - launchAt < .065f && !pad.selectButton.isPressed)
             {
-                foreach (var collider in core.GetComponents<Collider>())
-                {
-                    ++graceChecks;
-                    if (!Physics.GetIgnoreCollision(collider, hands.LastThrown.Shape)) graceFaults++;
-                }
+                ++graceChecks;
+                if (!hands.ContactsIgnored(hands.LastThrown)) graceFaults++;
             }
             if (hands.Drops != dropsObserved)
             {
@@ -215,6 +220,7 @@ namespace Meadow.Benchmark
             if (module == 2)
                 results.Add($"Level full {fullCount} at {F(speedLow)}..{F(speedHigh)}, taps {tapCount} peak {F(tapSpeed)}, moving {movingCount} carrier delta {F(headingError)}, direction error {F(aimError)} deg");
             results.Add($"Level sprint free {F(levelEmpty)}, loaded {F(levelLoaded)} m/s, item visible {inSight}/{sightFrames}, launch contact errors {graceFaults}/{graceChecks}");
+            results.Add($"Initial glove distance max {F(glove)} m, pickup press and turn speed {F(bufferedSpeed)} m/s");
             ExtraResults();
         }
     }
