@@ -37,10 +37,8 @@ namespace Meadow.Movement
         bool help = true;
 
 #if !MEADOW_BENCH // The frame-time capture measures the static scene with its own camera.
-#if !PHYSGAME_TRIALS
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-#endif
-        internal static void Boot()
+        static void Boot()
         {
             if (SceneManager.GetActiveScene().name == SceneName)
                 new GameObject("Movement test").AddComponent<MeadowMovementTest>();

@@ -4,7 +4,7 @@
 
 Build a funny, largely wordless low-poly 3D physics adventure in Unity for students. Keep solo viable and design for two-player cooperation. Make running, grabbing and experimenting fun before explaining the physics. A student should want to show a friend what happened, try a stranger idea and explain why it worked. Use Human: Fall Flat for forgiving control and RV There Yet? for art, scale and continuous travel. Aim for 30+ minutes of voluntary play and stable 60+ FPS on desktop. Neither is proven.
 
-Read the [game brief](Docs/Design.md) and [current handoff](Docs/Handoff.md) first. Match the task to the [decision record](Docs/DecisionHistory.md), [two primary images](Docs/References.md#owner-selected-visual-references) or [interview index](Docs/Recovery.md). Check the latest available `origin/main` documents if the checkout is behind. Preserve local work. Use current owner direction over old trial instructions. The sled, pumpkin and catapult are retired design experiments even on branches that still contain them. Never infer a new assignment from the roadmap.
+Read the [game brief](Docs/Design.md), [gated plan](Docs/Plan.md) and [current handoff](Docs/Handoff.md) first. Match the task to the [decision record](Docs/DecisionHistory.md), [two primary images](Docs/References.md#owner-selected-visual-references) or [interview index](Docs/Recovery.md). Check the latest available `origin/main` documents if the checkout is behind. Preserve local work. Use current owner direction over old trial instructions. The sled, pumpkin and catapult are retired design experiments even on branches that still contain them. Never infer a new assignment from the roadmap.
 
 ## Revisit decisions when a better option emerges
 
@@ -17,6 +17,14 @@ Record the scope, reason and evidence. A trial or scene-specific exception leave
 The agent reads and writes GitHub within the authorized task. Handle repository research, documentation, Git operations, issues, reviews and PRs as needed. Never require the owner to read a repository page, review a diff on GitHub, write GitHub text or relay information the agent can obtain. Ask for decisions and approvals in chat. If access blocks an action, explain the exact blocker and the smallest action only the owner can take.
 
 Deliver a self-contained chat result. Include the outcome, material changes, evidence, risks, open decisions and any next step that matters. Show relevant visuals directly. Links are optional references. Record approved decisions and verified state in Git so future agents can resume without the transcript. Keep private conversation out of the repository. This workflow does not expand permission to publish, spend or perform destructive operations.
+
+## Stage gates
+
+- Follow the [gated plan](Docs/Plan.md). One stage is active. Start the next only after its gate passes.
+- One agent writes game code. No parallel features.
+- Write game code only where Unity can run, such as the owner's PC. Cloud agents research and review.
+- Done means built by the editor, run and captured from the game. Never present a render made outside Unity as the game's look.
+- If a request would lower quality or skip a gate, say so once before starting. The owner decides.
 
 ## AI-optimized English
 
@@ -39,7 +47,7 @@ Use the rule above for routine writing. Open [AI-optimized English](.agents/skil
 
 Start from verified `origin/main` or the assigned base. Use an `area/task` branch and PR. Never push directly to main, overwrite shared history or force-push another worker's branch. Keep commits focused and in English.
 
-The owner authorizes agents to merge their own PRs without reconfirmation. Check the latest head, base, diff, local tests, GitHub mergeability, required reviews, feedback and CI. Merge only with no conflicts, failing or pending checks, unresolved concerns or other blockers. If no CI exists, disclose that and verify locally. Recheck changes and pin the merge to the verified head. Verify main afterward. Do not merge others' work under this authorization.
+A game PR (any change under `Assets/`, `Packages/` or `ProjectSettings/`) merges only after the owner says yes to a build, video or capture from the real game. The owner authorizes agents to merge their own docs, rules and CI PRs without reconfirmation. Before any merge check the latest head, base, diff, local tests, GitHub mergeability, required reviews, feedback and CI. Merge only with no conflicts, failing or pending checks, unresolved concerns or other blockers. If no CI exists, disclose that and verify locally. Recheck changes and pin the merge to the verified head. Verify main afterward. Do not merge others' work under this authorization.
 
 Deliver results in chat. No mandatory ZIP, external release or upload to another repository. Keep builds local unless the task specifies delivery. Report evidence, limitations and only decisions that need the owner.
 
