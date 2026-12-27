@@ -1,0 +1,26 @@
+# Meadow playtests
+
+This branch starts at PR 32 (`34372c0`). Open `Assets/Scenes/Meadow.unity` in Unity 6000.7.0f1. All play and builds here use a windowed editor. The project’s static-camera benchmark does not measure this slice.
+
+## Method
+
+- Measure elapsed time with a real clock. Each counted editor round runs scripted controls for at least 300 seconds in Play Mode. Inspect actual Game view frames. Keep failures, changes and verification separate.
+- Recheck earlier actions in the same scene. Stop after six unsuccessful rounds, restore the last working step and simplify. Mark a shorter run as a probe.
+- Run a Windows x64 Player after each module. Report resolution, GPU, average FPS, p95/p99 frame time and stalls over 50 ms after warm-up. Keep screenshot work outside the timed window.
+- A repeatable action checks controls. Only human play can settle enjoyment, comedy, comfort or learning.
+
+## 0. Incoming project
+
+- Fresh clone of `claude/project-thread-ljhhbj`. HEAD matched `refs/pull/32/head`. Initial Unity import took 800 s under background load. No compile or console errors. Import reported 53 old importer descriptors, 18 static-lifecycle analyzer warnings and one material name mismatch. No warning suppression.
+- [Initial Game view](Progress/00-entry.jpg) captured from the screen target at 2542 × 1230. Frame count 480 → 497. Meadow active, ten bodies, standing torso up.y 0.9999. The old demo boots with a force chart, side-on camera and crate. No conclusion about movement from a still.
+- Scripting references used locally include `projects-templates.md`, `common-workflows.md`, `integration-advanced.md`, `playmode-verification-loop.md`, Pipeline 1.2 `connectivity.md`, `editor-lifecycle-and-observability.md`, `scenes.md`, `runtime.md`, `wait.md`, `capture.md`, `scripts.md`, `build-and-compilation.md`, `runtime-setup.md` and Unity 6.7 `RagdollStability.html`.
+
+## 1. Movement and camera
+
+Pass conditions set before tuning
+
+1. On open level ground, nimble walk reaches 2.8–4.0 m/s and sprint reaches at least 5.5 m/s. A released sprint brakes below 0.4 m/s within 0.75 s.
+2. At least 10 level jumps per round. Each lifts the feet 0.65–1.15 m, returns to support within 1.35 s and causes no knockdown.
+3. At least 10 deliberate falls per round. Each recovers under its own power within 3.5 s. No inversion lasting over 1.5 s, no unexplained flips and no reset used to pass recovery.
+4. At least one 360° orbit and both movement profiles. Keep the head and torso inside the Game view while moving, including reversals, flops and slope contacts. No scenery may hide the torso for over 0.20 s.
+5. No console errors, broken joints, nonfinite poses or unrequested respawns on the test route. Check one continuous 10-minute run for unintended flips.
