@@ -213,3 +213,11 @@ Pass conditions set before introducing the new props
 3. The stone was clear when aimed but the coat covered its center for up to 0.666 s in turns. Increase the heavy-load offset.
 4. The crate and barrel centers were visible on every scored frame. The near glove still crossed their silhouettes at 62.56 and 86.55 s. Try small independent offsets for those shapes.
 5. The first barrel contact still had downward velocity. Report zero upward rebound for downward motion. The ball rose 0.252 m after a drop, the crate and stone 0 m.
+
+**[M3D](Progress/M3D.jpg) · 7dff793 · 312.01 s**. 80 Game view captures. 26/26 hands and all five pickups 4/4. No wrong choice or forced release. Full throws from light to heavy at 10.602, 8.657, 7.498, 4.393 and 2.910 m/s. The stone reached 27.4% of ball speed. The board crossed 1.011 m through a 79° turn. Palm p95 0.087 m. 13 jumps, 13 clean recoveries, 108 protected ticks and 26 restored contacts. Zero camera loss, inversion or errors.
+
+1. Residual drift was the blocker. The plank slept with zero spin by the 1.89 s check, along with the barrel, crate and stone. Position and velocity stayed constant until reset.
+2. Check the board still moves freely after the threshold change. All four picks took ≤0.44 s in simulation. A hard collision still spins the timber briefly, peaking at 20.66 rad/s. Keep watching corner strikes.
+3. The coat now covers the stone center for at most 0.233 s during a turn, down from 0.666. Handle and load remain readable at full aim. Keep the camera under manual control.
+4. The crate and barrel each stayed visible in every settled frame. Only the ball bounced high on a set-down (0.252 m, +2.322 m/s). Crate +0.200 m/s and stone +0.000 m/s.
+5. The grass and overlay still compete with the gloves in bright areas, especially at the trunk shadows. Address ground values and type contrast in the look pass. The controls pass this route.
