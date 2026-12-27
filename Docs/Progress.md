@@ -252,3 +252,13 @@ The mix uses the project's procedural sound approach. Live air pressure and body
 3. A full throw still snapped like a board. Replace the sharp transient with a moving air band and log the actual material on release.
 4. The barrel turned a single roll into six knocks in 1.63 s. Reduce closely spaced weak contacts at the hoop and retain strong secondary impacts.
 5. The first response when falling was still similar to a jump. Give the fall a brief falling pitch. Verify all five materials again after adjustment.
+
+**[M4C](Progress/M4C.jpg) · ce14941 · 312.01 s**. Stereo peak 0.4388, RMS 0.01673, no clipping or invalid samples. One listener. 274 supported steps, 36/36 responses, 26/26 grabs, 18/18 throws. All 20 first ground contacts had a sound within 0.15 s. Impact count by material 37/12/11/13/4, impulse 2.53–111.29 N s, gain 0.139–0.575. No gain mismatch. 13 clean jumps and falls, no lost camera, early release, contact fault or console error. Hand p95 0.078 m.
+
+1. Walk sounded rushed. The opening walk now has intervals of 0.266–0.267 s, sprint at 0.199–0.200 s. Confirmed both by ear and in the event log.
+2. Footfall weight dominated the wind. The shorter step count and lower heel level leave room for the landing without a discontinuity.
+3. The throw now sounds like moving air. First stone hit at 38.99 s, 102.69 N s, pre-distance gain 0.555. Hits in every material class.
+4. A barrel still produces distinct secondary knocks. The first roll fell to three contacts after release. No retrigger from the sleeping plank.
+5. The fall squeaks higher than the jump. The character sounds synthetic. They respond to movement without prerecorded samples. Listen again in the Windows capture.
+
+Windows measurement deferred while the owner was playing another game. Play Mode stopped and the editor returned to idle.
