@@ -178,3 +178,14 @@ Shared CPU load slowed the editor to 33.31 FPS with a 1.09 s worst frame. The re
 5. The helmet still briefly hides the ball center. Visible in 2,599/2,661 settled frames (97.7%). Retain the manual camera and audit long shapes separately.
 
 The editor gate passed. Human comfort and fun remain open.
+
+**[M02 Windows](Progress/M02.jpg) · 20fbf12**. Win64 release build 26.97 s, zero build warnings and errors. RTX 3060, DX12, 1920 × 1080, uncapped. **535.95 FPS** over 24,117 frames in 44.999 s, p95 2.71 ms, p99 3.31 ms, max 18.39 ms. Zero 50 ms stalls. 4/4 grips with p95 0.093 m, one running release, one tap, two full at 10.600 m/s, all 24 protected steps and four contact restorations passed. Three jumps and recoveries. No camera loss, inversion or error. Exited 0. Requested a human playtest. This build has the ball only and is silent.
+
+## 3. Five props
+
+Pass conditions set before introducing the new props
+
+1. Locate and grip each of the five imported shapes with the normal controls at least three times in a full editor round. Require ≥90% intended pickups, no wrong object. Keep all five within reach again after reset.
+2. With the same full charge on level aim, launch speed relative to the carrier decreases strictly with mass (6, 9, 12, 35, 80 kg). The stone travels at less than 40% of ball speed. Carry the plank through a turn without a forced release.
+3. Each material has a distinct friction and bounce. The ball rebounds at least 0.10 m on grass after a clean release, the crate and stone stay below half its rebound speed on their base. Check visible mesh contact, and ensure the plank and barrel settle without runaway spin.
+4. Repeat the movement course and hand checks. No sustained inversion, missing hero, accidental early drop, release contact fault or error. Windows at ≥60 FPS.
