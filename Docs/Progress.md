@@ -51,3 +51,15 @@ Five worst findings and changes for C
 3. A held camera stick overshot the requested orbit during long frames. Bound its update interval too.
 4. The camera jumps to a near-vertical view by the tree (10–11). Move toward clearance, bisect the unsafe part and prefer the current side.
 5. Two falls barely tipped the chest (28–29°, 6–7). A deliberate trip now imparts angular velocity and alternates shoulders. Ignore duplicate impacts during recovery, limit extra sliding time and try to free trapped legs sooner.
+
+**Counting correction for 1B.** The original counter ignored frames over 0.2 s. Reviewing adjacent positions in the CSV found six returns to spawn of 13.2–16.7 m within laps, including the two already reported. The revised detector includes slow frames. The continuous test below uses only one initial reset and records inverted time on every fixed step.
+
+**[1C](Progress/M1C.jpg) · 400f608 · diagnostic** 305.048 active seconds, 525.868 wall, 28,568 frames. The same editor session resumed after a 213.918 s stall. Imported script search entries appeared in the log at recovery. Causality is unknown. No exit errors. Walk/sprint 3.40/6.96 m/s, residual 0. 13/13 jumps (0.817–0.818 m), 13/13 recoveries (≤1.918 s), inverted ≤0.162 s. No out-of-frame or obstructed torso samples, broken joints or mid-lap resets. Exclude the stalled run from the final stability decision.
+
+Five worst findings and changes for D
+
+1. Face-down flops hide the whole explorer behind the helmet (6–7, 14). Tip farther onto one shoulder, relax passive drives and lift the flop framing.
+2. The downhill boot hangs in the air (12). Lower the ride height by 18 mm on flat ground and up to another 42 mm on slopes.
+3. At full speed both hands disappear behind the coat (4). Slow the fastest step cadence and give the arms a little more clearance.
+4. The orbit looks almost straight down by the tree (17–18, 20). Lower the manual pitch limit and prevent automatic yaw steering a held strafe.
+5. The finite back edge seen in the interrupted probe could still show behind the explorer. Extend the grass mesh from the authored dry edges. Drive toward both the lake and rear bank and return under stick input.
