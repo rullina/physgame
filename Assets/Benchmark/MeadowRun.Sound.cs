@@ -13,7 +13,10 @@ namespace Meadow.Benchmark
         readonly int[] cues = new int[7];
         readonly int[] knocks = new int[5];
         int missedSupport, listeners, wrongGain, timedContacts, quietContacts;
-        readonly float[] lastImpact = new float[5];
+        // A second knock in the frame that closes the observation window must not
+        // erase the first. Keep the last few physics timestamps for both striped balls.
+        readonly float[,] recentImpacts = new float[5, 8];
+        readonly StringBuilder contacts = new("kind,contact,nearestCue,delta\n");
         float awaiting;
         PropKind firstKind;
         float smallestForce = float.PositiveInfinity, largestForce;
@@ -25,7 +28,14 @@ namespace Meadow.Benchmark
             if (awaiting > 0 && Time.fixedTime > awaiting + .14f)
             {
                 timedContacts++;
-                if (Mathf.Abs(lastImpact[(int)firstKind] - awaiting) > .15f)
+                float nearest = 0;
+                for (int i = 0; i < recentImpacts.GetLength(1); i++)
+                {
+                    float when = recentImpacts[(int)firstKind, i];
+                    if (Mathf.Abs(when - awaiting) < Mathf.Abs(nearest - awaiting)) nearest = when;
+                }
+                contacts.AppendLine($"{firstKind},{F(awaiting)},{F(nearest)},{F(nearest - awaiting)}");
+                if (Mathf.Abs(nearest - awaiting) > .15f)
                 {
                     quietContacts++;
                     cueTimes.AppendLine($"{F(elapsed)},NoSound,{firstKind},0,0");
@@ -46,8 +56,7 @@ namespace Meadow.Benchmark
             if (cue == Cue.Step && (!hero.Grounded || hero.Limp || hero.Rising)) missedSupport++;
             if (cue == Cue.Impact)
             {
-                knocks[(int)type]++;
-                lastImpact[(int)type] = Time.fixedTime;
+                recentImpacts[(int)type, knocks[(int)type]++ % recentImpacts.GetLength(1)] = Time.fixedTime;
                 smallestForce = Mathf.Min(smallestForce, impulse);
                 largestForce = Mathf.Max(largestForce, impulse);
                 if (!Mathf.Approximately(gain, MeadowSound.ImpactGain(impulse))) wrongGain++;
@@ -60,6 +69,7 @@ namespace Meadow.Benchmark
             if (!sound || !mix) return;
             sound.Played -= OnCue;
             File.WriteAllText(Path.Combine(folder, "cues.csv"), cueTimes.ToString());
+            File.WriteAllText(Path.Combine(folder, "contacts.csv"), contacts.ToString());
             results.Add(mix.Finish(folder));
             results.Add($"Sound listeners {listeners}, wind {sound.WindPlaying}, steps {cues[(int)Cue.Step]} unsupported {missedSupport}, boots {cues[(int)Cue.Landing]}, effort {sound.Pulses}/{cues[(int)Cue.Effort]} peak {F(sound.Peak)}, grab {cues[(int)Cue.Grip]}/{hands.Grabs}, toss {cues[(int)Cue.Toss]}/{hands.Throws}");
             results.Add($"Sound hits by kind {string.Join("/", knocks)}, impulse {F(smallestForce)}..{F(largestForce)} N s, gain {F(MeadowSound.ImpactGain(smallestForce))}..{F(MeadowSound.ImpactGain(largestForce))}, incorrect {wrongGain}, silent contacts {quietContacts}/{timedContacts}");

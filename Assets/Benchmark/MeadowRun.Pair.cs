@@ -8,7 +8,7 @@ namespace Meadow.Benchmark
     public sealed partial class MeadowRun
     {
         int starts, readResults, levelPairs, matchedLevels, early, late, missed, falseSuccess, seen, cropped, obscured;
-        int images, photoCases, overlapped;
+        int images, photoCases, overlapped, alignmentChecks;
         float minSpacing = float.PositiveInfinity, worstScale, releaseAlignment;
         bool levelAttempt, poseCase;
         float peakPlanar, peakDrop, peakDelta, peakHeight, peakLaunch, launchSpeed;
@@ -89,6 +89,12 @@ namespace Meadow.Benchmark
                              view.WorldToScreenPoint(pair.Twin.Centre + view.transform.right * radius).x - b.x;
                 float gap = Vector2.Distance(a, b) / Mathf.Max(1, span);
                 minSpacing = Mathf.Min(gap, minSpacing);
+                if (Time.fixedTime - pair.StartTime < .08f)
+                {
+                    worstScale = Mathf.Max(worstScale, Mathf.Abs(1 - a.z / b.z));
+                    releaseAlignment = Mathf.Max(releaseAlignment, Mathf.Abs(a.y - b.y) / Screen.height);
+                    alignmentChecks++;
+                }
                 if (gap < 1) overlapped++;
                 if (!Visible(pair.Flyer) || !Visible(pair.Twin)) obscured++;
             }
@@ -121,7 +127,7 @@ namespace Meadow.Benchmark
             if (module < 5 || !pair) return;
             File.WriteAllText(Path.Combine(folder, "flight.csv"), flightRows.ToString());
             results.Add($"Pair level {levelPairs} of {starts}, finished {readResults}, matches {matchedLevels}/{pair.Matches}, false {falseSuccess}, early {early} late {late} missing {missed}");
-            results.Add($"Pair max height gap {F(peakHeight)} m, launch error {F(peakLaunch)}, planar drift {F(peakPlanar)} m/s, fall drift {F(peakDrop)} m, time gap {F(peakDelta)} s, cropped {cropped}/{seen}, center blocked {obscured}, overlap {overlapped}, spacing {F(minSpacing)}, size difference {F(worstScale)}, release offset {F(releaseAlignment)}");
+            results.Add($"Pair max height gap {F(peakHeight)} m, launch error {F(peakLaunch)}, planar drift {F(peakPlanar)} m/s, fall drift {F(peakDrop)} m, time gap {F(peakDelta)} s, cropped {cropped}/{seen}, center blocked {obscured}, overlap {overlapped}, spacing {F(minSpacing)}, size difference {F(worstScale)}, release offset {F(releaseAlignment)} on {alignmentChecks} samples");
         }
     }
 }
