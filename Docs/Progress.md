@@ -28,3 +28,16 @@ Pass conditions set before tuning
 3. At least 10 deliberate falls per round. Each recovers under its own power within 3.5 s. No inversion lasting over 1.5 s, no unexplained flips and no reset used to pass recovery.
 4. At least one 360° orbit and both movement profiles. Keep the head and torso inside the Game view while moving, including reversals, flops and slope contacts. No scenery may hide the torso for over 0.20 s.
 5. No console errors, broken joints, nonfinite poses or unrequested respawns on the test route. Check one continuous 10-minute run for unintended flips.
+
+
+**Excluded probe** M1R1 stopped advancing at 65.329 s on D3D12. The timing and graphics backend alone do not establish why it hung. The neutral probe also produced an Input System assertion on exit because the harness replaced its settings object. Preserve that object and restore the two focus flags. Reopened the same clone in a windowed D3D11 editor with four job workers. Confirmed zero console errors before and after Play.
+
+**[1A](Progress/M1A.jpg) · e58b87d · failed** 305.001 active seconds, 321.603 wall, 81,700 frames. Walk/sprint 3.40/6.96 m/s, residual 0. 13/13 jumps (0.817–0.819 m), 13/13 recoveries (≤1.835 s), inverted ≤0.065 s. 0 invalid poses, unexplained resets or console errors. Counts include unfocused Game view frames with active virtual pad input. This machine had long stalls. Editor FPS here cannot predict Player performance.
+
+Five worst findings and changes for B
+
+1. The orbit cuts into the explorer on the bank (12–13, 22). Lift the camera before shortening the boom. Limit grazing angles.
+2. Spruce entirely hides the body (18, 24, 28). Include its collider. Test sight lines in both directions. Peak obstruction 0.679 s.
+3. A foot-based pivot misses the chest during flops. 222 frames lose a body marker. Track head and torso with a bounded vertical lag.
+4. Reversals wrench the neck sideways (5, 8). Separate tilt gain from turning error and support the head with a firmer drive.
+5. The boots read as a single rigid block at speed (3–4). Lengthen the step cycle and leave some flex in the knees. Physical joints still determine contact.
