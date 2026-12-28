@@ -1,0 +1,73 @@
+name: Unity compile
+
+on:
+  pull_request:
+    paths: &unity-inputs
+      - 'Assets/**'
+      - 'Packages/**'
+      - 'ProjectSettings/**'
+      - '.github/workflows/unity-compile.yml'
+  push:
+    branches: [main]
+    paths: *unity-inputs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-player:
+    name: Compile Meadow (Win64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Require a trusted source
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          echo "::error::Fork builds require a separately reviewed, trusted revision. Never expose activation credentials to a fork."
+          exit 1
+
+      - name: Require Unity activation
+        env:
+          CONFIGURED: ${{ (secrets.UNITY_EMAIL != '' && secrets.UNITY_PASSWORD != '') || secrets.UNITY_LICENSE != '' }}
+        run: |
+          if [ "$CONFIGURED" != true ]; then
+            echo "::error::Unity activation unavailable. No compilation ran. See Docs/Protocols.md#unity-compilation."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Read editor version and record tested revision
+        id: editor
+        run: |
+          version=$(awk '$1 == "m_EditorVersion:" { print $2 }' ProjectSettings/ProjectVersion.txt)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+[a-z][0-9]+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Unity $version · checkout $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build Windows player with GameCI
+        uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_LICENSE: ${{ (secrets.UNITY_EMAIL == '' || secrets.UNITY_PASSWORD == '') && secrets.UNITY_LICENSE || '' }}
+        with:
+          projectPath: .
+          unityVersion: ${{ steps.editor.outputs.version }}
+          cliVersion: v0.1.83
+          customImage: unityci/editor:ubuntu-${{ steps.editor.outputs.version }}-windows-mono-4.0.0
+          targetPlatform: StandaloneWindows64
+          buildsPath: build
+          buildName: PhysicsMeadow
+          versioning: None
+
+      - name: Verify player and compiled game scripts
+        run: |
+          cd build/StandaloneWindows64
+          test -s PhysicsMeadow.exe
+          test -s UnityPlayer.dll
+          test -s PhysicsMeadow_Data/Managed/Assembly-CSharp.dll
+          echo "Win64 Mono player and game assembly verified. Player execution and frame times remain untested." >> "$GITHUB_STEP_SUMMARY"
