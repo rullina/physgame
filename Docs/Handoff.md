@@ -1,8 +1,16 @@
 # Continue from Meadow
 
-**Meadow playtest, December 27.** Start with the [controls, measured results and captures](Progress.md). The owner requested integration of the tested slice. Unity 6000.7.0f1 Play Mode and Win64 runs cover movement, carrying and throwing five props, sound and the paired landing. The latest Windows game revision is `ab9b16e`. Only the movement route ran for ten continuous minutes. Human play, learning and owner acceptance remain open.
+## Next session · December 28, 2026
 
-Recheck the camera turn by the granite and the plank sound diagnostic before testing replay. The separate replay draft still needs Play Mode and Windows tests. The art pass is pending. The older notes below describe earlier builds.
+Work is paused. On resumption, start with the **M05 regression check**, then tackle **module 6, last-throw replay**. This is the next task for a Unity developer on the owner's PC. Do not restart the archived trials or take up co-op issue #33. The module numbers below follow the [playtest log](Progress.md), distinct from the design stages in the [plan](Plan.md).
+
+**Baseline.** [PR #34](https://github.com/rullina/physgame/pull/34) integrated the tested game at `ab9b16e` into `main` at `e3b81d2`. Check current main for later game changes. M05 covers movement, throwing, five props, sound and paired landings. Windows measured 312.70 FPS over 69 s at 1080p on an RTX 3060. Only the movement route ran for ten continuous minutes. Human enjoyment, learning and owner acceptance remain open.
+
+1. **Reproduce before editing.** In a fresh working copy, use Unity 6000.7.0f1 with the editor open on `Assets/Scenes/Meadow.unity`. Follow [the test method](Progress.md#reproduce-a-round). Stop if Play Mode or real Game view capture fails. Clear compile and console errors first. Check the emergency 138.4° camera turn by granite on the 605 s movement route. Repeat module 5 round 3 for 312 s. M5C flagged a missing plank sound after a second knock. The revised check passed only in Windows. Compare first contacts and cues, verify both balls separately and retain the captures. All five horizontal pairs should land together within one 0.020 s step. A lofted throw should miss.
+2. **Recover the draft.** Replay is absent from M05 and main at closeout. The owner's local workspace has `Meadow-Replay-Draft.zip` in the original chat outputs and 17 source files in `../work/replay/` relative to the original checkout. The ZIP SHA-256 is `4fd60adbdda84b8bd12ed632a39a0731ce6db4e75a7aa31a8e5d974a435d37cd`. A cloud checkout does not contain it. If unavailable, request that archive before reusing the draft. Read its README, compare against current sources, preserve existing GUIDs and import the four new scripts with their metadata. Only compiler reference checks ran.
+3. **Test replay.** Apply the [module 6 checks](Progress.md#6-last-throw). Verify the automatic first success, a manual miss, skip, resize, reset and return to live control. Check actual playback and restored simulation state. Record at least three 300 s editor rounds, review five issues each round, retest earlier modules and simplify after six failed rounds. Build and launch Win64, measure live FPS separately from replay and save evidence in the log. Close the editor and Player you launched. Show real gameplay for owner review before merging game changes.
+
+**After replay.** Module 7 covers lighting, colour, grass, dust, impacts and readability on this route. Reserve a ten-minute unprompted playtest for the integrated slice. Keep the [human acceptance checks](Plan.md#stages) separate from automated results.
 
 ## Earlier milestones
 
