@@ -68,3 +68,11 @@ Use only the matching entry and required references. Prefer the repository versi
 - [CLI discovery or connection](.agents/skills/unity-cli/SKILL.md) as needed. [Live Unity](.agents/skills/unity-pipeline/SKILL.md) for editor or dev Player control, tests or captures. Skip editor setup for static review.
 - [Desktop browser CLI](.agents/skills/playwright/SKILL.md) for repeatable gaps in existing checks. [Failed Actions](.agents/skills/gh-fix-ci/SKILL.md) only on failing checks, with approval before fixes.
 - [Library maintenance and validation](Docs/SkillSources.md).
+
+## Code navigation and chat handoff
+
+Choose tools without prompting the owner. Use direct search for simple lookups. When available and worthwhile, use Serena for exact definitions, cross-file references and refactoring, and Graphify for dependencies across modules. Check the graph against this checkout and local changes. Build or refresh it locally outside the worktree only if worth the cost. Verify important links in source. If tools are missing or results incomplete, use source, compiler checks or tests.
+
+For unfinished work, prepare a handoff when conflicting or lost context risks mistakes or repeated work, or a change of phase or responsibility would benefit from a fresh chat. Length alone is insufficient. This is a standing request to draft with [task-handoff](.agents/skills/task-handoff/SKILL.md). Include the goal, decisions, constraints, verified revision and changes, checks, gaps and next permitted step. Flag anything inaccessible to the recipient. Omit secrets and private data.
+
+Show the draft here, explain the benefit and offer the switch once. Continue authorized work here. Creating a new chat, sending context or moving work requires explicit owner approval. After a refusal, reconsider only if circumstances materially change.
