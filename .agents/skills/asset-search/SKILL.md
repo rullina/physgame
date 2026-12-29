@@ -5,7 +5,7 @@ description: Compare game assets or implementations by observable effect, with v
 
 # Game asset selection
 
-Use English throughout. Define the player experience, one representative moment, and one changed condition that separates options. Check project constraints, prior candidates, and user criteria.
+Define the player experience, one representative moment, and one changed condition that separates options. Check project constraints, prior candidates, and user criteria.
 
 Consider components, combinations, custom work, and commissions. Search games including GTA, creators, other engines, research, and earlier leads. Price, platform, or availability alone need not exclude a reference.
 

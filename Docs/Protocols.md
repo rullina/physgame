@@ -4,7 +4,7 @@
 
 ## Intake and coordination
 
-1. Read the task, prior decisions and current handoff. Check the branch, remote base, dirty files, active PRs and overlapping assignments before editing shared work.
+1. Read the task and relevant decisions. When resuming, check the current handoff. Check the branch, remote base, dirty files, active PRs and overlapping assignments before editing shared work.
 2. For an assignment include the goal, allowed changes, exclusions, inputs, relevant paths, base revision, acceptance criteria, checks and stopping conditions. The task, branch and commit identify the work. No name prompt or external journal is required.
 3. If multiple workers are explicitly authorized, give each distinct ownership. Identify dependencies, who integrates, what evidence each returns and where the handoff lives. On conflict, stop the overlapping work, explain the blocker and continue independent steps. Never duplicate a delegated task to save time.
 4. Record meaningful changes in the task or handoff. Include current revision, completed work, verified evidence, gaps and next step. Keep recommendations, actual changes and owner decisions distinct. Use only authorized communication channels.
@@ -16,7 +16,7 @@ For assignments and handoffs recommend model and effort for the remaining work. 
 
 - For a design decision describe what the player sees and does. Test a representative action and one changed condition that could reverse the recommendation. Check prior work before paying for or recreating a solution.
 - For a critical review, first walk the player or developer journey and write down your own findings. Then compare against earlier reports. Look for a plausible mistake while the system works as designed. Challenge the strongest finding with a counterexample. Separate observed behavior, inference and preference. A self-review is not independent.
-- A useful physics check starts a sled uphill. At the turnaround its velocity reaches zero while its acceleration still points downhill. Change the slope or initial speed to test whether a learner can transfer the idea. A scripted display alone cannot demonstrate learning.
+- A transfer question can use a sled moving uphill without reinstating the retired level. At the turnaround its velocity reaches zero while its acceleration still points downhill. Change the slope or initial speed to test whether a learner can transfer the idea. A scripted display alone cannot demonstrate learning.
 - For comparisons, keep conditions equal. Change one decisive variable, check the reverse case and preserve failures. Use [Benchmark](../.agents/skills/poligon/SKILL.md) for model or skill trials. Record subjective judgments separately from correctness, costs and measurements.
 
 ## Art and assets
