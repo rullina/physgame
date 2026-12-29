@@ -11,6 +11,7 @@ namespace Meadow.Movement
 
         internal float AimPitch => pitch;
         public float Yaw { get; private set; }
+        internal float FirstLook { get; set; }
         internal bool HoldHeading { get; set; }
         public bool Meadow { get; set; }
         public bool AutoFollow { get; set; } = true;
@@ -21,9 +22,9 @@ namespace Meadow.Movement
         // A scripted run can reserve one pad without taking mouse or keyboard ownership from
         // another window. With no reservation, preserve normal device switching.
         internal Gamepad AssignedPad { get; set; }
-        internal Gamepad Pad => AssignedPad ?? Gamepad.current;
-        internal Keyboard Keys => AssignedPad == null ? Keyboard.current : null;
-        internal Mouse Pointer => AssignedPad == null ? Mouse.current : null;
+        internal Gamepad Pad => AssignedPad ?? (ValleyKeys.TestDevice == null ? Gamepad.current : null);
+        internal Keyboard Keys => AssignedPad == null ? ValleyKeys.Keys : null;
+        internal Mouse Pointer => AssignedPad == null && ValleyKeys.TestDevice == null ? Mouse.current : null;
         internal Renderer Foliage { get; set; }
         MaterialPropertyBlock foliageProperties;
         ExplorerRagdoll target;
@@ -156,12 +157,12 @@ namespace Meadow.Movement
             float sideView = grip && grip.Pair && grip.Pair.Framing ? 1 : 0;
             pairView = Mathf.MoveTowards(pairView, sideView, dt * (sideView > pairView ? 1.38f : 1.15f));
             float pair = Mathf.SmoothStep(0, 1, pairView);
-            float boomYaw = Yaw - (27 + 12 * weight) * bias - pair * 61;
+            float boomYaw = Yaw - (27 + 12 * weight) * bias - pair * 61 - FirstLook * 43;
             bool lookDown = grip && grip.Active && grip.Item.Kind == PropKind.Plank && grip.State == MeadowGrip.Phase.Reaching;
             lowReach = Mathf.MoveTowards(lowReach, lookDown ? 1 : 0, dt * 3.5f);
             float boomPitch = Mathf.Lerp(pitch, Mathf.Min(pitch + 9 + 12 * lowReach + 6 * weight + 5 * pair, 55), bias);
-            var offset = Quaternion.Euler(0, boomYaw, 0) * Vector3.right * ((1.10f + .34f * pair) * bias * Mathf.Min(1, shown / 3.6f));
-            if (bias > 0) focus += offset.normalized * Clearance(focus, offset.normalized, offset.magnitude);
+            var offset = Quaternion.Euler(0, boomYaw, 0) * Vector3.right * (((1.10f + .34f * pair) * bias + .55f * FirstLook) * Mathf.Min(1, shown / 3.6f));
+            if (bias > 0 || FirstLook > 0) focus += offset.normalized * Clearance(focus, offset.normalized, offset.magnitude);
             // Keep the two drop sites and both hands in a single broadside shot.
             // The horizontal bearing and elevation still come from the player's controls.
             float width = Screen.width / (float)Mathf.Max(1, Screen.height);

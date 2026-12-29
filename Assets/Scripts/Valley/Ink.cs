@@ -9,6 +9,12 @@ namespace Meadow.Movement
         const int W = 64, H = 48, Samples = 2, Rows = 8;
         static Texture2D atlas;
 
+        internal static void Release()
+        {
+            if (atlas) Object.Destroy(atlas);
+            atlas = null;
+        }
+
         internal static void Line(Vector2 a, Vector2 b, float width, Color color)
         {
             if (Event.current.type != EventType.Repaint || !(width > 0 && color.a > 0)) return;

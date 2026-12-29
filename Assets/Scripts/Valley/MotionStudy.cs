@@ -21,6 +21,7 @@ namespace Meadow.Movement
         float blend;
         bool applied, forces, pickPlane;
         internal bool Open { get; private set; }
+        internal bool ShowingForces => forces;
         internal bool Visible => blend > 0;
         Vector3 Centre => subject.transform.TransformPoint(subject.Body.centerOfMass);
 

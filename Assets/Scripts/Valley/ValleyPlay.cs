@@ -22,7 +22,9 @@ namespace Meadow.Movement
         int kicks;
         float age, reveal, hint;
         bool opening;
+        LandingFlowers[] flowers;
         internal bool Inspecting => study != null && study.Open;
+        internal bool ShowingForces => Inspecting && study.ShowingForces;
         internal float Reveal => reveal;
 
         static bool firstMeadow;
@@ -48,7 +50,8 @@ namespace Meadow.Movement
             if (!opening) return;
             lines = gameObject.AddComponent<HallLines>();
             grass = gameObject.AddComponent<LivingTrack>();
-            lines.Build(new Vector3(.12f,0,-.56f), Vector3.forward);
+            flowers = FindObjectsByType<LandingFlowers>();
+            lines.Build(new Vector3(.25f,0,-.09f), Quaternion.Euler(0, -43, 0) * Vector3.forward);
         }
 
         internal void ResetView(int index)
@@ -68,6 +71,9 @@ namespace Meadow.Movement
                 orbit.Snap(0, 7);
             }
             grip.KickOnly = armed;
+            orbit.FirstLook = armed ? 1 : 0;
+            if (flowers != null)
+                foreach (var flower in flowers) flower.gameObject.SetActive(!armed);
             for (int i = 1; i < grip.Props.Count; i++)
                 grip.Props[i].gameObject.SetActive(!armed);
             SetField();
@@ -114,8 +120,13 @@ namespace Meadow.Movement
                 if (reveal < .92f) grass.Paint(ball.Centre, ball.Radius, Time.deltaTime);
                 if (reveal >= .72f && !grip.Props[1].gameObject.activeSelf)
                     for (int i = 1; i < grip.Props.Count; i++) grip.Props[i].gameObject.SetActive(true);
-                if (reveal == 1) hint = 4;
+                if (reveal == 1)
+                {
+                    foreach (var flower in flowers) flower.gameObject.SetActive(true);
+                    hint = 4;
+                }
             }
+            orbit.FirstLook = 1 - Mathf.SmoothStep(0, 1, reveal / .42f);
             hint -= Time.deltaTime;
             grip.HideHint = grip.KickOnly || reveal < 1 || study.Visible || hint > 0;
         }
@@ -140,7 +151,7 @@ namespace Meadow.Movement
                 var b = ball.transform.TransformPoint(ball.Body.centerOfMass);
                 Shader.SetGlobalVector(Sphere, new Vector4(b.x,b.y,b.z,ball.Radius));
             }
-            if (lines) lines.Fade(1 - Mathf.SmoothStep(0, 1, (reveal - .02f) / .42f));
+            if (lines) lines.Fade((1 - Mathf.SmoothStep(0, 1, (reveal - .02f) / .42f)) * (study.Visible ? 0 : 1));
         }
 
         void OnGUI()
@@ -157,6 +168,7 @@ namespace Meadow.Movement
         {
             Shader.SetGlobalFloat(Amount,0);
             study?.Reset();
+            Ink.Release();
             if (orbit) orbit.HoldHeading = false;
             if (grass) grass.Clear();
             if (grip) grip.KickOnly = grip.HideHint = false;

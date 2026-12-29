@@ -60,7 +60,7 @@ namespace Meadow.Benchmark
             rate = Application.targetFrameRate;
             Application.targetFrameRate = 60;
             if (!Application.isEditor) Application.runInBackground = true;
-            keyboard = InputSystem.AddDevice<Keyboard>();
+            ValleyKeys.TestDevice = keyboard = InputSystem.AddDevice<Keyboard>();
             Check(true, $"{Application.unityVersion} {Application.platform} {Screen.width}x{Screen.height}");
             yield return new WaitForSeconds(.3f);
             if (Application.isEditor) yield return Press(Key.F1);
@@ -87,19 +87,20 @@ namespace Meadow.Benchmark
             Shot("04-meadow");
             yield return Press(Key.R);
             yield return new WaitForSeconds(.55f);
+            Check(play.Reveal < 0 && hands.KickOnly, $"R rearmed, reveal {play.Reveal} feet {hero.Feet}");
             yield return Press(Key.V);
             yield return new WaitForSeconds(.61f);
             yield return Press(Key.C);
             yield return new WaitForSeconds(.14f);
-            Check(play.Inspecting && play.Reveal < 0 && contact.Supported &&
+            Check(play.Inspecting && play.ShowingForces && play.Reveal < 0 && contact.Supported &&
                 Mathf.Abs(contact.Support.y + ball.Body.mass * Physics.gravity.y) < 1 && contact.Actor.magnitude < .02f,
                 $"side view, rest support {contact.Support}, friction {contact.Friction}");
             Shot("05-forces");
             yield return Press(Key.C);
             yield return Press(Key.G);
             yield return new WaitForSeconds(.36f);
-            Check(hero.BootHits == 2 && !contact.Supported && ball.Body.linearVelocity.z > 1,
-                $"in flight {ball.Centre} v {ball.Body.linearVelocity} N {contact.Support}");
+            Check(!play.ShowingForces && hero.BootHits == 2 && !contact.Supported && ball.Body.linearVelocity.z > 1,
+                $"in flight, kick {hero.BootHits} feet {hero.Feet} ball {ball.Centre} v {ball.Body.linearVelocity} N {contact.Support}");
             Shot("06-flight");
             yield return new WaitForSeconds(.45f);
             yield return Press(Key.V);
@@ -167,6 +168,7 @@ namespace Meadow.Benchmark
 
         void OnDestroy()
         {
+            if (ValleyKeys.TestDevice == keyboard) ValleyKeys.TestDevice = null;
             if (keyboard != null && keyboard.added) InputSystem.RemoveDevice(keyboard);
             Application.targetFrameRate = rate;
         }

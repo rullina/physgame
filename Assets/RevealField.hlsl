@@ -41,6 +41,8 @@ float3 MeadowReveal(float3 rgb, float3 world, float3 normal, float isSky, float 
     float nearby = 1.0 - smoothstep(7.0, 22.0, depth);
     float chalk = 0.060 + 0.39 * lightness + 0.058 * saturate(normal.y) + 0.15 * rim * rim;
     float grey = lerp(graphite, chalk, isProp * nearby);
+    // Reserve a clean, dark backdrop for the suspended diagrams.
+    grey = lerp(grey, .021 + .028 * lightness, (1 - isProp) * smoothstep(6.0, 18.0, depth));
     float3 field = grey.xxx;
     [branch] if (_TrailStart.w < 0.0) return lerp(rgb, field, amount);
 

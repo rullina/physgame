@@ -7,9 +7,13 @@ namespace Meadow.Movement
     // Only these three chapters opt in. Winter and benchmarks keep their own boot path.
     internal static class ValleyKeys
     {
+        // Keep the opt-in check independent of the operator's keyboard and gamepad.
+        internal static Keyboard TestDevice { get; set; }
+        internal static Keyboard Keys => TestDevice ?? Keyboard.current;
+
         internal static bool Switch()
         {
-            var k = Keyboard.current;
+            var k = Keys;
             if (k == null) return false;
             if (k.f1Key.wasPressedThisFrame) SceneManager.LoadScene("FirstKick");
             else if (k.f2Key.wasPressedThisFrame) SceneManager.LoadScene("Meadow");
@@ -25,7 +29,7 @@ namespace Meadow.Movement
                 font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"),
                 alignment = TextAnchor.MiddleCenter
             };
-            style.fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * .021f), 14, 30);
+            style.fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * .024f), 15, 38);
             var r = new Rect(0, Screen.height * .9f, Screen.width, Screen.height * .07f);
             var saved = GUI.color;
             GUI.color = new Color(1,1,1,opacity);

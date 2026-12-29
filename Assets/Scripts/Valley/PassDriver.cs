@@ -71,8 +71,8 @@ namespace Meadow.Movement
         void Update()
         {
             if (!Truck) return;
-            var keys = Keyboard.current;
-            var pad = Gamepad.current;
+            var keys = ValleyKeys.Keys;
+            var pad = ValleyKeys.TestDevice == null ? Gamepad.current : null;
             if (Truck.Body.position.y < spawn.y - 6f ||
                 (keys != null && keys.rKey.wasPressedThisFrame) ||
                 (pad != null && pad.selectButton.wasPressedThisFrame))

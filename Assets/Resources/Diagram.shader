@@ -7,7 +7,7 @@ Shader "Meadow/Diagram"
   Pass
   {
    Blend SrcAlpha OneMinusSrcAlpha
-   Cull Off ZTest LEqual ZWrite Off
+   Cull Off ZTest Always ZWrite Off
    HLSLPROGRAM
    #pragma vertex vert
    #pragma fragment frag

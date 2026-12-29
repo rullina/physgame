@@ -21,7 +21,7 @@ namespace Meadow.Movement
                 GUI.color = Color.white;
 
                 // Leave the centre of the shot inside a cell.
-                Color grid = new Color(.68f, .81f, .95f, .054f * fade);
+                Color grid = new Color(.68f, .81f, .95f, .103f * fade);
                 for (float x = view.center.x - 13.5f * step; x < view.xMax; x += step)
                     if (x > view.xMin)
                         Ink.Line(new Vector2(x, view.yMin), new Vector2(x, view.yMax), pen, grid);
