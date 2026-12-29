@@ -25,6 +25,16 @@ namespace Meadow.Movement
         internal bool Inspecting => study != null && study.Open;
         internal float Reveal => reveal;
 
+        static bool firstMeadow;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void FirstEntry()
+        {
+            var args = System.Environment.GetCommandLineArgs();
+            firstMeadow = !Application.isEditor && System.Array.IndexOf(args, "-meadowCheck") < 0
+                && System.Array.IndexOf(args, "-meadowMovie") < 0;
+        }
+
         internal void Begin(ExplorerRagdoll player, OrbitCamera rig, MeadowGrip hands, Collider terrain)
         {
             hero = player;
@@ -33,7 +43,8 @@ namespace Meadow.Movement
             ground = terrain;
             ball = grip.Props[0];
             study = new MotionStudy(orbit.GetComponent<Camera>(), hero, grip);
-            opening = SceneManager.GetSceneByName("FirstKick").isLoaded;
+            opening = firstMeadow || SceneManager.GetSceneByName("FirstKick").isLoaded;
+            firstMeadow = false;
             if (!opening) return;
             lines = gameObject.AddComponent<HallLines>();
             grass = gameObject.AddComponent<LivingTrack>();
