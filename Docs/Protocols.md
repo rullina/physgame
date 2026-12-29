@@ -5,12 +5,12 @@
 ## Intake and coordination
 
 1. Read the task and relevant decisions. When resuming, check the current handoff. Check the branch, remote base, dirty files, active PRs and overlapping assignments before editing shared work.
-2. For an assignment include the goal, allowed changes, exclusions, inputs, relevant paths, base revision, acceptance criteria, checks and stopping conditions. The task, branch and commit identify the work. No name prompt or external journal is required.
+2. For an assignment include the goal, allowed changes, exclusions, inputs, relevant paths, base revision, acceptance criteria, checks and stopping conditions. The task, branch and commit identify the work.
 3. If multiple workers are explicitly authorized, give each distinct ownership. Identify dependencies, who integrates, what evidence each returns and where the handoff lives. On conflict, stop the overlapping work, explain the blocker and continue independent steps. Never duplicate a delegated task to save time.
 4. Record meaningful changes in the task or handoff. Include current revision, completed work, verified evidence, gaps and next step. Keep recommendations, actual changes and owner decisions distinct. Use only authorized communication channels.
 5. A continuation needs the actual patch or reachable revision. Record unsaved work separately. Verify access and the starting point after a context change. A draft never starts another worker or transfers authority.
 
-For assignments and handoffs recommend model and effort for the remaining work. Use Sol Medium for narrow checks, Sol High for substantial work with a clear plan, Astra High for difficult decisions or cross-project coordination, or the closest available equivalent. Distinguish recommendations from actual configuration.
+Recommend a model only on request or when a capability affects the next step. Prefer Sol for routine execution and Astra for complex decisions or consequential checks. Distinguish a recommendation from an assignment.
 
 ## Design and evidence
 
@@ -59,4 +59,4 @@ Measure desktop performance after warm-up. Record hardware, resolution, build, f
 
 Only the owner configures activation. In GitHub open Settings → Secrets and variables → Actions → New repository secret. Set `UNITY_EMAIL` and `UNITY_PASSWORD` separately for an eligible Unity ID with an active Personal license. A runner-compatible `UNITY_LICENSE` is an alternative when the pair is absent. Never commit values, paste them into chat or use a license bound to a different machine. See [GameCI activation](https://game.ci/docs/github/activation/). Use trusted code only. Fork PRs stop before activation. Rerun the failed job on the current PR and verify the build and file checks. After merge verify the main run separately.
 
-**Open verification from [PR #4](https://github.com/rullina/physgame/pull/4).** The merge did not establish an owner-PC baseline. On the owner's Windows PC close Unity, preserve any previous benchmark output and run `powershell -ExecutionPolicy Bypass -File Tools\measure.ps1` from a clean checkout with the project's editor version and Windows build support. Leave the fullscreen player focused for 2–4 minutes. Return `Builds/Benchmark/report.txt` in chat with revision and PC details. Record the verified result in the handoff. The benchmark uses `MEADOW_BENCH`. A normal CI build cannot verify this run, gameplay or FPS.
+**Open verification from [PR #4](https://github.com/rullina/physgame/pull/4).** The merge did not establish an owner-PC baseline. On the owner’s Windows PC use a checkout free of editor locks. Preserve other sessions and any previous benchmark output. Run `powershell -ExecutionPolicy Bypass -File Tools\measure.ps1` from a clean checkout with the project's editor version and Windows build support. Leave the fullscreen player focused for 2–4 minutes. Return `Builds/Benchmark/report.txt` in chat with revision and PC details. Record the verified result in the handoff. The benchmark uses `MEADOW_BENCH`. A normal CI build cannot verify this run, gameplay or FPS.

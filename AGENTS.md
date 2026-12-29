@@ -2,7 +2,7 @@
 
 ## Start here on every task
 
-Use `rullina/physgame` and the latest available assigned base. Check revision, local edits and competing work before changing shared files. Preserve others’ work. Current owner direction overrides old trials. No name prompt. Identify work by task, branch and revision. Work alone unless the owner explicitly requests agents for this task in this chat. No takeover or duplication without explicit reassignment. Continue independent work around blockers.
+Use `rullina/physgame` and the latest available assigned base. Check revision, local edits and competing work before changing shared files. Preserve others’ work. Current owner direction overrides old trials. Work alone unless the owner explicitly requests agents for this task in this chat. No takeover or duplication without explicit reassignment. Continue independent work around blockers.
 
 - For a narrow question, rules, tests or tools, use the relevant source and check. For changes to the skill library run `python Tools/check_skills.py`. A roadmap or handoff never assigns work.
 - For gameplay, check the current section of the [handoff](Docs/Handoff.md), the active [stage and gate](Docs/Plan.md#stages) and the affected [design](Docs/Design.md). Verify later changes against `origin/main`. Keep milestone numbers distinct from stages. Sled, pumpkin and catapult trials are retired, even on old branches.
@@ -16,7 +16,7 @@ Desktop only, including UI, browser tests, builds and CI. Defer all phone and ta
 
 ## Revisit decisions when a better option emerges
 
-Before a design question, including resumed interviews, check [decisions](Docs/DecisionHistory.md), [references](Docs/References.md), the relevant [interview](Docs/Recovery.md), newer owner decisions and related PRs. Review both selected images before changing the opening or physics presentation. Carry settled answers forward.
+Before reopening a design choice check the relevant [decision](Docs/DecisionHistory.md) and later owner directions. Use [references](Docs/References.md), [interview notes](Docs/Recovery.md) or related PRs to resolve gaps. Review both selected images before changing the opening or physics presentation. Carry settled answers forward.
 
 Keep the baseline until the owner agrees to a change. A direct instruction settles only its stated scope. For a material fork, explain the player-visible tradeoff, recommendation and comparison test. Ask one unresolved question in chat and wait on that choice. A proposal grants no permission. Show actual Unity results before advancing.
 
@@ -36,7 +36,7 @@ Use concise English for internal work, research, searches, tools, agents, prompt
 
 Keep local names, addresses and terms verbatim, including in searches and GitHub. Never translate or transliterate them. Preserve quotes, commands, paths, identifiers, machine values and localization. Keep permissions, conditions, exceptions, exact values, evidence, uncertainty, checks and stop rules intact. Preserve dialogue, subtitles, UI, player-facing and third-party material unless explicitly targeted.
 
-Open [the writing skill](.agents/skills/ai-optimized-english/SKILL.md) only for writing or revising rules, skills, prompts or long docs, at most once per task.
+Open [the writing skill](.agents/skills/ai-optimized-english/SKILL.md) only for writing or revising rules, skills, prompts or long docs, reusing the current guidance.
 
 ## Website access
 
@@ -62,13 +62,13 @@ Game changes count as done only when built by the editor, run and captured in ga
 
 Use only the matching entry and required references. Prefer the repository version over an installed duplicate. Report missing tools and use permitted alternatives. A skill grants no authority. Follow the [writing rules](#ai-optimized-english).
 
-- Explicit [Foundation](.agents/skills/fundament/SKILL.md) interview, [research](.agents/skills/research/SKILL.md) for a pending decision, [asset comparison](.agents/skills/asset-search/SKILL.md) for selection only.
-- Requested single-task [handoff](.agents/skills/task-handoff/SKILL.md), [agent workflow audit](.agents/skills/project-audit/SKILL.md) or [benchmark](.agents/skills/poligon/SKILL.md) of prompts, models or effort.
+- Explicit [Foundation](.agents/skills/fundament/SKILL.md) interview, [research](.agents/skills/research/SKILL.md) when evidence could change a pending decision, [asset comparison](.agents/skills/asset-search/SKILL.md) for selection only.
+- Requested [agent workflow audit](.agents/skills/project-audit/SKILL.md) or [benchmark](.agents/skills/poligon/SKILL.md) of prompts, models or effort.
 - For defects, use [PhysX](.agents/skills/fix-3d-physics-collisions/SKILL.md) or [profiler captures](.agents/skills/analyze-profiler-captures/SKILL.md) first when applicable. Use [general debugging](.agents/skills/systematic-debugging/SKILL.md) for other or unresolved failures. Do not repeat diagnosis.
 - [CLI discovery or connection](.agents/skills/unity-cli/SKILL.md) as needed. [Live Unity](.agents/skills/unity-pipeline/SKILL.md) for editor or dev Player control, tests or captures. Skip editor setup for static review.
-- [Desktop browser CLI](.agents/skills/playwright/SKILL.md) for repeatable gaps in existing checks. [Failed Actions](.agents/skills/gh-fix-ci/SKILL.md) only on failing checks, with approval before fixes.
+- [Desktop browser CLI](.agents/skills/playwright/SKILL.md) for repeatable gaps in existing checks. [Failed Actions](.agents/skills/gh-fix-ci/SKILL.md) only on failing checks. Fix within the authorized scope.
 - [Library maintenance and validation](Docs/SkillSources.md).
 
 ## Code navigation and chat handoff
 
-Use direct search for simple lookups. When worthwhile, [run on demand](.agents/NAV.md) Serena for exact references or Graphify for module dependencies. At risk of context loss or a major transition, follow the same guide to draft a handoff and offer a switch. Moving requires explicit owner approval.
+Search text directly. Use [Serena for references or Graphify for dependencies](.agents/NAV.md) when useful. On request, at risk of losing unfinished work or at a major transition, offer [one continuation](.agents/skills/task-handoff/SKILL.md). Continue here until the owner explicitly approves a switch.

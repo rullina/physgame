@@ -5,19 +5,19 @@ description: Compare prompts, skills, models, or effort on quality, failures, an
 
 # Benchmark
 
-State the user decision. Preserve permissions. This skill alone authorizes no spending, agents, chats, publication, or project edits. Label self-checks.
+Follow the language split in `AGENTS.md`. State the decision the user faces. Preserve permissions. This skill alone authorizes no spending, agents, chats, publication, or project edits. Label self-checks.
 
 ## Freeze
 
 Save baseline, challenger, hypothesis, acceptance criteria, and nonnegotiable failures. Separate factual quality, style, and cost. Fix context, inputs, tools, constraints, model, effort, retries, and stop rule. Change one factor or attribute effects to the whole bundle.
 
-Include typical, difficult, near-miss, reversed, and fresh holdout cases. Vary one decisive fact in one pair and wording alone in another. For skill value add an unassisted control. Separate automatic selection from explicit invocation.
+Choose cases that could distinguish the versions. Include an unassisted control for skill value. Test activation separately from explicit use. For adoption claims include a near miss, a reversed condition and an unseen case. A single example supports only that example.
 
 ## Run
 
-When authorized, isolate copies and contexts. Hide keys, other answers, and future turns. Disclose facts when asked. Say “I don’t know” for unknowns. Verify actual model and effort from metadata. Report unavailable settings. Keep every turn, error, interruption, and retry. Never substitute a better repeat.
+When authorized, isolate copies and contexts. Hide keys, other answers, and future turns. Disclose facts when asked. Say “I don’t know” for unknowns. Verify actual model and effort from metadata. If a configuration is unavailable, report it without substituting another. Keep every turn, error, interruption, and retry. Never substitute a better repeat.
 
-Verify actions, files, calculations, and tests. For judgment calls shuffle and anonymize replies with task conditions intact. Grade acceptability before preference. Allow ties and joint failure. Check disputed reviewers against known good and bad answers. Disclose unblinding.
+Verify actions, files, calculations, and tests. For judgment calls shuffle and anonymize replies with task conditions intact. Grade acceptability before preference. Allow ties and joint failure. Check disputed reviewers against known good and bad answers. Disclose when reviewers know the versions and never call that review independent.
 
 ## Account
 
@@ -27,6 +27,6 @@ Report acceptance rate and total tokens across attempts per accepted result at e
 
 ## Challenge
 
-Trace major losses to conditions and consequences. Find false passes. Tighten checks, fix the smallest cause, and retest both versions on original, reversed, and held-out cases. Repeat unstable comparisons fairly or keep findings provisional.
+Trace false passes and material losses to their causes. If authorized to revise, retest both versions on the affected cases and an unseen case before claiming improvement. Report unstable comparisons as provisional.
 
 Choose scoped adoption, further trial, baseline, or rejection. Give a reproducible example, limits, and reversal condition. Quantify only measured gains.
