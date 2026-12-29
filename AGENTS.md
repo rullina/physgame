@@ -30,19 +30,15 @@ Handle authorized research, GitHub, reviews and PRs yourself. Ask in chat only f
 
 **Mode EN**
 
-Accept any input language. Use natural Russian for the owner, including questions, approvals, updates, reports, HTML and infographic labels or captions, even in Git. Avoid duplicate translations.
+Any input language. Use natural Russian without duplicate translations for all owner communication, including approvals, reports, HTML and infographic captions, even in Git. Use concise English for internal work, including research, tools, prompts, handoffs, docs, code comments, Git and GitHub.
 
-Use concise English for internal work, research, searches, tools, agents, prompts, skills, handoffs, docs, code comments and GitHub writing.
+Keep local names, addresses and terms verbatim even in searches, maps and GitHub. Preserve quotes, commands, paths, identifiers, data and localization. Retain authority, conditions, exceptions, values, evidence, uncertainty, checks and stop rules. Protect dialogue, subtitles, UI, player-facing and third-party material unless targeted.
 
-Keep local names, addresses and terms verbatim, including in searches and GitHub. Never translate or transliterate them. Preserve quotes, commands, paths, identifiers, machine values and localization. Keep permissions, conditions, exceptions, exact values, evidence, uncertainty, checks and stop rules intact. Preserve dialogue, subtitles, UI, player-facing and third-party material unless explicitly targeted.
-
-Use [the writing skill](.agents/skills/ai-optimized-english/SKILL.md) for rules, skills, prompts and long documents. Reuse current guidance.
+For writing standards or consequential rewrites use the [writing skill](.agents/skills/ai-optimized-english/SKILL.md).
 
 ## Website access
 
-On a failed source, verify URL, content and error or HTTP status. Distinguish DNS, TLS, timeout, outage, rate limits, sign-in, registration and network restrictions. Compare authorized sessions and, if permitted, routes with and without VPN or proxy. Respect retry delays. Retry safely after meaningful changes. Never bypass controls or blindly resubmit. Network changes and new accounts require permission.
-
-If blocked, promptly report the page, symptoms, attempts, known cause or uncertainty and impact. Request only the needed action (sign-in, registration, CAPTCHA or network switch). Continue independent work with other reliable sources. Recheck the original after the fix. Claim access only on verified content.
+Verify actual content. On failure follow the [access checks](.agents/access.md) before dropping a source. Never bypass controls. Network changes and new accounts require permission.
 
 ## Git and delivery
 
@@ -60,14 +56,15 @@ Game changes count as done only when built by the editor, run and captured in ga
 
 ## Skills
 
-Use only the matching entry and required references. Prefer the repository version over an installed duplicate. Report missing tools and use permitted alternatives. A skill grants no authority. Follow the [writing rules](#ai-optimized-english).
+Prefer the local skill. Reuse matching evidence. Use permitted alternatives and report gaps. Skills grant no authority.
 
-- Explicit [Foundation](.agents/skills/fundament/SKILL.md) interview, [research](.agents/skills/research/SKILL.md) when evidence could change a pending decision, [asset comparison](.agents/skills/asset-search/SKILL.md) for selection only.
-- Requested [agent workflow audit](.agents/skills/project-audit/SKILL.md) or [benchmark](.agents/skills/poligon/SKILL.md) of prompts, models or effort.
-- For defects, use [PhysX](.agents/skills/fix-3d-physics-collisions/SKILL.md) or [profiler captures](.agents/skills/analyze-profiler-captures/SKILL.md) first when applicable. Use [general debugging](.agents/skills/systematic-debugging/SKILL.md) for other or unresolved failures. Do not repeat diagnosis.
-- [CLI discovery or connection](.agents/skills/unity-cli/SKILL.md) as needed. [Live Unity](.agents/skills/unity-pipeline/SKILL.md) for editor or dev Player control, tests or captures. Skip editor setup for static review.
-- [Desktop browser CLI](.agents/skills/playwright/SKILL.md) for repeatable gaps in existing checks. [Failed Actions](.agents/skills/gh-fix-ci/SKILL.md) only on failing checks. Fix within the authorized scope.
-- [Library maintenance and validation](Docs/SkillSources.md).
+- Live editor or Player checks — [Unity](.agents/skills/unity-pipeline/SKILL.md). [CLI](.agents/skills/unity-cli/SKILL.md) for setup or connection only.
+- [PhysX](.agents/skills/fix-3d-physics-collisions/SKILL.md) or [profiler captures](.agents/skills/analyze-profiler-captures/SKILL.md) first where relevant. [Debugging](.agents/skills/systematic-debugging/SKILL.md) optional for unresolved causes.
+- Failing PR checks — [Actions](.agents/skills/gh-fix-ci/SKILL.md). Repeatable gaps in existing tests — [browser](.agents/skills/playwright/SKILL.md).
+- On request — [Foundation](.agents/skills/fundament/SKILL.md), [audit](.agents/skills/project-audit/SKILL.md), [benchmark](.agents/skills/poligon/SKILL.md). [Research](.agents/skills/research/SKILL.md) on request or when evidence could change a pending decision.
+- Selection only — [asset search](.agents/skills/asset-search/SKILL.md).
+
+[Library maintenance and validation](Docs/SkillSources.md)
 
 ## Code navigation and chat handoff
 
