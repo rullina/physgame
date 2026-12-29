@@ -35,6 +35,10 @@ namespace Meadow.Movement
         public float LastCharge { get; private set; }
         public CarryProp LastThrown { get; private set; }
 
+        internal bool KickOnly { get; set; }
+        internal bool HideHint { get; set; }
+        internal bool CanKick(CarryProp ball) => !Active && ball && ball != separating && !Pair.InFlight;
+        internal Vector3 HandForce { get; private set; }
         internal MeadowSound Sound;
         internal MeadowPair Pair;
         ExplorerRagdoll hero;
@@ -85,7 +89,7 @@ namespace Meadow.Movement
             float score = 1.40f;
             foreach (var prop in Props)
             {
-                if (!prop || prop.Held || prop == separating) continue;
+                if (!prop || !prop.isActiveAndEnabled || prop.Held || prop == separating) continue;
                 var near = prop.Shape.ClosestPoint(origin);
                 var delta = near - origin;
                 if (delta.magnitude >= score || Mathf.Abs(delta.y) > .88f) continue;
@@ -108,7 +112,7 @@ namespace Meadow.Movement
 
         void Update()
         {
-            if (!hero) return;
+            if (!hero || KickOnly) return;
             var keys = orbit.Keys;
             var mouse = orbit.Pointer;
             var pad = orbit.Pad;
@@ -161,6 +165,7 @@ namespace Meadow.Movement
 
         void FixedUpdate()
         {
+            HandForce = Vector3.zero;
             if (!hero) return;
             FollowThrough = Mathf.MoveTowards(FollowThrough, 0, Time.fixedDeltaTime * 3.7f);
             ShoulderTime = Mathf.MoveTowards(ShoulderTime, 0, Time.fixedDeltaTime);
@@ -231,7 +236,8 @@ namespace Meadow.Movement
             var push = Vector3.ProjectOnPlane((hero.Velocity - lastPace) / dt, Vector3.up);
             acceleration += Vector3.ClampMagnitude(push, 20) * (.82f * Pace * lift);
             lastPace = hero.Velocity;
-            rb.AddForce(Vector3.ClampMagnitude(acceleration * rb.mass, 1400), ForceMode.Force);
+            HandForce = Vector3.ClampMagnitude(acceleration * rb.mass, 1400);
+            rb.AddForce(HandForce, ForceMode.Force);
             if (Item.Kind == PropKind.Ball)
                 rb.AddTorque(Vector3.ClampMagnitude(-rb.angularVelocity * 10, 45), ForceMode.Acceleration);
             else Item.Steady(holdYaw);
@@ -344,6 +350,7 @@ namespace Meadow.Movement
 
         void OnGUI()
         {
+            if (HideHint) return;
             if (State == Phase.Carrying && aimFade > .01f && Event.current.type == EventType.Repaint)
             {
                 // A bearing, never a predicted landing. It follows aim even if the camera deflects.

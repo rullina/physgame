@@ -11,6 +11,7 @@ namespace Meadow.Movement
 
         internal float AimPitch => pitch;
         public float Yaw { get; private set; }
+        internal bool HoldHeading { get; set; }
         public bool Meadow { get; set; }
         public bool AutoFollow { get; set; } = true;
         /// <summary>Something to keep in frame with the explorer while it is nearby.</summary>
@@ -66,7 +67,7 @@ namespace Meadow.Movement
                 float dt = Meadow ? Mathf.Min(.1f, Time.unscaledDeltaTime) : Time.unscaledDeltaTime;
                 look += pad.rightStick.ReadValue() * (StickDegreesPerSecond * dt);
             }
-            if (look.sqrMagnitude > 0)
+            if (!HoldHeading && look.sqrMagnitude > 0)
             {
                 Yaw += look.x;
                 pitch = Mathf.Clamp(pitch - look.y, Meadow ? -6 : -20, Meadow ? 52 : 65);
@@ -86,7 +87,7 @@ namespace Meadow.Movement
             if (!target) return;
             var velocity = target.Velocity;
             velocity.y = 0;
-            if (AutoFollow && sinceManual > FollowDelay && velocity.magnitude > 1.5f &&
+            if (AutoFollow && !HoldHeading && sinceManual > FollowDelay && velocity.magnitude > 1.5f &&
                 (!Meadow || target.Wish.sqrMagnitude < .04f))
             {
                 float travel = Mathf.Atan2(velocity.x, velocity.z) * Mathf.Rad2Deg;

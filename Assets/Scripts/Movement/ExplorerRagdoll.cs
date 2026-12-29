@@ -224,6 +224,7 @@ namespace Meadow.Movement
         public void Flop()
         {
             if (Meadow && recovering) return;
+            bootBall = null;
             tumble = 0;
             limp = LimpTime;
             if (Sound) Sound.Effort(1.11f);
@@ -237,6 +238,7 @@ namespace Meadow.Movement
 
         public void Teleport(Vector3 feet, float facing)
         {
+            bootBall = null;
             var turn = Quaternion.Euler(0, facing, 0);
             foreach (var part in parts)
             {
@@ -384,6 +386,7 @@ namespace Meadow.Movement
         {
             // Face the input while pressing, the travel direction while coasting.
             var heading = Grip && Grip.Active ? Grip.Heading : Wish;
+            StepBootKick(ref heading, dt);
             if (heading.sqrMagnitude <= .01f)
             {
                 heading = new Vector3(velocity.x, 0, velocity.z);
@@ -472,6 +475,7 @@ namespace Meadow.Movement
                 bool grasp = Grip && Grip.PoseArms && !part.Leg && part.Side != 0 && !Limp;
                 var hand = grasp ? hands[part.Side > 0 ? 1 : 0] : null;
                 if (hand != null) pose = part.Lower ? hand.LowerPose : hand.UpperPose;
+                if (part.Leg) PoseBootKick(part.Side, part.Lower, ref pose);
                 part.Joint.targetRotation = Quaternion.Inverse(pose);
                 part.Joint.slerpDrive = new JointDrive
                 {

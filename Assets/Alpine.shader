@@ -15,6 +15,7 @@ Shader "Meadow/Alpine"
    #pragma multi_compile_fragment _ _SHADOWS_SOFT
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+   #include "Assets/ValleyInk.hlsl"
    CBUFFER_START(UnityPerMaterial)
    float4 _MeadowSight;
    CBUFFER_END
@@ -44,7 +45,7 @@ Shader "Meadow/Alpine"
       float h=pow(saturate(ray.y*2.46+.06),.6);
       float3 sky=lerp(float3(.67,.85,1),float3(.043,.29,.98),h);
       sky+=float3(.38,.25,.1)*pow(saturate(dot(ray,normalize(float3(.65,.46,.7)))),7);
-      return half4(sky,1);
+      return half4(ValleyInk(sky,i.w,n,1,0),1);
     }
     Light sun=GetMainLight(TransformWorldToShadowCoord(i.w));
     float3 l=sun.direction;
@@ -59,7 +60,7 @@ Shader "Meadow/Alpine"
     }
     float mist=1-exp(-max(0,d-8)*.0067);
     col=lerp(col,lerp(float3(.302,.536,.9),haze,saturate((d-70)*.006)),mist);
-    return half4(col,1);
+    return half4(ValleyInk(col,i.w,n,0,step(.8,i.c.a)),1);
    }
    ENDHLSL
   }

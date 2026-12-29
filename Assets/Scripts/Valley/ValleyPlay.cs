@@ -1,0 +1,154 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Meadow.Movement
+{
+    // Scene-local driver. The shared movement, grip and collision code continues to run in both views.
+    [DefaultExecutionOrder(310)]
+    internal sealed class ValleyPlay : MonoBehaviour
+    {
+        static readonly int Amount = Shader.PropertyToID("_HallAmount");
+        static readonly int Origin = Shader.PropertyToID("_TrailStart");
+        static readonly int Sphere = Shader.PropertyToID("_TrailBall");
+        ExplorerRagdoll hero;
+        OrbitCamera orbit;
+        MeadowGrip grip;
+        Collider ground;
+        CarryProp ball;
+        HallLines lines;
+        LivingTrack grass;
+        MotionStudy study;
+        Vector3 origin;
+        int kicks;
+        float age, reveal, hint;
+        bool opening;
+        internal bool Inspecting => study != null && study.Open;
+        internal float Reveal => reveal;
+
+        internal void Begin(ExplorerRagdoll player, OrbitCamera rig, MeadowGrip hands, Collider terrain)
+        {
+            hero = player;
+            grip = hands;
+            orbit = rig;
+            ground = terrain;
+            ball = grip.Props[0];
+            study = new MotionStudy(orbit.GetComponent<Camera>(), hero, grip);
+            opening = SceneManager.GetSceneByName("FirstKick").isLoaded;
+            if (!opening) return;
+            lines = gameObject.AddComponent<HallLines>();
+            grass = gameObject.AddComponent<LivingTrack>();
+            lines.Build(new Vector3(.12f,0,-.56f), Vector3.forward);
+        }
+
+        internal void ResetView(int index)
+        {
+            if (!ball) return;
+            study.Reset();
+            age = 0;
+            kicks = hero.BootHits;
+            if (grass) grass.Clear();
+            bool armed = opening && index == 0;
+            reveal = armed ? -1 : 1;
+            hint = 0;
+            if (armed)
+            {
+                // A short step to the right of the kicking foot, facing down the old release lane.
+                hero.Teleport(new Vector3(-.105f, 0, -.50f), 0);
+                orbit.Snap(0, 7);
+            }
+            grip.KickOnly = armed;
+            for (int i = 1; i < grip.Props.Count; i++)
+                grip.Props[i].gameObject.SetActive(!armed);
+            SetField();
+        }
+
+        internal bool Kick()
+        {
+            if (!grip.CanKick(ball) || !hero.TryBootKick(ball)) return false;
+            study.Observe(ball);
+            origin = ball.Centre;
+            return true;
+        }
+
+        void Update()
+        {
+            if (!ball) return;
+            study.RestoreLens();
+            if (orbit.AssignedPad == null && ValleyKeys.Switch()) return;
+            age += Time.deltaTime;
+            var keys = orbit.Keys;
+            var pad = orbit.Pad;
+            if ((keys != null && keys.vKey.wasPressedThisFrame) || (pad != null && pad.leftShoulder.wasPressedThisFrame))
+                study.Toggle();
+            if (Inspecting && ((keys != null && keys.cKey.wasPressedThisFrame) || (pad != null && pad.dpad.up.wasPressedThisFrame)))
+                study.SwitchDiagram();
+            if ((keys != null && keys.gKey.wasPressedThisFrame) || (pad != null && pad.rightStickButton.wasPressedThisFrame)
+                || (grip.KickOnly && ((keys != null && keys.eKey.wasPressedThisFrame) ||
+                                      (pad != null && pad.buttonWest.wasPressedThisFrame))))
+                Kick();
+            if (hero.BootHits != kicks)
+            {
+                kicks = hero.BootHits;
+                hero.Sound?.Toss(ball, .68f);
+                if (reveal < 0)
+                {
+                    reveal = 0;
+                    grip.KickOnly = false;
+                    grass.Begin(ground, origin);
+                }
+            }
+            if (reveal >= 0 && reveal < 1)
+            {
+                reveal = Mathf.Min(1, reveal + Time.deltaTime / 4.6f);
+                if (reveal < .92f) grass.Paint(ball.Centre, ball.Radius, Time.deltaTime);
+                if (reveal >= .72f && !grip.Props[1].gameObject.activeSelf)
+                    for (int i = 1; i < grip.Props.Count; i++) grip.Props[i].gameObject.SetActive(true);
+                if (reveal == 1) hint = 4;
+            }
+            hint -= Time.deltaTime;
+            grip.HideHint = grip.KickOnly || reveal < 1 || study.Visible || hint > 0;
+        }
+
+        void FixedUpdate() => study?.Sample();
+
+        void LateUpdate()
+        {
+            if (!ball) return;
+            SetField();
+            study.Frame(orbit);
+            orbit.HoldHeading = study.Visible;
+        }
+
+        void SetField()
+        {
+            Shader.SetGlobalFloat(Amount, reveal < 1 ? 1 : 0);
+            if (reveal < 1)
+            {
+                var p = reveal < 0 ? ball.Home : origin;
+                Shader.SetGlobalVector(Origin, new Vector4(p.x,p.y,p.z,reveal));
+                var b = ball.transform.TransformPoint(ball.Body.centerOfMass);
+                Shader.SetGlobalVector(Sphere, new Vector4(b.x,b.y,b.z,ball.Radius));
+            }
+            if (lines) lines.Fade(1 - Mathf.SmoothStep(0, 1, (reveal - .02f) / .42f));
+        }
+
+        void OnGUI()
+        {
+            if (!ball || Event.current.type != EventType.Repaint) return;
+            if (study.Visible) study.Draw();
+            else if (reveal < 0)
+                ValleyKeys.Caption("G     РЈРґР°СЂРёС‚СЊ РїРѕ РјСЏС‡Сѓ", Mathf.Clamp01((age-.55f) * 3));
+            else if (hint > 0)
+                ValleyKeys.Caption("V     Р Р°Р·РѕР±СЂР°С‚СЊ РґРІРёР¶РµРЅРёРµ         F3     Р“РѕСЂРЅР°СЏ РїРµСЂРµРїСЂР°РІР°", Mathf.Clamp01(hint));
+        }
+
+        void OnDisable()
+        {
+            Shader.SetGlobalFloat(Amount,0);
+            study?.Reset();
+            if (orbit) orbit.HoldHeading = false;
+            if (grass) grass.Clear();
+            if (grip) grip.KickOnly = grip.HideHint = false;
+        }
+    }
+}
