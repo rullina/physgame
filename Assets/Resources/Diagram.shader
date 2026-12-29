@@ -15,12 +15,12 @@ Shader "Meadow/Diagram"
    CBUFFER_START(UnityPerMaterial)
     float4 _Tint;
    CBUFFER_END
-   struct Input { float3 point : POSITION; half4 color : COLOR; };
+   struct Input { float3 positionOS : POSITION; half4 color : COLOR; };
    struct Varyings { float4 vertex : SV_POSITION; half4 color : COLOR; };
    Varyings vert(Input v)
    {
     Varyings o;
-    o.vertex = TransformObjectToHClip(v.point);
+    o.vertex = TransformObjectToHClip(v.positionOS);
     o.color = v.color * _Tint;
     return o;
    }
