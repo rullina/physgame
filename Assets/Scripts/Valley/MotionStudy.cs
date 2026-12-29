@@ -129,7 +129,7 @@ namespace Meadow.Movement
                 float scale = span / peak;
                 Arrow(gravity * scale, Coral, "mg");
                 Arrow(reaction * scale, Mint, "N");
-                Arrow(friction * scale, Gold, "FС‚СЂ");
+                Arrow(friction * scale, Gold, "Fтр");
                 Arrow(push * scale, Blue, "F");
             }
             else
@@ -143,8 +143,8 @@ namespace Meadow.Movement
                 Arrow(InPlane(rb.linearVelocity) * (span / 5f), Mint, "v");
                 Arrow(InPlane(history.Acceleration) * (span / 10f), Coral, "a");
             }
-            ValleyKeys.Caption(forces ? "РЎРёР»С‹          C   Р”РІРёР¶РµРЅРёРµ          V   Р’РµСЂРЅСѓС‚СЊСЃСЏ" :
-                "Р”РІРёР¶РµРЅРёРµ          C   РЎРёР»С‹          V   Р’РµСЂРЅСѓС‚СЊСЃСЏ", alpha * .9f);
+            ValleyKeys.Caption(forces ? "Силы          C   Движение          V   Вернуться" :
+                "Движение          C   Силы          V   Вернуться", alpha * .9f);
         }
     }
 }

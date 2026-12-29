@@ -137,9 +137,9 @@ namespace Meadow.Movement
             if (!ball || Event.current.type != EventType.Repaint) return;
             if (study.Visible) study.Draw();
             else if (reveal < 0)
-                ValleyKeys.Caption("G     РЈРґР°СЂРёС‚СЊ РїРѕ РјСЏС‡Сѓ", Mathf.Clamp01((age-.55f) * 3));
+                ValleyKeys.Caption("G     Ударить по мячу", Mathf.Clamp01((age-.55f) * 3));
             else if (hint > 0)
-                ValleyKeys.Caption("V     Р Р°Р·РѕР±СЂР°С‚СЊ РґРІРёР¶РµРЅРёРµ         F3     Р“РѕСЂРЅР°СЏ РїРµСЂРµРїСЂР°РІР°", Mathf.Clamp01(hint));
+                ValleyKeys.Caption("V     Разобрать движение         F3     Горная переправа", Mathf.Clamp01(hint));
         }
 
         void OnDisable()

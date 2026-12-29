@@ -46,7 +46,7 @@ namespace Meadow.Movement
             Tile glyph = label switch
             {
                 "v" => Tile.V, "a" => Tile.A, "mg" => Tile.Weight, "N" => Tile.Normal,
-                "FС‚СЂ" => Tile.Friction, "F" => Tile.Force, "FРђ" or "FA" => Tile.Buoyancy,
+                "Fтр" => Tile.Friction, "F" => Tile.Force, "FА" or "FA" => Tile.Buoyancy,
                 _ => Tile.Arrow
             };
             if (glyph == Tile.Arrow) return;
