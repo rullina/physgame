@@ -16,6 +16,24 @@ The December 29 trial uses Unity 6000.7.0f1 with a windowed editor. The owner as
 
 Use a fresh output folder. From Meadow in Play Mode call `Meadow.Benchmark.ValleySmoke.Launch("D:/new-folder")`. In the Windows player use `-valleySmoke D:/another-new-folder`. The route adds a temporary keyboard and requests 60 FPS. It writes a log, images and an error count. Performance samples include capture overhead.
 
+### December 29 results
+
+| Run | Measured result |
+| --- | --- |
+| V29a, Editor | 21.69 s. Missed repeat input after reset. A reserved Direct3D shader token made the lines magenta. The explorer obscured the ball. The approach prompt blended into bright dirt, and the truck emitted snow on wood. |
+| V29b, Editor | 23.43 s. Clean repeat after reserving a synthetic keyboard. Updated the shader and opening angle and hid the comparison flowers until the reveal. Support read 58.86 N at rest and 0 N in flight. |
+| V29c, Editor | 22.46 s. Verified the paired throw with a temporary gamepad. Both marks registered at 0.400 s. Four wheels stayed grounded. Reviewed the frames and corrected the prompt backdrop. The truck now emits dust only on dirt. |
+| Valley29, Windows | Input checks passed. The hidden window failed to capture images. Discarded that frame sample. Addressed Direct3D shader initialization warnings before rebuilding. |
+| Valley29B, Windows | Game revision `14fc2b7`. 164,307,321 bytes. Build completed with zero errors and warnings. Visible Windows Player, 1600 × 900, Direct3D 12, RTX 3060. The 22.81 s route returned 0 and saved 11 frames. During 295 crossing frames the average was 59.9 FPS with a 60 FPS limit. This short sample includes capture overhead. |
+
+The final editor check used Direct3D 11 and captured FirstKick from a 2542 × 1230 Game view. Its console reported zero errors and warnings after Play. Both processes exited. The editor shutdown log still reports JobTempAlloc allocations, also present in two earlier editor logs. The Player reported a Direct3D info queue query failure also present in M05. No exception or failed frame capture appeared in the final Player.
+
+The final ball received 58.79 N of upward hand force while carried. Release restored free flight and retained the horizontal aim. Both balls landed on their marks after **0.400 s**. The truck reached z = 25.26 m with four contacts throughout the crossing. Peak midspan displacement was **12.11 cm** and the reset returned the deck within 5 mm of rest.
+
+[Eight frames from the final Windows run](Progress/Valley29.jpg) show the opening, colour, support, movement, hand force, free flight, approach and crossing in reading order.
+
+**Limits.** The side view projects live motion. Very small components are suppressed for clarity. The single-plane friction estimate can underreport simultaneous contacts. No fluid acts on these props. Main cables remain fixed. The scripted centred crossing does not certify off-centre stability. Long regressions, replay, human legibility and enjoyment remain open.
+
 ## Play M05
 
 The M05 Windows build uses game revision `ab9b16e`. The owner requested integration at the end of the session on December 27. Modules 1–5 are playable together. The replay draft has only been compiled separately. The final art pass and a human ten-minute playtest are still open.

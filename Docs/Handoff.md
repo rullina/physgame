@@ -4,6 +4,8 @@
 
 Start with [the current trial](Progress.md#valley-prototype). Build the three enabled scenes with Meadow first. F1 enters the opening, F2 is direct Meadow, and F3 goes to the truck. V changes the view, C changes the diagram while studying, and G kicks. Keep the owner’s short local test limit. Compare against M05 before calling anything accepted. Preserve the local replay draft and the scope of #33.
 
+The Windows prototype at `14fc2b7` passed a 22.81 s scripted check including paired landings and one centred drive. See the [results and limitations](Progress.md#december-29-results). The next short checks should cover a sliding crate changing direction, an offset approach to the bridge and restoring the camera beside a tree. Keep the release candidate local for owner review.
+
 The review should settle three questions. Is the first kick obvious? Can a student tell the airborne body has no normal reaction? Can a driver feel the bridge load and recover from a bad approach? The old replay and art checks below are deferred.
 
 ## Earlier checkpoint · December 28, 2026
