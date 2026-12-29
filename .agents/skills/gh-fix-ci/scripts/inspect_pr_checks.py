@@ -62,7 +62,8 @@ def run_gh_command(args: Sequence[str], cwd: Path) -> GhResult:
     process = subprocess.run(
         ["gh", *args],
         cwd=cwd,
-        text=True,
+        encoding="utf-8",
+        errors="replace",
         capture_output=True,
     )
     return GhResult(process.returncode, process.stdout, process.stderr)
@@ -157,7 +158,8 @@ def find_git_root(start: Path) -> Path | None:
     result = subprocess.run(
         ["git", "rev-parse", "--show-toplevel"],
         cwd=start,
-        text=True,
+        encoding="utf-8",
+        errors="replace",
         capture_output=True,
     )
     if result.returncode != 0:
@@ -342,6 +344,12 @@ def fetch_run_metadata(run_id: str, repo_root: Path) -> dict[str, Any] | None:
     return data
 
 
+def clean_log(text: str) -> str:
+    # Keep copied output inert even when an older CLI returns raw terminal codes.
+    text = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", text.replace("\r\n", "\n"))
+    return re.sub(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]", "", text)
+
+
 def fetch_check_log(
     run_id: str,
     job_id: str | None,
@@ -353,7 +361,9 @@ def fetch_check_log(
     else:
         text, error = fetch_run_log(run_id, repo_root)
     if error:
+        error = re.sub(r"https?://\S+", "[URL]", clean_log(error), flags=re.I)
         return "", error, "pending" if is_log_pending_message(error) else "error"
+    text = clean_log(text)
     if not text.strip():
         return "", "No log content available.", "error"
     return text, "", "ok"
@@ -373,9 +383,14 @@ def fetch_job_log(job_id: str, repo_root: Path) -> tuple[str, str]:
         return "", "Error: unable to resolve repository name for job logs."
     endpoint = f"/repos/{repo_slug}/actions/jobs/{job_id}/logs"
     returncode, stdout_bytes, stderr = run_gh_command_raw(["api", endpoint], cwd=repo_root)
+    if returncode and "terminal escape sequences" in stderr.lower():
+        # gh api can reject colored logs. Keep its protection and select only this job.
+        returncode, stdout_bytes, stderr = run_gh_command_raw(
+            ["run", "view", "--repo", repo_slug, "--job", job_id, "--log-failed"],
+            cwd=repo_root,
+        )
     if returncode != 0:
-        message = (stderr or stdout_bytes.decode(errors="replace")).strip()
-        return "", message or "gh api job logs failed"
+        return "", stderr.strip() or "gh job logs failed"
     if is_zip_payload(stdout_bytes):
         return "", "Job logs returned a zip archive; unable to parse."
     return stdout_bytes.decode(errors="replace"), ""

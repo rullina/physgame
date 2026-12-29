@@ -51,6 +51,40 @@ class TestInspector(unittest.TestCase):
         run.assert_not_called()
         self.assertEqual(result["logSnippet"], "error in job 71")
 
+    @patch.object(inspector, "fetch_repo_slug", return_value="example/project")
+    def test_job_log_with_terminal_escapes(self, slug):
+        replies = [
+            (1, b"", "the response contains terminal escape sequences"),
+            (0, "##[error] \x1b[31mнет файла\x1b[0m\r\n".encode(), ""),
+        ]
+        with patch.object(inspector, "run_gh_command_raw", side_effect=replies) as gh:
+            result = inspector.fetch_check_log("42", "71", Path("."))
+        self.assertEqual(result, ("##[error] нет файла\n", "", "ok"))
+        self.assertEqual([c.args[0] for c in gh.call_args_list], [
+            ["api", "/repos/example/project/actions/jobs/71/logs"],
+            ["run", "view", "--repo", "example/project", "--job", "71", "--log-failed"],
+        ])
+
+    @patch.object(inspector, "fetch_repo_slug", return_value="example/project")
+    def test_unavailable_log_does_not_print_signed_url_or_retry_denied_access(self, slug):
+        error = "HTTP 403 https://store.example/log?sig=secret\x07"
+        with patch.object(inspector, "run_gh_command_raw", return_value=(1, b"", error)) as gh:
+            text, message, status = inspector.fetch_check_log("42", "71", Path("."))
+        self.assertEqual(gh.call_count, 1)
+        self.assertEqual((text, status), ("", "error"))
+        self.assertIn("403", message)
+        self.assertNotIn("secret", message)
+        self.assertNotIn("\x07", message)
+
+    @patch.object(inspector, "fetch_repo_slug", return_value="example/project")
+    def test_empty_or_pending_job_fallback_never_reads_sibling_jobs(self, slug):
+        for reply, expected in [((0, b"", ""), "error"), ((1, b"", "still in progress"), "pending")]:
+            replies = [(1, b"", "Terminal escape sequences"), reply]
+            with patch.object(inspector, "run_gh_command_raw", side_effect=replies) as gh, \
+                 patch.object(inspector, "fetch_run_log", side_effect=AssertionError("wrong job")):
+                self.assertEqual(inspector.fetch_check_log("42", "71", Path("."))[2], expected)
+            self.assertEqual(gh.call_count, 2)
+
     def test_marker_survives_short_window(self):
         snippet = inspector.extract_failure_snippet("one\nerror here\na\nb\nc", 1, 5)
         self.assertEqual(snippet, "error here")
