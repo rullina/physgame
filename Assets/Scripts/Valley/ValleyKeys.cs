@@ -32,6 +32,11 @@ namespace Meadow.Movement
             style.fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * .024f), 15, 38);
             var r = new Rect(0, Screen.height * .9f, Screen.width, Screen.height * .07f);
             var saved = GUI.color;
+            float w = Mathf.Min(Screen.width, style.CalcSize(new GUIContent(text)).x + 1.9f * style.fontSize);
+            float h = 1.83f * style.fontSize;
+            var backdrop = new Color(.025f, .035f, .047f, opacity * .62f);
+            GUI.DrawTexture(new Rect((Screen.width - w) * .5f, r.center.y - h * .5f, w, h),
+                Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, backdrop, 0, .24f * h);
             GUI.color = new Color(1,1,1,opacity);
             style.normal.textColor = new Color(.03f,.06f,.08f,.92f);
             r.y += 2;

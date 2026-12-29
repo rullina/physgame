@@ -124,7 +124,7 @@ namespace Meadow.Movement
                 var gravity = rb.useGravity ? InPlane(rb.mass * Physics.gravity) : Vector2.zero;
                 var reaction = InPlane(contact.Support);
                 var friction = InPlane(contact.Friction);
-                var push = InPlane(contact.Actor + (grip.Active && grip.Item == subject ? grip.HandForce : Vector3.zero));
+                var push = InPlane(contact.Actor + hero.BootForce(subject) + (grip.Active && grip.Item == subject ? grip.HandForce : Vector3.zero));
                 float peak = Mathf.Max(Mathf.Max(1, gravity.magnitude), Mathf.Max(reaction.magnitude,
                     Mathf.Max(friction.magnitude, push.magnitude)));
                 float scale = span / peak;
@@ -143,6 +143,11 @@ namespace Meadow.Movement
                 }
                 Arrow(InPlane(rb.linearVelocity) * (span / 5f), Mint, "v");
                 Arrow(InPlane(history.Acceleration) * (span / 10f), Coral, "a");
+            }
+            if (!forces && grip.KickOnly && rb.linearVelocity.sqrMagnitude < .1f)
+            {
+                ValleyKeys.Caption("G   Ударить по мячу          C   Силы          V   Вернуться", alpha);
+                return;
             }
             ValleyKeys.Caption(forces ? "Силы          C   Движение          V   Вернуться" :
                 "Движение          C   Силы          V   Вернуться", alpha * .9f);

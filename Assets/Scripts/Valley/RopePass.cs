@@ -123,6 +123,9 @@ namespace Meadow.Movement
         {
             if (!driver || !driver.Truck) return;
             var vehicle = driver.Truck;
+            // The stock truck throws bright snow. Leave the timber clean and use light dust on dirt.
+            float rear = vehicle.Body.position.z - (vehicle.Body.rotation * Vector3.forward).z * 1.35f;
+            vehicle.SprayColor = rear >= 0 && rear <= 22 ? Color.clear : new Color(.67f, .47f, .27f, .27f);
             float load = 0;
             for (int i = 0; i < vehicle.Wheels.Count; ++i)
             {

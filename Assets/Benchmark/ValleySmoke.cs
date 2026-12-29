@@ -12,6 +12,8 @@ namespace Meadow.Benchmark
     public sealed class ValleySmoke : MonoBehaviour
     {
         Keyboard keyboard;
+        Gamepad pad;
+        OrbitCamera rig;
         string folder;
         float started;
         int rate, errors;
@@ -118,6 +120,25 @@ namespace Meadow.Benchmark
             yield return Press(Key.C);
             yield return new WaitForSeconds(.64f);
             Shot("07-hold");
+            rig = FindAnyObjectByType<OrbitCamera>();
+            var pair = FindAnyObjectByType<MeadowPair>();
+            Check(hands && hands.HandForce.y > 0 && play.ShowingForces, $"hand force {hands.HandForce}");
+            pad = InputSystem.AddDevice<Gamepad>();
+            rig.AssignedPad = pad;
+            InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.RightShoulder));
+            yield return new WaitForSeconds(.88f);
+            InputSystem.QueueStateEvent(pad, new GamepadState());
+            yield return new WaitForSeconds(.19f);
+            Check(hands.Throws == 1 && pair.InFlight && hands.HandForce.sqrMagnitude == 0 &&
+                Vector3.Dot(hands.LastAim, Vector3.forward) > .999f, $"side throw {hands.LastAim} paired {pair.Releases}");
+            Shot("07b-flight-force");
+            yield return new WaitForSeconds(.59f);
+            Check(pair.Finished == 1 && pair.DropTime > 0 && pair.FlyTime > 0 &&
+                Mathf.Abs(pair.DropTime - pair.FlyTime) <= Time.fixedDeltaTime + .0001f,
+                $"landing {pair.FlyTime:F3}s vs {pair.DropTime:F3}s on marks {pair.LastMatch}");
+            rig.AssignedPad = null;
+            InputSystem.RemoveDevice(pad);
+            pad = null;
             yield return Press(Key.F3);
             yield return new WaitForSeconds(.6f);
             var driver = FindAnyObjectByType<PassDriver>();
@@ -168,6 +189,8 @@ namespace Meadow.Benchmark
 
         void OnDestroy()
         {
+            if (rig && rig.AssignedPad == pad) rig.AssignedPad = null;
+            if (pad != null && pad.added) InputSystem.RemoveDevice(pad);
             if (ValleyKeys.TestDevice == keyboard) ValleyKeys.TestDevice = null;
             if (keyboard != null && keyboard.added) InputSystem.RemoveDevice(keyboard);
             Application.targetFrameRate = rate;

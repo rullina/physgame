@@ -20,14 +20,14 @@ namespace Meadow.Movement
         int returns;
         bool touched, singlePlane;
 
-        bool Free => !prop.Held && !body.isKinematic && body.detectCollisions;
+        bool Dynamic => !body.isKinematic && body.detectCollisions;
 
         // Update can run zero or many times per physics step. Reading never consumes it.
         Reading Latest
         {
             get
             {
-                if (!isActiveAndEnabled || !prop || !Free || returns != prop.Returns) return default;
+                if (!isActiveAndEnabled || !prop || !Dynamic || returns != prop.Returns) return default;
                 if (!touched && rest.Floor && body.IsSleeping() && rest.Floor.enabled &&
                     rest.Floor.gameObject.activeInHierarchy) return rest;
                 return step;
@@ -49,7 +49,7 @@ namespace Meadow.Movement
         void OnEnable()
         {
             // A late attachment has no measured rest sample. Request one solver pass.
-            if (Free && body.IsSleeping()) body.WakeUp();
+            if (Dynamic && body.IsSleeping()) body.WakeUp();
         }
 
         void OnDisable() => Clear();
@@ -63,7 +63,7 @@ namespace Meadow.Movement
 
         void FixedUpdate()
         {
-            if (!Free) { Clear(); return; }
+            if (!Dynamic) { Clear(); return; }
             if (returns != prop.Returns) Clear();
 
             // Stay stops during sleep, including the transition step. Never retain a shove.
@@ -76,7 +76,7 @@ namespace Meadow.Movement
             step = default;
             touched = false;
             plane = reportedFriction = Vector3.zero;
-            singlePlane = !body.IsSleeping() && body.linearDamping == 0f &&
+            singlePlane = !prop.Held && !body.IsSleeping() && body.linearDamping == 0f &&
                 body.constraints == RigidbodyConstraints.None;
             if (!singlePlane) return;
             before = body.linearVelocity;
@@ -95,7 +95,7 @@ namespace Meadow.Movement
 
         void Collect(Collision collision)
         {
-            if (!isActiveAndEnabled || !Free || collision.contactCount == 0) return;
+            if (!isActiveAndEnabled || !Dynamic || collision.contactCount == 0) return;
 
             // Unity 6000.7 flips the normal for the receiver, but neither impulse.
             // The strongest signed projection orients the WHOLE pair, including shear.

@@ -10,6 +10,10 @@ namespace Meadow.Movement
         float bootTime;
         int bootSide, bootReturns;
         internal int BootHits { get; private set; }
+        double strikeStep = -1;
+        Vector3 strikeForce;
+        internal Vector3 BootForce(CarryProp prop) =>
+            bootBall == prop && strikeStep == Time.fixedTimeAsDouble ? strikeForce : Vector3.zero;
 
         bool BootReady => Grounded && !Limp && !Rising && jumpRequest <= 0 && !(Grip && Grip.PoseArms);
 
@@ -73,7 +77,10 @@ namespace Meadow.Movement
                 }
                 float run = Mathf.Clamp(Vector3.Dot(Velocity, bootHeading), 0, 6);
                 float impulse = 39 + 3 * run;
-                bootBall.Body.AddForce(bootHeading * impulse + Vector3.up * 12, ForceMode.Impulse);
+                Vector3 applied = bootHeading * impulse + Vector3.up * 12;
+                bootBall.Body.AddForce(applied, ForceMode.Impulse);
+                strikeForce = applied / dt;
+                strikeStep = Time.fixedTimeAsDouble;
                 Recoil(-bootHeading * Mathf.Min(.32f, .35f * impulse / Profile.Mass));
                 BootHits++;
             }
