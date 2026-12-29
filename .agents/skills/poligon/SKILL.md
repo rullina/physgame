@@ -5,7 +5,7 @@ description: Compare prompts, skills, models, or effort on quality, failures, an
 
 # Benchmark
 
-Use English. State the user decision. Preserve permissions. This skill alone authorizes no spending, agents, chats, publication, or project edits. Label self-checks.
+State the user decision. Preserve permissions. This skill alone authorizes no spending, agents, chats, publication, or project edits. Label self-checks.
 
 ## Freeze
 

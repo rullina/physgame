@@ -5,7 +5,7 @@ description: Find precedents, limits, and reusable work on request or for Founda
 
 # Research
 
-Answer the user directly or return findings to the calling skill for its current decision. Use English throughout.
+Answer the user directly or return findings to the calling skill for its current decision. Follow project language rules, including verbatim local names in searches.
 
 Identify the desired outcome, pending choice, and evidence that could reverse it. Check prior work and uncertainties. Treat suggested technology as optional unless required. Clarify only an unclear subject. Start with available work.
 
@@ -13,7 +13,7 @@ Search real sources when permitted. Honor network and source limits. Generalize 
 
 ## Search
 
-1. Use short English queries for the effect, practitioner’s task, and mechanism. Search the whole solution and hardest step separately. Include relevant foreign sources. For costly mistakes check another approach and a neighboring field.
+1. Use short queries in appropriate source languages for the effect, practitioner’s task, and mechanism. Search the whole solution and hardest step separately. Include relevant foreign sources. For costly mistakes check another approach and a neighboring field.
 2. Open original work. For prompts and skills check relevant OpenAI, Anthropic, and other developer guidance, evaluations, skill files, and tests. Elsewhere use specialist bodies, standards, code, research, products, and demos.
 3. Challenge the leading claim. Look for failures in issue trackers, specialist forums, Reddit, or postmortems. Check conditions and subsequent fixes. Discount promotion, popularity, and isolated complaints.
 4. Trace decisive links to the original release, fork, or experiment. Deduplicate retellings. Resolve conflicts by version, conditions, and method. For inaccessible evidence seek independent support and mark remaining gaps.
