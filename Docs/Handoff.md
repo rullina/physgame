@@ -1,8 +1,14 @@
 # Continue from Meadow
 
-## Next session · December 28, 2026
+## December 29, 2026 · Desktop prototype review
 
-Work is paused. On resumption, start with the **M05 regression check**, then tackle **module 6, last-throw replay**. This is the next task for a Unity developer on the owner's PC. Do not restart the archived trials or take up co-op issue #33. The module numbers below follow the [playtest log](Progress.md), distinct from the design stages in the [plan](Plan.md).
+Start with [the current trial](Progress.md#valley-prototype). Build the three enabled scenes with Meadow first. F1 enters the opening, F2 is direct Meadow, and F3 goes to the truck. V changes the view, C changes the diagram while studying, and G kicks. Keep the owner’s short local test limit. Compare against M05 before calling anything accepted. Preserve the local replay draft and the scope of #33.
+
+The review should settle three questions. Is the first kick obvious? Can a student tell the airborne body has no normal reaction? Can a driver feel the bridge load and recover from a bad approach? The old replay and art checks below are deferred.
+
+## Earlier checkpoint · December 28, 2026
+
+The earlier plan was to start with the **M05 regression check**, then tackle **module 6, last-throw replay**. This is the next task for a Unity developer on the owner's PC. Do not restart the archived trials or take up co-op issue #33. The module numbers below follow the [playtest log](Progress.md), distinct from the design stages in the [plan](Plan.md).
 
 **Baseline.** [PR #34](https://github.com/rullina/physgame/pull/34) integrated the tested game at `ab9b16e` into `main` at `e3b81d2`. Check current main for later game changes. M05 covers movement, throwing, five props, sound and paired landings. Windows measured 312.70 FPS over 69 s at 1080p on an RTX 3060. Only the movement route ran for ten continuous minutes. Human enjoyment, learning and owner acceptance remain open.
 

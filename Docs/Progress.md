@@ -2,9 +2,23 @@
 
 This branch starts at PR 32 (`34372c0`). Open `Assets/Scenes/Meadow.unity` in Unity 6000.7.0f1. All play and builds here use a windowed editor. The project’s static-camera benchmark does not measure this slice.
 
+## Valley prototype
+
+The December 29 trial uses Unity 6000.7.0f1 with a windowed editor. The owner asked for short desktop checks only. M05 remains the comparison build. The older long rounds below do not cover these trials.
+
+| Area | Check |
+| --- | --- |
+| Opening | G at spawn triggers one grounded hit. The ball advances before the valley opens. Colour finishes within five seconds. R rearms the opening. |
+| Study | V takes 0.52 s each way. The actual prop stays visible, the background loses its colour, and the returned lens is perspective. C changes diagram without changing the explorer. |
+| Forces | A stationary ball has an upward support within 1 N of its weight. A freely flying ball has no surface or hand force. A carried ball shows the hand force. Use only actual interactions. |
+| Pass | A 1,400 kg truck starts with four contacts, crosses z = 23.77 m on all four wheels and deflects a panel 4–14 cm. After R the midpoint returns within 5 mm of rest. |
+| Route | F1, F2 and F3 switch cleanly. One Meadow controller, one camera on return, no console errors. |
+
+Use a fresh output folder. From Meadow in Play Mode call `Meadow.Benchmark.ValleySmoke.Launch("D:/new-folder")`. In the Windows player use `-valleySmoke D:/another-new-folder`. The route adds a temporary keyboard and requests 60 FPS. It writes a log, images and an error count. Performance samples include capture overhead.
+
 ## Play M05
 
-The last Windows build uses game revision `ab9b16e`. The owner requested integration at the end of the session on December 27. Modules 1–5 are playable together. The replay draft has only been compiled separately. The final art pass and a human ten-minute playtest are still open.
+The M05 Windows build uses game revision `ab9b16e`. The owner requested integration at the end of the session on December 27. Modules 1–5 are playable together. The replay draft has only been compiled separately. The final art pass and a human ten-minute playtest are still open.
 
 Use WASD to move, the mouse to look, Shift to run, Space to jump and Q to go limp. E picks up or drops a nearby object. Hold the left mouse button and release to throw. R resets the scene and Escape frees the pointer.
 

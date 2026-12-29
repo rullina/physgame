@@ -4,6 +4,12 @@ Read this before interviewing the owner. [Interview coverage](Recovery.md) maps 
 
 **Settled** means use the current decision until the owner agrees to change it. [Propose a revision](../AGENTS.md#revisit-decisions-when-a-better-option-emerges) when a better approach emerges. A local exception applies only where agreed. **Preferred** means preserve the direction while specific designs await approval. **Open** means no choice yet. **Retired** means keep the lesson and do not revive the proposal without a new request. An approved experiment can still fail. A merge, a reference or an option number alone never proves acceptance.
 
+## December 29, 2026 · Meadow trials
+
+**Owner-directed prototype.** The owner revisited [the two selected studies](References.md) and requested a quieter side view, an opening kick and a driving trial. For this comparison the world in analysis mode is fully monochrome. Only the diagram uses colour. Motion and external forces are separate. The earlier recorded-motion design remains open. This live projection tests legibility first. The optional crossing uses a new road and the project's own truck. It tests whether driver actions are visible through wheel contact and deck motion.
+
+**Scope.** Parallel contributions used isolated files and one integration checkout. The owner requested short local checks. These replace long rounds for this trial only. The [playtest record](Progress.md) separates evidence from open questions. No acceptance gate changed.
+
 ## Where to resume
 
 - **Settled.** A student plays an original, funny 3D engineering adventure, feels a law through action and wants to show a friend. Human: Fall Flat anchors control. RV There Yet? anchors travel and art. Unity, desktop first, third-person play, an optional 2D analysis view and full floppy ragdoll are decided. Keep solo playable.
