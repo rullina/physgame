@@ -16,7 +16,8 @@ namespace Meadow.Movement
         Mesh sky;
         Material atmosphere;
         float age, message;
-        bool arrived;
+        bool crossedMiddle;
+        internal bool ArrivalVisible => message > 0;
         internal float Sag => -deck.Surface(11);
         // Metres at midspan. Positive when the +X edge is lower.
         internal float EdgeDrop => deck.MidspanEdgeDrop;
@@ -136,6 +137,7 @@ namespace Meadow.Movement
             }
             float weight = TruckController.Mass * Mathf.Max(1, -Physics.gravity.y);
             float loadX = load > 0 ? moment / load : 0;
+            if (load > 0 && Mathf.Abs(vehicle.Body.position.z - 11) < 2) crossedMiddle = true;
             deck.Load(vehicle.Body.position, vehicle.Speed, Mathf.Clamp01(load / weight), loadX);
             ropes.Deflect(deck);
         }
@@ -147,11 +149,11 @@ namespace Meadow.Movement
             message -= Time.deltaTime;
             var vehicle = driver.Truck;
             var p = vehicle.Body.position;
-            if (p.z < -4) arrived = false;
+            if (p.z < -4) crossedMiddle = false;
             if (p.z < 22) message = 0;
-            if (!arrived && p.z > 24 && vehicle.GroundedWheels == 4 && Mathf.Abs(p.x) < 3)
+            if (crossedMiddle && p.z > 24 && vehicle.GroundedWheels == 4 && Mathf.Abs(p.x) < 3)
             {
-                arrived = true;
+                crossedMiddle = false;
                 message = 3;
             }
         }

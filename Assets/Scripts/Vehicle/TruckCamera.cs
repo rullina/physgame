@@ -12,6 +12,7 @@ namespace Meadow.Vehicle
         internal bool ScriptedDrive { get; set; }
         TruckController truck;
         readonly RaycastHit[] hits = new RaycastHit[16];
+        float backing;
         float yaw, pitch = 16, distance = 9, shown = 9, sinceManual = FollowDelay, focusY;
 
         public static TruckCamera Attach(TruckController truck)
@@ -28,6 +29,8 @@ namespace Meadow.Vehicle
             view.truck = truck;
             view.yaw = truck.transform.eulerAngles.y;
             view.focusY = truck.transform.position.y;
+            view.backing = 0;
+            view.shown = view.distance;
             return view;
         }
 
@@ -67,16 +70,24 @@ namespace Meadow.Vehicle
             var at = car.position;
             focusY = Mathf.Lerp(focusY, at.y, 1 - Mathf.Exp(-10 * Time.deltaTime));
             var focus = new Vector3(at.x, focusY + 1.9f, at.z);
-            var back = Quaternion.Euler(pitch, yaw, 0) * Vector3.back;
+            // In reverse see the ground behind both rear tyres, without flipping the controls.
+            // Give a manual orbit precedence and keep the selected zoom and pitch intact.
+            float reverse = sinceManual > FollowDelay ? Mathf.InverseLerp(.25f, 2.8f, -truck.Speed) : 0;
+            backing = Mathf.MoveTowards(backing, reverse, 1.85f * Time.deltaTime);
+            float blend = Mathf.SmoothStep(0, 1, backing);
+            focus -= Vector3.ProjectOnPlane(nose, Vector3.up) * (1.65f * blend);
+            var turn = Quaternion.Euler(Mathf.Lerp(pitch, Mathf.Max(34, pitch), blend), yaw, 0);
+            var back = turn * Vector3.back;
+            float wanted = Mathf.Lerp(distance, Mathf.Max(distance, 10.4f), blend);
 
-            // Only fixed scenery pulls the camera in, so crates and posts do not make it jump.
-            float free = distance;
-            int found = Physics.SphereCastNonAlloc(focus, .3f, back, hits, distance,
+            // Recheck fixed scenery on the first frame after a reset, too.
+            float free = wanted;
+            int found = Physics.SphereCastNonAlloc(focus, .3f, back, hits, wanted,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < found; i++)
                 if (hits[i].distance > 0 && !hits[i].rigidbody) free = Mathf.Min(free, hits[i].distance);
             shown = free < shown ? free : Mathf.Lerp(shown, free, 1 - Mathf.Exp(-4 * Time.deltaTime));
-            transform.SetPositionAndRotation(focus + back * shown, Quaternion.Euler(pitch, yaw, 0));
+            transform.SetPositionAndRotation(focus + back * shown, turn);
         }
 
         static void Lock(bool locked)

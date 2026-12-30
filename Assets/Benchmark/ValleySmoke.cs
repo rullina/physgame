@@ -29,7 +29,7 @@ namespace Meadow.Benchmark
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
         MeadowMovie movie;
 #endif
-        enum Route { Valley, Edges, Throws }
+        enum Route { Valley, Edges, Throws, Drive }
         bool done;
         Route route;
 
@@ -42,12 +42,14 @@ namespace Meadow.Benchmark
             {
                 if (args[i] == "-valleySmoke") { Launch(args[i + 1]); return; }
                 if (args[i] == "-valleyEdges") { Edges(args[i + 1]); return; }
+                if (args[i] == "-valleyDrive") { Drive(args[i + 1]); return; }
                 if (args[i] == "-valleyThrows") { Throws(args[i + 1]); return; }
             }
         }
 
         public static string Launch(string directory) => Begin(directory, Route.Valley);
         public static string Edges(string directory) => Begin(directory, Route.Edges);
+        public static string Drive(string directory) => Begin(directory, Route.Drive);
         public static string Throws(string directory) => Begin(directory, Route.Throws);
 
         static string Begin(string directory, Route route)
@@ -126,7 +128,9 @@ namespace Meadow.Benchmark
             yield return new WaitForSeconds(.3f);
             if (route != Route.Valley)
             {
-                yield return route == Route.Edges ? EdgesRoute() : ThrowsRoute();
+                if (route == Route.Drive) yield return DriveRoute();
+                else if (route == Route.Edges) yield return EdgesRoute();
+                else yield return ThrowsRoute();
                 Finish();
                 yield break;
             }
