@@ -9,6 +9,12 @@ namespace Meadow.Movement
         const int W = 64, H = 48, Samples = 2, Rows = 10;
         static Texture2D atlas;
 
+        // Build the masks on scene load, outside the first study or replay frame.
+        internal static void Prepare()
+        {
+            if (!atlas) atlas = MakeAtlas();
+        }
+
         internal static void Release()
         {
             if (atlas) Object.Destroy(atlas);
@@ -80,7 +86,7 @@ namespace Meadow.Movement
 
             internal Paint(Vector2 origin, Vector2 dir, Color tint)
             {
-                if (!atlas) atlas = MakeAtlas();
+                Prepare();
                 matrix = GUI.matrix;
                 color = GUI.color;
                 var m = Matrix4x4.identity;

@@ -30,7 +30,7 @@ namespace Meadow.Movement
         ExplorerRagdoll target;
         HashSet<Collider> blockers;
         readonly RaycastHit[] hits = new RaycastHit[16];
-        float lift, shoulder, carrying, lowReach, weight, pairView;
+        float lift, shoulder, carrying, lowReach, plankView, weight, pairView;
         float pitch = 10, distance = 4.6f, shown = 4.6f, sinceManual, focusY;
 
         public void Follow(ExplorerRagdoll explorer, HashSet<Collider> solid)
@@ -45,7 +45,7 @@ namespace Meadow.Movement
             pitch = startPitch;
             sinceManual = 0;
             focusY = target.Feet.y;
-            lift = shoulder = carrying = lowReach = weight = pairView = 0;
+            lift = shoulder = carrying = lowReach = plankView = weight = pairView = 0;
             shown = distance;
         }
 
@@ -147,7 +147,10 @@ namespace Meadow.Movement
             // Show the hands and the first bounce beside the backpack. Aim stays in world space.
             var grip = target.Grip;
             bool framing = grip && (grip.Active || grip.ShoulderTime > 0);
-            carrying = Mathf.MoveTowards(carrying, framing ? 1 : 0, dt * (framing ? 2.25f : 1.55f));
+            // Short reaches can finish before the camera has cleared the backpack.
+            bool barrel = grip && grip.Active && grip.Item.Kind == PropKind.Barrel;
+            float enter = barrel ? 4f : 2.65f;
+            carrying = Mathf.MoveTowards(carrying, framing ? 1 : 0, dt * (framing ? enter : 1.55f));
             float bias = Mathf.SmoothStep(0, 1, carrying);
             // Keep broad loads clear of the coat while leaving the ball's aim untouched.
             float load = grip && grip.Active ? grip.Item.Kind switch
@@ -162,8 +165,11 @@ namespace Meadow.Movement
             float sideView = grip && grip.Pair && grip.Pair.Framing ? 1 : 0;
             pairView = Mathf.MoveTowards(pairView, sideView, dt * (sideView > pairView ? 1.38f : 1.15f));
             float pair = Mathf.SmoothStep(0, 1, pairView);
-            float boomYaw = Yaw - (27 + 12 * weight) * bias - pair * 61 - FirstLook * 43;
+            // Stay to the side until the plank has cleared both knees. This changes only the boom.
             bool lookDown = grip && grip.Active && grip.Item.Kind == PropKind.Plank && grip.State == MeadowGrip.Phase.Reaching;
+            plankView = Mathf.MoveTowards(plankView, lookDown ? 1 : 0, dt * (lookDown ? 4 : 1.55f));
+            float extra = 23 * Mathf.SmoothStep(0, 1, plankView);
+            float boomYaw = Yaw - (27 + 12 * weight + extra) * bias - pair * 61 - FirstLook * 43;
             lowReach = Mathf.MoveTowards(lowReach, lookDown ? 1 : 0, dt * 3.5f);
             float boomPitch = Mathf.Lerp(pitch, Mathf.Min(pitch + 9 + 12 * lowReach + 6 * weight + 5 * pair, 55), bias);
             var offset = Quaternion.Euler(0, boomYaw, 0) * Vector3.right * (((1.10f + .34f * pair) * bias + .55f * FirstLook) * Mathf.Min(1, shown / 3.6f));
@@ -171,7 +177,7 @@ namespace Meadow.Movement
             // Keep the two drop sites and both hands in a single broadside shot.
             // The horizontal bearing and elevation still come from the player's controls.
             float width = Screen.width / (float)Mathf.Max(1, Screen.height);
-            float framed = Mathf.Lerp(distance, Mathf.Max(distance, 4.82f, 9.35f / Mathf.Max(1, width)), pair);
+            float framed = Mathf.Lerp(distance, Mathf.Max(Mathf.Max(distance, 4.82f), 9.35f / Mathf.Max(1, width)), pair);
             float min = Mathf.Min(2.95f, framed);
             float best = -1000, nextLift = 0, nextSide = 0;
             float room = 0;

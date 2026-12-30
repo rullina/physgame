@@ -160,7 +160,8 @@ namespace Meadow.Benchmark
                         ++hiddenCount;
                         if (missedSight.Count < 256)
                             missedSight.Add((Time.frameCount - firstFrame, elapsed, p.Kind,
-                                outside ? "outside" : contact ? hit.collider.name : "no hit"));
+                                outside ? "outside" : !contact ? "no hit" :
+                                hit.rigidbody ? hit.rigidbody.name : hit.collider.name));
                     }
                     // Keep captures out of Windows performance measurements.
                     if (Application.isEditor && lastProbe != trial)

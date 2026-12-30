@@ -45,6 +45,7 @@ namespace Meadow.Movement
             orbit = rig;
             ground = terrain;
             ball = grip.Props[0];
+            Ink.Prepare();
             study = new MotionStudy(orbit.GetComponent<Camera>(), hero, grip, ground);
             opening = firstMeadow || SceneManager.GetSceneByName("FirstKick").isLoaded;
             firstMeadow = false;
