@@ -2,6 +2,34 @@
 
 This branch starts at PR 32 (`34372c0`). Open `Assets/Scenes/Meadow.unity` in Unity 6000.7.0f1. All play and builds here use a windowed editor. The project’s static-camera benchmark does not measure this slice.
 
+## Valley31
+
+Windowed Unity 6000.7.0f1, existing three scenes, short desktop checks only. See [Windows captures](Progress/Valley31.jpg). Follow [Valley30 controls](#valley30). The new test uses `ValleySmoke.Drive(path)` in Play Mode or `-valleyDrive <empty folder>` in Windows.
+
+| Check | Acceptance for this pass |
+| --- | --- |
+| Lift and camera | On the same `-meadowCheck <path> 6 3 26` route, reduce the 75/1,075 centre-ray misses below 1%. No lost explorer, planar release error or restoration errors. Report all measured intervals >50 ms. |
+| Replay | In a native 1280 × 720 window, record each object, switch the aspect ratio, then restore it. Check signed component projection to 0.25 px in flight. Capture the first falling frame within 2 px of the zero crossing. Inspect separate labels, the short shaft and the common origin. |
+| Truck | Start 7 m from either bank at 8° yaw with ±0.55 m lateral offsets. Correct once. Retain four contacts, >3 cm core clearance, no position step over 50 cm and no premature arrival cue. See both rear tracks in the view on the way back. Recover the full camera boom on the first rendered reset frame. |
+
+### What changed
+
+The first Editor run had 16/286 blocked rays. The next had 9/272. The right forearm and upper arm passed over the plank centre. A temporary 80-angle sweep on the same 30 poses found a clear elevated view. Hold the side view through the low part of the lift, then ease back. Leave the launch heading and colliders untouched. A later capture had 1/287 misses on the barrel, so its shoulder movement starts faster and travels slightly farther. A failed centre ray does not measure the fraction of pixels obscured.
+
+The two velocity arrows share one ring. The labels have their own positions. Short arrows shrink to the measured tip instead of disappearing at a fixed threshold. The path still stops at the current sample. `-valleyThrows` compares the two screen components with recorded velocities up to the last free-flight interval. This checks the endpoints fed to the drawing code. Inspect the actual images for glyph overlap and near-zero visibility.
+
+Countersteering now unwinds at 150°/s to neutral before turning at 90°/s. The test reached −1.2° from +34° in 240 ms. A reversing camera looks down the tracks without turning around. The first tower view compressed to 2.22 m. The first side correction recovered 8.60 m but a post still covered part of the cab. A wider clearance check now covers the cab centre and both edges. R clears the temporary offset. The arrival cue requires both a departure and loaded contact at midspan.
+
+### Windows evidence · Valley31B · `08a43b8`
+
+- The first build at `0f62795` missed 37/3,069 centre rays on the plank within a 59 ms window. A second temporary sweep covered those first ticks. Adjusting the peak angle and easing reduced misses to 0/111 in a short Editor pass. Neither diagnostic sweep ships.
+- The final uncapped run recorded **2,843/2,843 visible**, 0 lost explorer frames, one recovery, 0.000 m/s planar launch error, 0/12 release contacts and two replays without changed state, cropping or pause faults. The scripted route exercised the plank and barrel. One route does not certify arbitrary grabs.
+- i5-13500, RTX 3060, Direct3D 12, 1920 × 1080, VSync off, 26.001 active seconds, 30.086 s wall. The measured live window covered 6,911 frames in 14.002 s. **493.58 FPS**, median 1.818 ms, p95 3.430 ms, p99 4.589 ms, max 34.798 ms. One interval over 16.67 ms, none over 50 ms. Replay averaged 399.38 FPS separately. Another game process started after preflight and overlapped the sample. Host load varied. Reusing caption measurements, avoiding a per-frame array and preparing the ink atlas on entry do not establish a cause for the older spikes.
+- Four independent 1280 × 720 checks with recording enabled, 40 screenshots. The centred crossing averaged 60.0 FPS capped at 60. The five replays passed the 0.25 px projection tolerance on 220 pre-contact frames. The first falling frame in the lofted replay rounded to 0.00 px vertically. The labels can still lie over a textured object or its trail. At very small speeds the tip merges into the origin.
+- Angled crossings cleared the nearest tower or anchor collider by 0.701 m forward and 0.301 m in reverse, measured at the 0.30 m wheel cores. Both retained four wheel contacts. Both rear track points stayed in view for 200 sampled reverse frames. The projection check alone cannot rule out occlusion. Inspect the tower and reverse captures as well.
+- The horizontal pair landed at 0.400 s each. The lofted flight took 0.740 s against 0.400 s for its twin. Slide friction opposed motion on 6/6 steps in each direction. Both straight 1.20 m offsets retained four contacts. The measured edge height differences were +2.81 cm and −2.81 cm. The camera returned from the spruce with no aim change.
+- Build errors and warnings 0. Post-Play console errors 0. The final Editor emitted the previous native JobTempAlloc diagnostic at shutdown. Windows logs still show the D3D12 info queue diagnostic. No JobTempAlloc warning in the five Windows logs. No long soak or human acceptance in this pass.
+
 ## Valley30
 
 Use Unity 6000.7.0f1. Open Meadow with the editor visible. Build Meadow, FirstKick and RopePass in that order for Windows x64. This is a review of the playable prototype. The owner asked for short desktop checks. The long M05 runs below cover the earlier game only.

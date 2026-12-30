@@ -1,5 +1,13 @@
 # Continue from Meadow
 
+## December 30, 2026 · Valley31
+
+Start at [Valley31](Progress.md#valley31), game commit `08a43b8` on `toy-slice`. Keep PR #47 open for review. The controls below are unchanged. Keep local checks short and sequential. Use the windowed 6000.7.0f1 Editor and close only your own instances.
+
+1. Check the plank camera by hand from either end of the board. The higher arc kept the centre clear on the recorded approach. Test comfort, the return to aim and the transition from grab to a quick release. Preserve the centre-ray test. Use `sight.csv` to identify any new obstruction.
+2. Compare the first slow frame with an actual profiler trace if short checks reproduce a spike. `stalls.csv` reports long live intervals, managed collection counts and the preceding progress write. Its absence means no live interval above 50 ms in the measured window. The previous ten events have no original trace.
+3. Ask a fresh player to predict which ball lands first after trying a lofted throw. Observe recognition of the two arrows and the reverse view. Try manual orbit, a tight pillar and the drive back without using R. Keep human feedback separate from scripted passes.
+
 ## December 30, 2026 · Valley30
 
 Start with [Valley30](Progress.md#valley30) on `toy-slice`. The local replay draft from December 27 is integrated and adapted to the live study. Do not copy it over the current sources. F1 starts the opening. F2 goes to Meadow. E picks up the ball. Hold the left mouse button for a full charge and release without moving the aim. The first paired success can trigger a short replay. T starts or skips it. V and C remain live controls. F3 loads the crossing. The three scenes remain separate. Keep the owner's short test limit and leave the review PR open.
