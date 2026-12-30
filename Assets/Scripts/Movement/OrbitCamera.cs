@@ -169,9 +169,13 @@ namespace Meadow.Movement
             // Stay to the side until the plank has cleared both knees. This changes only the boom.
             bool lookDown = plank && (grip.State == MeadowGrip.Phase.Reaching ||
                 grip.Item.Centre.y < torso.y - .22f);
-            plankView = Mathf.MoveTowards(plankView, lookDown ? 1 : 0, dt * (lookDown ? 2.45f : 1.38f));
-            float extra = Mathf.SmoothStep(0, 1, plankView);
-            float boomYaw = Yaw - (27 + 12 * weight) * bias - 45 * extra - pair * 61 - FirstLook * 43;
+            plankView = Mathf.MoveTowards(plankView, lookDown ? 1 : 0, dt * (lookDown ? 2.5f : 1.38f));
+            // Ease over the first and last fifth. Constant speed through the middle
+            // limits the peak turn when the normal shoulder blend is also fastest.
+            float ramp = Mathf.Min(plankView, 1 - plankView);
+            float ease = ramp < .2f ? 3.125f * ramp * ramp : (ramp - .1f) / .8f;
+            float extra = plankView < .5f ? ease : 1 - ease;
+            float boomYaw = Yaw - (27 + 12 * weight) * bias - 56 * extra - pair * 61 - FirstLook * 43;
             float boomPitch = Mathf.Lerp(pitch, Mathf.Min(pitch + 9 + 6 * weight + 5 * pair, 55), bias);
             boomPitch = Mathf.Lerp(boomPitch, Mathf.Max(48, boomPitch), extra);
             var offset = Quaternion.Euler(0, boomYaw, 0) * Vector3.right * (((1.10f + .34f * pair) * bias + .55f * FirstLook) * Mathf.Min(1, shown / 3.6f));
