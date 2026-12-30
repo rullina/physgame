@@ -85,15 +85,20 @@ namespace Meadow.Benchmark
                     yield return step;
                     support += force.Support.y / 6;
                     friction += force.Friction.z / 6;
-                    if (force.Supported && force.Actor.sqrMagnitude < .01f && rb.linearVelocity.z * sign > .5f &&
+                    if (force.Supported && force.Actor.sqrMagnitude < .01f && rb.GetPointVelocity(
+                        rb.worldCenterOfMass - .30f * Vector3.up).z * sign > .5f &&
                         force.Friction.z * sign < -1) opposed++;
                 }
                 Check(play.ShowingForces && opposed >= 5 && Mathf.Abs(support + Physics.gravity.y * rb.mass) < 8 &&
-                    sign * (start - rb.linearVelocity.z) > .05f,
+                    sign * (start - rb.linearVelocity.z) > .05f &&
+                    Mathf.Abs(friction * 6 * Time.fixedDeltaTime - rb.mass * (rb.linearVelocity.z - start)) < .2f,
                     $"slide {sign}, speed {start:F2} to {rb.linearVelocity.z:F2}, normal {support:F2} N, friction {friction:F2} N, opposed {opposed}/6");
                 Shot(sign > 0 ? "slide-forward" : "slide-reverse");
                 yield return null;
             }
+            yield return new WaitForSeconds(1.2f);
+            Check(rb.linearVelocity.sqrMagnitude < .001f && force.Supported && force.Friction.magnitude < 1,
+                $"flat rest, asleep {rb.IsSleeping()}, friction {force.Friction}, support {force.Support}");
         }
     }
 }
