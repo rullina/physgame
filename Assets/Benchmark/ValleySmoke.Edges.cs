@@ -19,11 +19,13 @@ namespace Meadow.Benchmark
             var bridge = FindAnyObjectByType<RopePass>();
             if (!driver || !driver.Truck || !bridge) { Check(false, "offset fixture"); yield break; }
             var truck = driver.Truck;
+            var sound = truck.GetComponent<PassSound>();
             var step = new WaitForFixedUpdate();
             foreach (float offset in new[] { 1.2f, -1.2f })
             {
                 truck.Teleport(new Vector3(offset, .08f, -19), 0);
                 yield return new WaitForSeconds(.32f);
+                int knocks = sound ? sound.DeckKnocks : 0;
                 int wheels = 4, samples = 0;
                 float sag = 0, drop = 0, start = Time.time;
                 bool middle = false;
@@ -44,6 +46,8 @@ namespace Meadow.Benchmark
                         Shot(offset > 0 ? "bridge-right" : "bridge-left");
                     }
                 }
+                int played = sound ? sound.DeckKnocks - knocks : 0;
+                Check(played >= 4 && played < 30, $"timber joints {played}");
                 float signed = Mathf.Sign(offset) * drop;
                 Check(middle && truck.Body.position.z >= 25 && wheels == 4 && sag > .04f && sag < .14f &&
                     signed > .01f && signed < .05f,

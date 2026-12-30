@@ -40,6 +40,7 @@ namespace Meadow.Movement
             Truck = Instantiate(source, spawn, Quaternion.identity);
             Truck.ExternalControl = true;
             Truck.GetComponent<TruckDriver>().enabled = false;
+            Truck.gameObject.AddComponent<PassSound>().Begin(Truck, GetComponent<TimberDeck>());
             if (cam.TryGetComponent<OrbitCamera>(out var orbit) && orbit.enabled)
             {
                 previous = orbit;
