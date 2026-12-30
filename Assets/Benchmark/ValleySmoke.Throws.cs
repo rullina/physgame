@@ -86,16 +86,49 @@ namespace Meadow.Benchmark
 
                 yield return Press(Key.T);
                 var live = prop.Centre;
-                int frames = 0, faults = 0;
+                int frames = 0, faults = 0, flight = 0;
+                float worst = 0, closest = float.MaxValue, prior = 0;
+                bool up = false, down = false, peak = false;
+                float tick = film.Duration / (film.Samples - 1);
+                float seconds = Mathf.Clamp(1.45f / Mathf.Max(1, film.Read(0).Velocity.magnitude), .14f, .24f);
                 afterView = () =>
                 {
                     ++frames;
+                    if (film.Playing && film.Playhead < (film.Impact - 1) * tick)
+                    {
+                        ++flight;
+                        int i = Mathf.Min((int)(film.Playhead / tick), film.Impact - 2);
+                        var v = Vector3.Lerp(film.Read(i).Velocity, film.Read(i + 1).Velocity, film.Playhead / tick - i);
+                        float pixels = .5f * view.pixelHeight * view.projectionMatrix.m11 * seconds;
+                        var expected = new Vector2(Vector3.Dot(v, view.transform.right), -v.y) * pixels;
+                        var shown = film.ComponentPixels;
+                        worst = Mathf.Max(worst, (shown - expected).magnitude);
+                        if (paired)
+                        {
+                            if (!up && shown.y < -6) { Shot("loft-1-up"); up = true; }
+                            closest = Mathf.Min(closest, Mathf.Abs(shown.y));
+                            if (!peak && up && prior < 0 && shown.y >= 0)
+                            {
+                                Shot("loft-2-apex");
+                                peak = true;
+                            }
+                            if (!down && peak && shown.y > 15) { Shot("loft-3-down"); down = true; }
+                            prior = shown.y;
+                        }
+                    }
                     if (!film.Playing || Time.timeScale != 0 || (prop.Centre - live).sqrMagnitude > .000001f ||
                         !Visible(film.Location) || !Visible(film.Waist) || paired && !Visible(film.Partner) ||
                         Mathf.Abs(view.projectionMatrix.m33 - 1) > .001f) ++faults;
                 };
                 yield return new WaitForSecondsRealtime(.56f);
+                if (paired)
+                {
+                    limit = Time.realtimeSinceStartup + 2;
+                    while (!down && film.Playing && Time.realtimeSinceStartup < limit) yield return null;
+                    Check(up && peak && down && closest < 2, $"loft reversal {up}/{peak}/{down}, nearest {closest:F2}px");
+                }
                 afterView = null;
+                Check(flight > 0 && worst < .25f, $"{kind} component error {worst:F3}px across {flight} frames");
                 Check(film.Playing && !film.Automatic && frames > 0 && faults == 0 && film.Playhead > 0 &&
                     film.Location.z > film.Read(0).Centre.z + .05f &&
                     (!paired || film.Location.y > film.Partner.y + .03f),

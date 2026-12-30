@@ -5,8 +5,8 @@ namespace Meadow.Movement
     // Full-screen OnGUI coordinates, in pixels. Only Repaint touches the atlas.
     internal static class Ink
     {
-        enum Tile { Arrow, V, A, Weight, Normal, Friction, Force, Buoyancy, Vx, Vy }
-        const int W = 64, H = 48, Samples = 2, Rows = 10;
+        enum Tile { Arrow, V, A, Weight, Normal, Friction, Force, Buoyancy, Vx, Vy, Origin }
+        const int W = 64, H = 48, Samples = 2, Rows = 11;
         static Texture2D atlas;
 
         // Build the masks on scene load, outside the first study or replay frame.
@@ -57,7 +57,6 @@ namespace Meadow.Movement
 
             Tile glyph = label switch
             {
-                "vx" => Tile.Vx, "vy" => Tile.Vy,
                 "v" => Tile.V, "a" => Tile.A, "mg" => Tile.Weight, "N" => Tile.Normal,
                 "Fтр" => Tile.Friction, "F" => Tile.Force, "FА" or "FA" => Tile.Buoyancy,
                 _ => Tile.Arrow
@@ -77,6 +76,43 @@ namespace Meadow.Movement
             if ((other - q).sqrMagnitude < (fit - p).sqrMagnitude) fit = other;
             GUI.matrix = Matrix4x4.identity;
             Blit(new Rect(fit - half, 2f * half), glyph, 0, 0, W, H);
+        }
+
+        // The two replay components share one origin and one pixels-per-metre scale.
+        // Their labels stay on opposite sides of the vertical, even through a zero crossing.
+        internal static void Components(Vector2 at, Vector2 delta, Color horizontal, Color vertical)
+        {
+            if (Event.current.type != EventType.Repaint || !float.IsFinite(delta.sqrMagnitude)) return;
+            float ui = Mathf.Clamp(Mathf.Min(Screen.width / 1340f, Screen.height / 754f), .88f, 2.25f);
+            float hand = Mathf.Sign(delta.x);
+            Axis(new Vector2(hand, 0), Mathf.Abs(delta.x), horizontal);
+            Axis(new Vector2(0, Mathf.Sign(delta.y)), Mathf.Abs(delta.y), vertical);
+            using var state = new Paint(at, Vector2.right, Color.white);
+            Blit(new Rect(-9*ui, -9*ui, 18*ui, 18*ui), Tile.Origin, 1, 15, 18, 18);
+            Label(Tile.Vx, horizontal, new Vector2(hand * Mathf.Max(46*ui, .68f*Mathf.Abs(delta.x)), -36*ui));
+            Label(Tile.Vy, vertical, new Vector2(-hand * 46*ui, .68f*delta.y));
+
+            void Axis(Vector2 direction, float length, Color tone)
+            {
+                if (length <= 0) return;
+                using var stroke = new Paint(at, direction, tone);
+                // Compress the dart along its axis first. Never move the tip beyond measured speed.
+                float sx = Mathf.Min(ui, length / 22);
+                float sy = Mathf.Min(ui, length / 11);
+                float stem = length - 22*sx;
+                if (stem > .001f)
+                    Blit(new Rect(0, -14*ui, stem, 28*ui), Tile.Arrow, 18, 10, 18, 28);
+                Blit(new Rect(stem, -14*sy, 28*sx, 28*sy), Tile.Arrow, 36, 10, 28, 28);
+            }
+
+            void Label(Tile glyph, Color tone, Vector2 offset)
+            {
+                Vector2 half = new Vector2(W, H) * (.5f * ui);
+                Vector2 limit = new Vector2(Screen.width, Screen.height * .9f) - half;
+                var centre = Vector2.Min(limit, Vector2.Max(half, at + offset));
+                GUI.color = tone;
+                Blit(new Rect(centre - at - half, 2*half), glyph, 0, 0, W, H);
+            }
         }
 
         readonly struct Paint : System.IDisposable
@@ -124,7 +160,8 @@ namespace Meadow.Movement
                 int i = (height - 1 - (int)tile*H*Samples - y) * width + x;
                 float ink = Mathf.Clamp01(.5f - Samples * distance);
                 float halo = Mathf.Clamp01(1 - distance / 3.4f);
-                float opacity = ink + (1 - ink) * .62f * halo * halo;
+                bool replay = tile is Tile.Vx or Tile.Vy or Tile.Origin;
+                float opacity = ink + (1 - ink) * (replay ? .86f : .62f) * halo * halo;
                 byte a = (byte)(255 * opacity);
                 if (a <= pixels[i].a) return;
                 byte c = (byte)(255 * (ink / opacity));
@@ -146,6 +183,14 @@ namespace Meadow.Movement
                 float bar = Mathf.Max(y - 1.68f, Mathf.Max(3 - x, x - 36));
                 float tip = Mathf.Max(.935f * (y - .38f * (48 - x)), .825f * (33.94f - x - .68421f * y));
                 Pixel(i, j, Mathf.Min(ring, Mathf.Min(bar, tip)));
+            }
+
+            tile = Tile.Origin;
+            for (int j = 15*Samples; j < 33*Samples; ++j)
+            for (int i = Samples; i < 19*Samples; ++i)
+            {
+                float x = (i + .5f)/Samples - 10, y = (j + .5f)/Samples - 24;
+                Pixel(i, j, Mathf.Abs(Mathf.Sqrt(x*x + y*y) - 3.4f) - 1.08f);
             }
 
             void Stroke(float r, params float[] path)

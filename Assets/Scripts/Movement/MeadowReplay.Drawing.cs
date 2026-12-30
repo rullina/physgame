@@ -36,8 +36,7 @@ namespace Meadow.Movement
                             new Color(.93f, .97f, 1f, .68f));
                 }
             }
-            Component(Horizontal, Along, "vx");
-            Component(Vertical, Rise, "vy");
+            Ink.Components(at, ComponentPixels, Along, Rise);
             ValleyKeys.Caption(grip.PadPrompt ? "Повтор броска          Вниз   Вернуться" :
                 "Повтор броска          T   Вернуться", .94f);
 
@@ -61,13 +60,9 @@ namespace Meadow.Movement
                 }
                 Ink.Line(a, end, 2.4f * scale, tint);
             }
-
-            void Component(Vector3 velocity, Color tint, string glyph)
-            {
-                var delta = ScreenPoint(Location + velocity * arrowSeconds) - at;
-                if (delta.sqrMagnitude > 64 * scale * scale)
-                    Ink.Arrow(at, delta, tint, delta.magnitude > 22 * scale ? glyph : "", 1);
-            }
         }
+
+        internal Vector2 ComponentPixels =>
+            ScreenPoint(Location + (Horizontal + Vertical) * arrowSeconds) - ScreenPoint(Location);
     }
 }
