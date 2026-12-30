@@ -64,7 +64,7 @@ namespace Meadow.Movement
 
             void Component(Vector3 velocity, Color tint, string glyph)
             {
-                var delta = ScreenPoint(Location + velocity * ArrowSeconds) - at;
+                var delta = ScreenPoint(Location + velocity * arrowSeconds) - at;
                 if (delta.sqrMagnitude > 64 * scale * scale)
                     Ink.Arrow(at, delta, tint, delta.magnitude > 22 * scale ? glyph : "", 1);
             }

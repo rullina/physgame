@@ -55,11 +55,13 @@ namespace Meadow.Movement
             }
         }
 
-        const float ArrowSeconds = .14f;
+        float arrowSeconds;
 
         // A fixed orthographic frame keeps equal distances equal throughout the throw.
         Pose ChooseView()
         {
+            // Both components use the same scale. Reserve room for short, heavy throws.
+            arrowSeconds = Mathf.Clamp(1.45f / Mathf.Max(1, path[0].Velocity.magnitude), .14f, .24f);
             var right = Vector3.ProjectOnPlane(path[0].Velocity, Vector3.up);
             if (right.sqrMagnitude < .0625f) right = orbit.transform.right;
             return Fit(Quaternion.LookRotation(Vector3.Cross(right.normalized, Vector3.up)));
@@ -77,11 +79,11 @@ namespace Meadow.Movement
                 Include(path[i].Centre, radius);
                 if (twin) Include(second[i].Centre, .51f);
                 Vector3 down = Vector3.up * path[i].Velocity.y;
-                Include(path[i].Centre + ArrowSeconds * down, .13f);
-                Include(path[i].Centre + ArrowSeconds * (path[i].Velocity - down), .16f);
+                Include(path[i].Centre + arrowSeconds * down, .13f);
+                Include(path[i].Centre + arrowSeconds * (path[i].Velocity - down), .16f);
             }
             var extent = bounds.extents;
-            halfHeight = Mathf.Max(1.97f, Mathf.Max(extent.y / .78f, extent.x / (.86f * view.aspect)));
+            halfHeight = Mathf.Max(1.97f, Mathf.Max(extent.y / .78f, extent.x / (.86f * shotAspect)));
             float distance = Mathf.Max(6, extent.z + 4);
             return new Pose(turn * (bounds.center + Vector3.back * distance), turn);
 

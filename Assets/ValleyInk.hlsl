@@ -34,15 +34,23 @@ float3 ValleyInk(float3 rgb, float3 w, float3 n, float sky, float prop)
         {
             float nearDepth = min(-TransformWorldToView(_StudyFocus.xyz).z,
                                   -TransformWorldToView(_StudyPlayer.xyz).z);
+            if (_StudyPartner.w > 0)
+                nearDepth = min(nearDepth, -TransformWorldToView(_StudyPartner.xyz).z);
             float nearPlane = max(0.0, nearDepth-1.12)*smoothstep(.60,.98,_StudyFocus.w);
             float3 pixel = TransformWorldToView(w);
             clip(-pixel.z - nearPlane);
             // The two subjects can be several metres apart in depth. Keep the farther
             // object visible even when foreground rocks overlap its projection.
-            if (_StudyFocus.w > .95 && prop < .5)
+            if (_StudyFocus.w > .95)
             {
                 float3 target = TransformWorldToView(_StudyFocus.xyz);
-                if (pixel.z > target.z + .12 && length(pixel.xy - target.xy) < .52) clip(-1);
+                float limit = prop < .5 ? .12 : 1.15;
+                if (pixel.z > target.z + limit && length(pixel.xy - target.xy) < .67) clip(-1);
+                if (_StudyPartner.w > 0)
+                {
+                    float3 other = TransformWorldToView(_StudyPartner.xyz);
+                    if (pixel.z > other.z + limit && length(pixel.xy - other.xy) < .52) clip(-1);
+                }
             }
         }
         col = lerp(col,tone.xxx,saturate(_StudyFocus.w));

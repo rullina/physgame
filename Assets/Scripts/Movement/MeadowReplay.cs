@@ -180,7 +180,7 @@ namespace Meadow.Movement
         {
             valley.SuspendStudy();
             liveView = new Pose(orbit.transform.position, orbit.transform.rotation);
-            shotAspect = view.aspect;
+            shotAspect = view.aspect > 0 && float.IsFinite(view.aspect) ? view.aspect : 16f / 9;
             replayView = ChooseView();
             float floor = valley.Floor(hips[0]);
             for (int i = 0; i < Samples; i += 3)
@@ -203,7 +203,7 @@ namespace Meadow.Movement
         void LateUpdate()
         {
             if (!Playing) return;
-            if (!Mathf.Approximately(shotAspect, view.aspect))
+            if (view.aspect > 0 && float.IsFinite(view.aspect) && !Mathf.Approximately(shotAspect, view.aspect))
             {
                 shotAspect = view.aspect;
                 replayView = Fit(replayView.rotation);

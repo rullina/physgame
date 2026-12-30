@@ -77,6 +77,30 @@ namespace Meadow.Benchmark
             yield return null;
         }
 
+        IEnumerator RunAndRecover(ExplorerRagdoll hero)
+        {
+            var start = hero.Feet;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.W, Key.LeftShift));
+            yield return new WaitForSeconds(.63f);
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.W, Key.LeftShift, Key.Space));
+            yield return new WaitForSeconds(.12f);
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.W, Key.LeftShift));
+            yield return new WaitForSeconds(.25f);
+            Check(!hero.Grounded && hero.Feet.y > start.y + .3f && hero.Feet.z > start.z + 2.2f,
+                $"running jump {hero.Feet}");
+            Shot("04b-jump");
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return new WaitForSeconds(.66f);
+            yield return Press(Key.Q);
+            yield return new WaitForSeconds(.65f);
+            Check(hero.Limp, $"trip {hero.Feet}");
+            Shot("04c-tumble");
+            yield return new WaitForSeconds(1.85f);
+            Check(!hero.Limp && !hero.Rising && hero.Grounded && hero.Skull.y > hero.Chest.y &&
+                hero.Feet.z > start.z + 1, $"recovered {hero.Feet}");
+            Shot("04d-recover");
+        }
+
         IEnumerator Start()
         {
             started = Time.realtimeSinceStartup;
@@ -122,6 +146,7 @@ namespace Meadow.Benchmark
             yield return new WaitForSeconds(2.9f);
             Check(play.Reveal == 1 && hands.Props[1].isActiveAndEnabled, "full colour and restored props");
             Shot("04-meadow");
+            yield return RunAndRecover(hero);
             yield return Press(Key.R);
             yield return new WaitForSeconds(.55f);
             Check(play.Reveal < 0 && hands.KickOnly, $"R rearmed, reveal {play.Reveal} feet {hero.Feet}");

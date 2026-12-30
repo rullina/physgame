@@ -55,7 +55,6 @@ namespace Meadow.Movement
         Vector3 lastPace;
         public float LastTouch { get; private set; }
         internal bool ContactsIgnored(CarryProp prop) => hero.AllContactsIgnored(prop.Shape);
-        GUIStyle prompt;
         int learned;
         Vector3 Right => Vector3.Cross(Vector3.up, Heading).normalized;
 
@@ -375,21 +374,12 @@ namespace Meadow.Movement
             }
             if (!hero || (learned >= 3 && !resumeClick) || State == Phase.Reaching ||
                 (State == Phase.Free && (!candidate || hero.Limp || hero.Rising))) return;
-            prompt ??= new GUIStyle(GUI.skin.label)
-            {
-                font = Resources.Load<Font>("Fonts/Barlow-Medium"), alignment = TextAnchor.LowerCenter
-            };
-            prompt.fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * .026f), 16, 46);
-            string text = resumeClick && !padPrompt ? "Click to resume aiming" : Charging ?
-                (Charge < .99f ? "Release to throw" : "Release for a full throw") :
-                State == Phase.Free ? (padPrompt ? "X   Pick up" : "E   Pick up") :
-                padPrompt ? "Hold RB, release to throw     ·     X to drop" : "Hold left mouse, release to throw     ·     E to drop";
-            var area = new Rect(0, Screen.height * .855f, Screen.width, Screen.height * .07f);
-            prompt.normal.textColor = new Color(.05f,.06f,.08f,1);
-            GUI.Label(new Rect(area.x - 1, area.y + 1, area.width, area.height), text, prompt);
-            GUI.Label(new Rect(area.x + 1, area.y + 2, area.width, area.height), text, prompt);
-            prompt.normal.textColor = new Color(.98f,.97f,.91f);
-            GUI.Label(area,text,prompt);
+            string text = resumeClick && !padPrompt ? "Щёлкните, чтобы вернуться в игру" : Charging ?
+                (Charge < .99f ? "Отпустите, чтобы бросить" : "Отпустите для сильного броска") :
+                State == Phase.Free ? (padPrompt ? "X   Поднять" : "E   Поднять") :
+                padPrompt ? "Удерживайте RB и отпустите для броска          X   Положить" :
+                "Зажмите левую кнопку мыши и отпустите для броска          E   Положить";
+            ValleyKeys.Caption(text, 1);
         }
     }
 }
