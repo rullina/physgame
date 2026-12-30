@@ -26,6 +26,9 @@ namespace Meadow.Benchmark
         string folder;
         float started;
         int rate, errors;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        MeadowMovie movie;
+#endif
         enum Route { Valley, Edges, Throws }
         bool done;
         Route route;
@@ -56,6 +59,9 @@ namespace Meadow.Benchmark
             DontDestroyOnLoad(go);
             var test = go.AddComponent<ValleySmoke>();
             test.folder = directory;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            test.movie = MeadowMovie.Tour(go, directory);
+#endif
             test.route = route;
             return directory;
         }
@@ -209,6 +215,8 @@ namespace Meadow.Benchmark
             if (!driver || !driver.Truck || !bridge) { Finish(); yield break; }
             var truck = driver.Truck;
             Shot("08-pass");
+            var sound = truck.GetComponent<PassSound>();
+            Check(sound && sound.DeckKnocks == 0, "no timber knocks at spawn");
             Check(truck.GroundedWheels == 4, $"spawn {truck.Body.position} grounded {truck.GroundedWheels}");
             int frames = 0, low = 4;
             float peak = 0, begin = Time.time, real = Time.realtimeSinceStartup;
@@ -225,6 +233,7 @@ namespace Meadow.Benchmark
             float fps = frames / (Time.realtimeSinceStartup - real);
             Check(middle && low == 4 && peak > .04f && peak < .14f && truck.Body.position.z > 23.77f && truck.GroundedWheels == 4,
                 $"cross {truck.Body.position} peak {peak:F4}m min wheels {low}, {fps:F1} fps capped, {frames} frames");
+            Check(sound && sound.DeckKnocks >= 4 && sound.DeckKnocks < 30, $"timber joints {sound?.DeckKnocks}");
             Shot("10-bank");
             yield return Press(Key.R);
             yield return new WaitForSeconds(.62f);
@@ -244,6 +253,9 @@ namespace Meadow.Benchmark
         void Finish()
         {
             done = true;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if (movie) movie.Flush();
+#endif
             File.WriteAllText(Path.Combine(folder, "end.txt"), $"errors {errors}");
             if (!Application.isEditor) Application.Quit(errors == 0 ? 0 : 1);
             Destroy(gameObject);
