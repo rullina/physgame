@@ -47,6 +47,7 @@ namespace Meadow.Movement
                 previous.enabled = false;
             }
             view = TruckCamera.Attach(Truck);
+            view.ScriptedDrive = ValleyKeys.TestDevice != null;
             view.enabled = true;
         }
 

@@ -9,6 +9,7 @@ namespace Meadow.Vehicle
     {
         const float MouseDegreesPerPixel = .12f, StickDegreesPerSecond = 160, FollowDelay = 1.5f;
 
+        internal bool ScriptedDrive { get; set; }
         TruckController truck;
         readonly RaycastHit[] hits = new RaycastHit[16];
         float yaw, pitch = 16, distance = 9, shown = 9, sinceManual = FollowDelay, focusY;
@@ -33,8 +34,8 @@ namespace Meadow.Vehicle
         void LateUpdate()
         {
             if (!truck) return;
-            var mouse = Mouse.current;
-            var keyboard = Keyboard.current;
+            var mouse = ScriptedDrive ? null : Mouse.current;
+            var keyboard = ScriptedDrive ? null : Keyboard.current;
             var look = Vector2.zero;
             if (mouse != null)
             {
@@ -44,7 +45,7 @@ namespace Meadow.Vehicle
                 if (wheel != 0) distance = Mathf.Clamp(distance - Mathf.Sign(wheel), 5, 16);
             }
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) Lock(false);
-            if (Gamepad.current != null)
+            if (!ScriptedDrive && Gamepad.current != null)
                 look += Gamepad.current.rightStick.ReadValue() * (StickDegreesPerSecond * Time.deltaTime);
             if (look.sqrMagnitude > 0)
             {

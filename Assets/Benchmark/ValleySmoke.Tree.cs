@@ -42,6 +42,8 @@ namespace Meadow.Benchmark
             }
 
             int entering = 0, leaving = 0, clipped = 0, drift = 0;
+            bool midIn = false, midOut = false;
+            int hidden = 0;
             bool perspective = false, side = false, behindTrunk = false;
             afterView = () =>
             {
@@ -53,6 +55,23 @@ namespace Meadow.Benchmark
                 {
                     if (play.Inspecting) ++entering;
                     else ++leaving;
+                    if (lens.m33 < .86f)
+                    {
+                        // Use the actual projected ray, including the blended lens.
+                        Vector3 head = view.WorldToScreenPoint(hero.Skull);
+                        Ray toHead = view.ScreenPointToRay(head);
+                        if (ground.Raycast(toHead, out _, Vector3.Distance(toHead.origin, hero.Skull))) ++hidden;
+                    }
+                    if (play.Inspecting && !midIn && lens.m33 > .51f)
+                    {
+                        midIn = true;
+                        Shot("tree-enter");
+                    }
+                    if (!play.Inspecting && !midOut && lens.m33 < .67f)
+                    {
+                        midOut = true;
+                        Shot("tree-leave");
+                    }
                 }
                 perspective = !play.Inspecting && !orbit.HoldHeading && Mathf.Approximately(lens.m33, 0)
                     && Mathf.Approximately(lens.m32, -1) && Clear(hero.Chest) && Clear(hero.Skull);
@@ -72,6 +91,7 @@ namespace Meadow.Benchmark
             yield return Press(Key.V);
             yield return new WaitForSecondsRealtime(.6f);
             afterView = null;
+            Check(midIn && midOut && hidden == 0, $"spruce slope occluded head for {hidden} transition frames");
             Check(perspective && leaving > 0 && clipped == 0 && drift == 0,
                 $"spruce return {perspective}, exit frames {leaving}, clipped {clipped}, aim changes {drift}");
             Shot("tree-return");

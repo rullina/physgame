@@ -16,16 +16,19 @@ namespace Meadow.Movement
             // Looking along forward x up puts horizontal travel on camera right. Keep the horizon level.
             var side = Vector3.Cross(forward, Vector3.up);
             float yaw = side.sqrMagnitude > 1e-8f ? Mathf.Atan2(side.x, side.z) * Mathf.Rad2Deg : angles.y;
-            var rotation = Quaternion.Euler(Mathf.LerpAngle(angles.x, 0f, t),
-                Mathf.LerpAngle(angles.y, yaw, t), 0f);
-
-            // Rotate around the pair without cutting across them. Limit the hero's pull on the target.
+            // Start at the chest, which is in front of the lens even when the ball is
+            // behind us. Move the pivot to the pair as the projection becomes parallel.
             var gap = Vector3.ClampMagnitude(hero - target, 22f);
-            var focus = target + .4f * gap;
-            var start = Quaternion.Inverse(eye.rotation) * (focus - eye.position);
-            float distance = SideDistance + Mathf.Abs(Vector3.Dot(gap,side));
+            var start = Quaternion.Inverse(eye.rotation) * (hero - eye.position);
+            float distance = SideDistance + Mathf.Abs(Vector3.Dot(gap, side));
             var offset = Vector3.Lerp(start, Vector3.forward * distance, t);
-            eye.SetPositionAndRotation(focus - rotation * offset, rotation);
+            var pivot = Vector3.Lerp(hero, target + .4f * gap, t);
+            // Clear high ground between the two viewing directions. Settle to a
+            // perfectly horizontal line of sight at the end of the turn.
+            float lift = Mathf.Lerp(4, 20, Mathf.InverseLerp(1, 5, Mathf.Abs(Vector3.Dot(gap, side))));
+            float pitch = Mathf.LerpAngle(angles.x, 0f, t) + lift * 4 * t * (1 - t);
+            var rotation = Quaternion.Euler(pitch, Mathf.LerpAngle(angles.y, yaw, t), 0);
+            eye.SetPositionAndRotation(pivot - rotation * offset, rotation);
 
             // Hold scale across a 6 m horizontal pass. Widen gradually for vertical separation.
             float aspect = cam.aspect;
