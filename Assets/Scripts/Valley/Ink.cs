@@ -190,7 +190,10 @@ namespace Meadow.Movement
             for (int i = Samples; i < 19*Samples; ++i)
             {
                 float x = (i + .5f)/Samples - 10, y = (j + .5f)/Samples - 24;
-                Pixel(i, j, Mathf.Abs(Mathf.Sqrt(x*x + y*y) - 3.4f) - 1.08f);
+                float radius = Mathf.Sqrt(x*x + y*y);
+                Pixel(i, j, Mathf.Abs(radius - 3.35f) - 1.04f);
+                if (radius < 2.1f)
+                    pixels[(height - 1 - (int)tile*H*Samples - j)*width+i] = new Color32(12, 22, 24, 255);
             }
 
             void Stroke(float r, params float[] path)

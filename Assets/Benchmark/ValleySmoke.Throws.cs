@@ -87,7 +87,7 @@ namespace Meadow.Benchmark
                 yield return Press(Key.T);
                 var live = prop.Centre;
                 int frames = 0, faults = 0, flight = 0;
-                float worst = 0, closest = float.MaxValue, prior = 0;
+                float worst = 0, atPeak = float.MaxValue, prior = 0;
                 bool up = false, down = false, peak = false;
                 float tick = film.Duration / (film.Samples - 1);
                 float seconds = Mathf.Clamp(1.45f / Mathf.Max(1, film.Read(0).Velocity.magnitude), .14f, .24f);
@@ -106,9 +106,9 @@ namespace Meadow.Benchmark
                         if (paired)
                         {
                             if (!up && shown.y < -6) { Shot("loft-1-up"); up = true; }
-                            closest = Mathf.Min(closest, Mathf.Abs(shown.y));
                             if (!peak && up && prior < 0 && shown.y >= 0)
                             {
+                                atPeak = Mathf.Abs(shown.y);
                                 Shot("loft-2-apex");
                                 peak = true;
                             }
@@ -123,9 +123,10 @@ namespace Meadow.Benchmark
                 yield return new WaitForSecondsRealtime(.56f);
                 if (paired)
                 {
+                    Shot("throw-" + kind);
                     limit = Time.realtimeSinceStartup + 2;
                     while (!down && film.Playing && Time.realtimeSinceStartup < limit) yield return null;
-                    Check(up && peak && down && closest < 2, $"loft reversal {up}/{peak}/{down}, nearest {closest:F2}px");
+                    Check(up && peak && down && atPeak < 2, $"loft reversal {up}/{peak}/{down}, apex {atPeak:F2}px");
                 }
                 afterView = null;
                 Check(flight > 0 && worst < .25f, $"{kind} component error {worst:F3}px across {flight} frames");
@@ -134,7 +135,7 @@ namespace Meadow.Benchmark
                     (!paired || film.Location.y > film.Partner.y + .03f),
                     $"{kind} replay at {film.Playhead:F3}s, {frames} frames, {faults} faults");
                 if (!film.Playing) continue;
-                Shot("throw-" + kind);
+                if (!paired) Shot("throw-" + kind);
                 yield return null;
                 if (kind == PropKind.Crate)
                 {
