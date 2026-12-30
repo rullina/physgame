@@ -10,9 +10,11 @@ namespace Meadow.Movement
     {
         const int Bays = 11;
         const float Pitch = 2f, Length = Bays * Pitch, Width = 5.2f;
+        internal const float HalfWidth = Width * .5f;
         readonly Rigidbody[] spans = new Rigidbody[Bays];
         readonly Mesh[] meshes = new Mesh[Bays];
         readonly float[] height = new float[Bays + 1];
+        readonly float[] edgeDrop = new float[Bays + 1];
         GameObject root;
         Material material;
 
@@ -56,19 +58,24 @@ namespace Meadow.Movement
             }
         }
 
+        // Measure the simulated rigid bay independently of the target profile.
+        internal float MidspanEdgeDrop => -Width * (spans[Bays / 2].rotation * Vector3.right).y;
+
         // The height commanded for this physics step. Sample after Load for rail anchors.
-        internal float Surface(float z)
+        internal float Surface(float z, float x = 0)
         {
             if (z <= Pitch || z >= Length - Pitch) return 0f;
             float bay = z / Pitch;
             int i = Mathf.FloorToInt(bay);
-            return Mathf.Lerp(height[i], height[i + 1], bay - i);
+            float centre = Mathf.Lerp(height[i], height[i + 1], bay - i);
+            float drop = Mathf.Lerp(edgeDrop[i], edgeDrop[i + 1], bay - i);
+            return centre - drop * x / Width;
         }
 
         // The truck origin is at road level between axles. Load either way, release off deck.
         internal bool Carries(Rigidbody body) => body && System.Array.IndexOf(spans, body) >= 0;
 
-        internal void Load(Vector3 truckPos, float speed, float load)
+        internal void Load(Vector3 truckPos, float speed, float load, float loadX)
         {
             if (!root) return;
             float z = truckPos.z;
@@ -76,6 +83,8 @@ namespace Meadow.Movement
             float across = Mathf.SmoothStep(0f, 1f, (Width * .5f + .88f - Mathf.Abs(truckPos.x)) / 1.76f);
             float near = Mathf.SmoothStep(0f, 1f, (1.2f - Mathf.Abs(truckPos.y)) / .8f);
             float sag = load * onSpan * across * near * (.112f + .018f * Mathf.Clamp01(Mathf.Abs(speed) / 14f));
+            // The crossbeams resist twist. Limit the difference between edges to 30% of local sag.
+            float bias = Mathf.Clamp(loadX / Width, -.3f, .3f);
             float response = 1f - Mathf.Exp(-10f * Time.fixedDeltaTime);
             bool changed = false;
             for (int i = 2; i < Bays - 1; i++)
@@ -84,10 +93,8 @@ namespace Meadow.Movement
                 float shape = 4f * t * (1f - t);
                 float dz = i * Pitch - z;
                 float target = -sag * shape * shape * (.5f + .5f / (1f + .04f * dz * dz));
-                float y = Mathf.Lerp(height[i], target, response);
-                if (Mathf.Abs(y - target) < .00001f) y = target;
-                changed |= y != height[i];
-                height[i] = y;
+                changed |= Follow(ref height[i], target, response);
+                changed |= Follow(ref edgeDrop[i], -target * bias, response);
             }
             if (!changed) return;
 
@@ -96,8 +103,20 @@ namespace Meadow.Movement
             {
                 float a = height[i], b = height[i + 1];
                 spans[i].MovePosition(new Vector3(0, (a + b) * .5f, (i + .5f) * Pitch));
-                spans[i].MoveRotation(Quaternion.Euler(Mathf.Atan2(a - b, Pitch) * Mathf.Rad2Deg, 0, 0));
+                // Each rigid bay uses the mean roll of its two suspended ends.
+                float drop = (edgeDrop[i] + edgeDrop[i + 1]) * .5f;
+                float roll = Mathf.Atan2(-drop, Width) * Mathf.Rad2Deg;
+                spans[i].MoveRotation(Quaternion.Euler(Mathf.Atan2(a - b, Pitch) * Mathf.Rad2Deg, 0, roll));
             }
+        }
+
+        static bool Follow(ref float current, float target, float response)
+        {
+            float next = Mathf.Lerp(current, target, response);
+            if (Mathf.Abs(next - target) < .00001f) next = target;
+            if (current == next) return false;
+            current = next;
+            return true;
         }
 
         void OnDestroy()

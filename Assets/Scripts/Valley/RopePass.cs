@@ -13,12 +13,13 @@ namespace Meadow.Movement
         PassDriver driver;
         TimberDeck deck;
         SpanRopes ropes;
-        System.Func<float,float> surface;
         Mesh sky;
         Material atmosphere;
         float age, message;
         bool arrived;
         internal float Sag => -deck.Surface(11);
+        // Metres at midspan. Positive when the +X edge is lower.
+        internal float EdgeDrop => deck.MidspanEdgeDrop;
 
         void Start()
         {
@@ -36,7 +37,6 @@ namespace Meadow.Movement
             Dress();
             deck = gameObject.AddComponent<TimberDeck>();
             deck.Build();
-            surface = deck.Surface;
             ropes = gameObject.AddComponent<SpanRopes>();
             ropes.Build();
             driver = gameObject.AddComponent<PassDriver>();
@@ -126,15 +126,18 @@ namespace Meadow.Movement
             // The stock truck throws bright snow. Leave the timber clean and use light dust on dirt.
             float rear = vehicle.Body.position.z - (vehicle.Body.rotation * Vector3.forward).z * 1.35f;
             vehicle.SprayColor = rear >= 0 && rear <= 22 ? Color.clear : new Color(.67f, .47f, .27f, .27f);
-            float load = 0;
+            float load = 0, moment = 0;
             for (int i = 0; i < vehicle.Wheels.Count; ++i)
             {
                 var w = vehicle.Wheels[i];
-                if (w.Grounded && deck.Carries(w.Ground)) load += w.Load;
+                if (!w.Grounded || !deck.Carries(w.Ground)) continue;
+                load += w.Load;
+                moment += w.Load * w.Contact.x;
             }
             float weight = TruckController.Mass * Mathf.Max(1, -Physics.gravity.y);
-            deck.Load(vehicle.Body.position, vehicle.Speed, Mathf.Clamp01(load / weight));
-            ropes.Deflect(surface);
+            float loadX = load > 0 ? moment / load : 0;
+            deck.Load(vehicle.Body.position, vehicle.Speed, Mathf.Clamp01(load / weight), loadX);
+            ropes.Deflect(deck);
         }
 
         void Update()

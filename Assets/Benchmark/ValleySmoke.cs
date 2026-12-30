@@ -9,7 +9,8 @@ using UnityEngine.InputSystem.LowLevel;
 namespace Meadow.Benchmark
 {
     // Opt-in, bounded input check. Use a fresh directory. Capture the rendered frame including OnGUI.
-    public sealed class ValleySmoke : MonoBehaviour
+    [DefaultExecutionOrder(600)]
+    public sealed partial class ValleySmoke : MonoBehaviour
     {
         Keyboard keyboard;
         Gamepad pad;
@@ -17,7 +18,7 @@ namespace Meadow.Benchmark
         string folder;
         float started;
         int rate, errors;
-        bool done;
+        bool done, edges;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void CommandLine()
@@ -26,16 +27,26 @@ namespace Meadow.Benchmark
             var args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, "-valleySmoke");
             if (i >= 0 && i + 1 < args.Length) Launch(args[i + 1]);
+            else
+            {
+                i = Array.IndexOf(args, "-valleyEdges");
+                if (i >= 0 && i + 1 < args.Length) Edges(args[i + 1]);
+            }
         }
 
-        public static string Launch(string directory)
+        public static string Launch(string directory) => Begin(directory, false);
+        public static string Edges(string directory) => Begin(directory, true);
+
+        static string Begin(string directory, bool edges)
         {
             if (!Application.isPlaying || FindAnyObjectByType<ValleySmoke>() || File.Exists(Path.Combine(directory, "log.txt")))
                 throw new InvalidOperationException("Use a new folder and a fresh play session.");
             Directory.CreateDirectory(directory);
             var go = new GameObject("Valley smoke");
             DontDestroyOnLoad(go);
-            go.AddComponent<ValleySmoke>().folder = directory;
+            var test = go.AddComponent<ValleySmoke>();
+            test.folder = directory;
+            test.edges = edges;
             return directory;
         }
 
@@ -65,6 +76,12 @@ namespace Meadow.Benchmark
             ValleyKeys.TestDevice = keyboard = InputSystem.AddDevice<Keyboard>();
             Check(true, $"{Application.unityVersion} {Application.platform} {Screen.width}x{Screen.height}");
             yield return new WaitForSeconds(.3f);
+            if (edges)
+            {
+                yield return EdgesRoute();
+                Finish();
+                yield break;
+            }
             if (Application.isEditor) yield return Press(Key.F1);
             float wait = Time.realtimeSinceStartup + 5;
             while (!FindAnyObjectByType<ValleyPlay>() && Time.realtimeSinceStartup < wait) yield return null;
@@ -107,7 +124,8 @@ namespace Meadow.Benchmark
             yield return new WaitForSeconds(.45f);
             yield return Press(Key.V);
             yield return new WaitForSeconds(.57f);
-            Check(!play.Inspecting && Camera.main.projectionMatrix.m33 == 0, "back to perspective");
+            Check(!play.Inspecting && !Camera.main.GetComponent<OrbitCamera>().HoldHeading,
+                "back to perspective");
             yield return Press(Key.F2);
             yield return new WaitForSeconds(.56f);
             play = FindAnyObjectByType<ValleyPlay>();
@@ -161,7 +179,7 @@ namespace Meadow.Benchmark
                 yield return null;
             }
             float fps = frames / (Time.realtimeSinceStartup - real);
-            Check(middle && peak > .04f && peak < .14f && truck.Body.position.z > 23.77f && truck.GroundedWheels == 4,
+            Check(middle && low == 4 && peak > .04f && peak < .14f && truck.Body.position.z > 23.77f && truck.GroundedWheels == 4,
                 $"cross {truck.Body.position} peak {peak:F4}m min wheels {low}, {fps:F1} fps capped, {frames} frames");
             Shot("10-bank");
             yield return Press(Key.R);

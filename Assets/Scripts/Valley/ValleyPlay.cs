@@ -26,6 +26,7 @@ namespace Meadow.Movement
         internal bool Inspecting => study != null && study.Open;
         internal bool ShowingForces => Inspecting && study.ShowingForces;
         internal float Reveal => reveal;
+        internal void Observe(CarryProp prop) => study.Observe(prop);
 
         static bool firstMeadow;
 

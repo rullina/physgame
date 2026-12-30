@@ -7,12 +7,13 @@ namespace Meadow.Movement
     {
         const int Bays = 11;
         const float Step = 2f, Length = Bays * Step, Rail = 1.08f;
+        const float HangerX = TimberDeck.HalfWidth - .01f;
         const float Drop = 1.25f, Rise = .3f;
         static readonly Color Timber = Tone(0xA0643E), Oak = Tone(0xCB9057), Iron = Tone(0x42505A);
         static readonly Color Cable = Tone(0x70472F), Hemp = Tone(0xBC8650), Twine = Tone(0xE0B77F);
         static readonly Color[] Cloth = { Tone(0xC96348), Tone(0x559D9B), Tone(0xE2AF59) };
 
-        readonly float[] heights = new float[Bays + 1];
+        readonly float[] left = new float[Bays + 1], right = new float[Bays + 1];
         Material material;
         Mesh supports, rigging;
         GameObject towers, lines;
@@ -34,7 +35,7 @@ namespace Meadow.Movement
             var moving = new Batch();
             for (int side = -1; side <= 1; side += 2)
             {
-                float x = side * 2.59f;
+                float x = side * HangerX;
                 Tower(rigid, x, 0, -1);
                 Tower(rigid, x, Length, 1);
                 var rail = new Vector3[Bays * 4 + 1];
@@ -66,21 +67,26 @@ namespace Meadow.Movement
             for (int i = 0; i < vertices.Length; i++) restY[i] = vertices[i].y;
         }
 
-        // Sample both sides together. Ends stay pinned to the towers.
-        internal void Deflect(System.Func<float, float> deckY)
+        // Follow each edge independently. Ends stay pinned to the towers.
+        internal void Deflect(TimberDeck deck)
         {
             if (!rigging) return;
             bool changed = false;
-            for (int i = 1; i < Bays; i++)
+            for (int side = -1; side <= 1; side += 2)
             {
-                float y = deckY == null ? 0 : Mathf.Clamp(deckY(i * Step), -Drop, Rise);
-                if (Mathf.Abs(y - heights[i]) < .0005f && y != 0) continue;
-                changed |= heights[i] != y;
-                heights[i] = y;
+                var heights = side < 0 ? left : right;
+                for (int i = 1; i < Bays; i++)
+                {
+                    float y = Mathf.Clamp(deck.Surface(i * Step, side * HangerX), -Drop, Rise);
+                    if (Mathf.Abs(y - heights[i]) < .0005f && y != 0) continue;
+                    changed |= heights[i] != y;
+                    heights[i] = y;
+                }
             }
             if (!changed) return;
             foreach (var ring in rings)
             {
+                var heights = vertices[ring.first].x < 0 ? left : right;
                 float dy = ring.weight * Mathf.Lerp(heights[ring.bay], heights[ring.bay + 1], ring.t);
                 for (int i = ring.first; i < ring.first + ring.count; i++)
                     vertices[i].y = restY[i] + dy;

@@ -27,15 +27,31 @@ Shader "Meadow/Alpine"
    }
    half4 frag(V i) : SV_Target {
     float3 ray=i.w-_WorldSpaceCameraPos;float d=length(ray);ray/=max(.001,d);
-    // Only the spruce renderer receives this property block. Keep the bark solid and
-    // feather needles that pass between the camera and the explorer's silhouette.
-    if(_MeadowSight.w > .5 && i.c.g > i.c.r) {
-      float3 boom=_WorldSpaceCameraPos-_MeadowSight.xyz;
-      float3 relative=i.w-_MeadowSight.xyz;
-      float along=dot(relative,boom)/max(.01,dot(boom,boom));
-      float width=length(relative-boom*along);
-      float visible=max(smoothstep(.97,1.62,width),smoothstep(.22,.84,-along*length(boom)));
-      visible=min(visible,smoothstep(.35,1.05,d));
+    // Only the spruce renderer receives this property block.
+    if(_MeadowSight.w > .5) {
+      float visible=1;
+      if(i.c.g > i.c.r) {
+        float3 boom=_WorldSpaceCameraPos-_MeadowSight.xyz;
+        float3 relative=i.w-_MeadowSight.xyz;
+        float along=dot(relative,boom)/max(.01,dot(boom,boom));
+        float width=length(relative-boom*along);
+        visible=max(smoothstep(.97,1.62,width),smoothstep(.22,.84,-along*length(boom)));
+        visible=min(visible,smoothstep(.35,1.05,d));
+      }
+      // A nearby trunk survives the study's depth cut. Project its foreground
+      // fragments onto the torso plane as the lens blends to parallel rays.
+      if(_StudyFocus.w > 0) {
+        float3 torso=TransformWorldToView(_StudyPlayer.xyz);
+        float3 spruce=TransformWorldToView(i.w);
+        if(spruce.z > torso.z) {
+          float torsoW=mul(UNITY_MATRIX_P,float4(torso,1)).w;
+          float spruceW=mul(UNITY_MATRIX_P,float4(spruce,1)).w;
+          float2 delta=spruce.xy*(torsoW/max(.001,spruceW))-torso.xy;
+          delta.y=max(0,abs(delta.y)-.38);
+          float cover=1-smoothstep(.52,.78,length(delta));
+          visible=min(visible,1-cover*smoothstep(0,.2,_StudyFocus.w));
+        }
+      }
       float threshold=frac(52.982 * frac(dot(floor(i.p.xy),float2(.06711056,.00583715))));
       clip(visible-max(.001,threshold));
     }
