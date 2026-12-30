@@ -14,6 +14,9 @@ namespace Meadow.Benchmark
     {
         static string F(double value) => value.ToString("0.000", CultureInfo.InvariantCulture);
         readonly List<float> costs = new(90000);
+        readonly List<(int frame, float sec, float ms, int collections, double write)> spikes = new();
+        int previousGC;
+        double previousWrite;
         readonly List<string> results = new();
         string folder;
         int module, round, firstFrame, lostFocus, screenshot, errors;
@@ -74,6 +77,7 @@ namespace Meadow.Benchmark
             results.Add($"{SystemInfo.processorType} | {SystemInfo.graphicsDeviceName} | {SystemInfo.graphicsDeviceType} | {Screen.width}x{Screen.height} | vsync {QualitySettings.vSyncCount}");
             results.Add($"Module {module} round {round}, requested {F(length)} active seconds");
             firstFrame = Time.frameCount;
+            previousGC = GC.CollectionCount(0);
             start = last = Time.realtimeSinceStartupAsDouble;
             BeginInput();
             if (module < 6 && hero.Grip && hero.Grip.Replay) hero.Grip.Replay.enabled = false;
@@ -101,12 +105,25 @@ namespace Meadow.Benchmark
             else
             {
                 elapsed += Mathf.Min(.1f, dt);
-                if (elapsed >= 10 && elapsed < length - 2) costs.Add(1000 * dt);
+                if (elapsed >= 10 && elapsed < length - 2)
+                {
+                    costs.Add(1000 * dt);
+                    if (dt > .05f)
+                        spikes.Add((Time.frameCount - firstFrame, elapsed, 1000 * dt,
+                            GC.CollectionCount(0) - previousGC, previousWrite));
+                }
             }
+            previousGC = GC.CollectionCount(0);
+            previousWrite = 0;
             replayInterval = Watching;
             if (!Application.isFocused) lostFocus++;
             Observe(dt);
-            if (elapsed > nextReport) SaveProgress();
+            if (elapsed > nextReport)
+            {
+                double before = Time.realtimeSinceStartupAsDouble;
+                SaveProgress();
+                previousWrite = (Time.realtimeSinceStartupAsDouble - before) * 1000;
+            }
             if (!Application.isEditor && screenshot == 0 && elapsed > 3) Capture("early");
             if (!Application.isEditor && screenshot == 1 && elapsed > length - 1) Capture("late");
             if (elapsed >= length) Finish();
@@ -141,6 +158,13 @@ namespace Meadow.Benchmark
                 costs.Sort();
                 float At(float q) => costs[Mathf.Clamp(Mathf.CeilToInt(costs.Count * q) - 1, 0, costs.Count - 1)];
                 results.Add($"Frames {costs.Count} in {F(total / 1000)} s | FPS {F(1000 * costs.Count / total)} | ms median {F(At(.5f))} p95 {F(At(.95f))} p99 {F(At(.99f))} max {F(At(1))} | over 16.67 {over}, over 50 {stalls}");
+            }
+            if (spikes.Count != 0)
+            {
+                var rows = new List<string> { "frame,sec,ms,managedCollections,priorProgressWriteMs" };
+                foreach (var s in spikes)
+                    rows.Add($"{s.frame},{F(s.sec)},{F(s.ms)},{s.collections},{F(s.write)}");
+                File.WriteAllLines(Path.Combine(folder, "stalls.csv"), rows);
             }
             FinalResults();
             SaveProgress();

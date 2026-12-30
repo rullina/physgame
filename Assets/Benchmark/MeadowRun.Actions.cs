@@ -19,6 +19,8 @@ namespace Meadow.Benchmark
         float worstBack, startGrip, throwError, aimError;
         bool carryExpected;
         Vector3 beforeLaunch;
+        int lastProbe = -1, hiddenCount;
+        readonly List<(int frame, float sec, PropKind kind, string obstruction)> missedSight = new();
         int snapshots, sightFrames, inSight, graceChecks, graceFaults;
         float levelEmpty, levelLoaded, glove, bufferedSpeed;
         float looseAt = -20;
@@ -149,9 +151,23 @@ namespace Meadow.Benchmark
                     sightFrames++;
                     var from = view.transform.position;
                     var toItem = p.Centre - from;
-                    if (!Offscreen(p.Centre) && Physics.Raycast(from, toItem.normalized, out var hit,
-                        toItem.magnitude + .02f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && hit.rigidbody == p.Body)
-                        inSight++;
+                    bool outside = Offscreen(p.Centre);
+                    bool contact = Physics.Raycast(from, toItem.normalized, out var hit,
+                        toItem.magnitude + .02f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                    if (!outside && contact && hit.rigidbody == p.Body) inSight++;
+                    else
+                    {
+                        ++hiddenCount;
+                        if (missedSight.Count < 256)
+                            missedSight.Add((Time.frameCount - firstFrame, elapsed, p.Kind,
+                                outside ? "outside" : contact ? hit.collider.name : "no hit"));
+                    }
+                    // Keep captures out of Windows performance measurements.
+                    if (Application.isEditor && lastProbe != trial)
+                    {
+                        lastProbe = trial;
+                        Capture("lift-" + p.Kind);
+                    }
                 }
                 beforeLaunch = hero.Velocity;
             }
@@ -267,6 +283,14 @@ namespace Meadow.Benchmark
             results.Add($"Loaded sprint {F(loadPeak)} m/s, back angle {F(worstBack)} deg, throws {thrown}, planar launch error {F(throwError)} m/s");
             if (module == 2)
                 results.Add($"Level full {fullCount} at {F(speedLow)}..{F(speedHigh)}, taps {tapCount} peak {F(tapSpeed)}, moving {movingCount} carrier delta {F(headingError)}, direction error {F(aimError)} deg");
+            if (missedSight.Count != 0)
+            {
+                var data = new StringBuilder("frame,sec,item,firstHit\n");
+                foreach (var m in missedSight)
+                    data.AppendLine($"{m.frame},{F(m.sec)},{m.kind},{m.obstruction}");
+                File.WriteAllText(Path.Combine(folder, "sight.csv"), data.ToString());
+                results.Add($"Sight misses {hiddenCount}, first {missedSight.Count} recorded");
+            }
             results.Add($"Level sprint free {F(levelEmpty)}, loaded {F(levelLoaded)} m/s, item visible {inSight}/{sightFrames}, launch contact errors {graceFaults}/{graceChecks}");
             results.Add($"Initial glove distance max {F(glove)} m, pickup press and turn speed {F(bufferedSpeed)} m/s");
             results.Add($"Passive contact checks {checkedReset}, still ignored {stuck}, repeat grips {regains}");
