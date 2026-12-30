@@ -36,7 +36,7 @@ float3 ValleyInk(float3 rgb, float3 w, float3 n, float sky, float prop)
                                   -TransformWorldToView(_StudyPlayer.xyz).z);
             if (_StudyPartner.w > 0)
                 nearDepth = min(nearDepth, -TransformWorldToView(_StudyPartner.xyz).z);
-            float nearPlane = max(0.0, nearDepth-1.12)*smoothstep(.60,.98,_StudyFocus.w);
+            float nearPlane = max(0.0, nearDepth-1.12)*smoothstep(.72,.98,_StudyFocus.w);
             float3 pixel = TransformWorldToView(w);
             clip(-pixel.z - nearPlane);
             // The two subjects can be several metres apart in depth. Keep the farther
@@ -45,7 +45,9 @@ float3 ValleyInk(float3 rgb, float3 w, float3 n, float sky, float prop)
             {
                 float3 target = TransformWorldToView(_StudyFocus.xyz);
                 float limit = prop < .5 ? .12 : 1.15;
-                if (pixel.z > target.z + limit && length(pixel.xy - target.xy) < .67) clip(-1);
+                // Leave room for the full outline of a barrel in the foreground.
+                float radius = prop < .5 ? .67 : 1.05;
+                if (pixel.z > target.z + limit && length(pixel.xy - target.xy) < radius) clip(-1);
                 if (_StudyPartner.w > 0)
                 {
                     float3 other = TransformWorldToView(_StudyPartner.xyz);
@@ -53,7 +55,9 @@ float3 ValleyInk(float3 rgb, float3 w, float3 n, float sky, float prop)
                 }
             }
         }
-        col = lerp(col,tone.xxx,saturate(_StudyFocus.w));
+        // Reach graphite before the near cut exposes the underside of the hills.
+        float mixToStudy = smoothstep(.02, .71, _StudyFocus.w);
+        col = lerp(col,tone.xxx,mixToStudy);
     }
     return col;
 }

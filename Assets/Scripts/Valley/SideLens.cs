@@ -26,7 +26,7 @@ namespace Meadow.Movement
             // Clear high ground between the two viewing directions. Settle to a
             // perfectly horizontal line of sight at the end of the turn.
             float lift = Mathf.Lerp(4, 20, Mathf.InverseLerp(1, 5, Mathf.Abs(Vector3.Dot(gap, side))));
-            float pitch = Mathf.LerpAngle(angles.x, 0f, t) + lift * 4 * t * (1 - t);
+            float pitch = Mathf.LerpAngle(angles.x, 0f, t) + lift * 5.2f * t * (1 - t);
             var rotation = Quaternion.Euler(pitch, Mathf.LerpAngle(angles.y, yaw, t), 0);
             eye.SetPositionAndRotation(pivot - rotation * offset, rotation);
 
