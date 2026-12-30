@@ -12,7 +12,8 @@ namespace Meadow.Vehicle
         internal bool ScriptedDrive { get; set; }
         TruckController truck;
         readonly RaycastHit[] hits = new RaycastHit[16];
-        float backing;
+        float backing, detour;
+        internal float StraightClearance { get; private set; }
         float yaw, pitch = 16, distance = 9, shown = 9, sinceManual = FollowDelay, focusY;
 
         public static TruckCamera Attach(TruckController truck)
@@ -29,7 +30,7 @@ namespace Meadow.Vehicle
             view.truck = truck;
             view.yaw = truck.transform.eulerAngles.y;
             view.focusY = truck.transform.position.y;
-            view.backing = 0;
+            view.backing = view.detour = 0;
             view.shown = view.distance;
             return view;
         }
@@ -45,7 +46,11 @@ namespace Meadow.Vehicle
                 if (mouse.leftButton.wasPressedThisFrame) Lock(true);
                 if (Cursor.lockState == CursorLockMode.Locked) look += mouse.delta.ReadValue() * MouseDegreesPerPixel;
                 float wheel = mouse.scroll.ReadValue().y;
-                if (wheel != 0) distance = Mathf.Clamp(distance - Mathf.Sign(wheel), 5, 16);
+                if (wheel != 0)
+                {
+                    distance = Mathf.Clamp(distance - Mathf.Sign(wheel), 5, 16);
+                    sinceManual = 0;
+                }
             }
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) Lock(false);
             if (!ScriptedDrive && Gamepad.current != null)
@@ -76,18 +81,45 @@ namespace Meadow.Vehicle
             backing = Mathf.MoveTowards(backing, reverse, 1.85f * Time.deltaTime);
             float blend = Mathf.SmoothStep(0, 1, backing);
             focus -= Vector3.ProjectOnPlane(nose, Vector3.up) * (1.65f * blend);
-            var turn = Quaternion.Euler(Mathf.Lerp(pitch, Mathf.Max(34, pitch), blend), yaw, 0);
-            var back = turn * Vector3.back;
-            float wanted = Mathf.Lerp(distance, Mathf.Max(distance, 10.4f), blend);
+            float elevation = Mathf.Lerp(pitch, Mathf.Max(34, pitch), blend);
+            float wanted = distance + 1.4f * blend;
+            float Room(float angle, float radius = .3f)
+            {
+                var ray = Quaternion.Euler(elevation, yaw + angle, 0) * Vector3.back;
+                int found = Physics.SphereCastNonAlloc(focus, radius, ray, hits, wanted,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                float length = wanted;
+                for (int i = 0; i < found; i++)
+                    if (hits[i].distance > 0 && !hits[i].rigidbody) length = Mathf.Min(length, hits[i].distance);
+                return length;
+            }
 
-            // Recheck fixed scenery on the first frame after a reset, too.
-            float free = wanted;
-            int found = Physics.SphereCastNonAlloc(focus, .3f, back, hits, wanted,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < found; i++)
-                if (hits[i].distance > 0 && !hits[i].rigidbody) free = Mathf.Min(free, hits[i].distance);
-            shown = free < shown ? free : Mathf.Lerp(shown, free, 1 - Mathf.Exp(-4 * Time.deltaTime));
-            transform.SetPositionAndRotation(focus + back * shown, turn);
+            // Skirt a nearby tower before it pushes the camera inside the bed.
+            // Stay on the same side while obstructed. The input yaw never changes.
+            StraightClearance = Room(0);
+            float target = 0;
+            if (StraightClearance < 4.7f && sinceManual >= FollowDelay)
+            {
+                float best = StraightClearance;
+                float side = detour < 0 ? -1 : 1;
+                // Reserve enough width for the cab, not just a ray through its centre.
+                for (int i = 1; i <= 5 && best < 4.7f; ++i)
+                {
+                    for (int j = 0; j < 2 && best < 4.7f; ++j)
+                    {
+                        float candidate = i * 7 * (j == 0 ? side : -side);
+                        float room = Room(candidate, 1.02f);
+                        if (room <= best + .2f) continue;
+                        target = candidate;
+                        best = room;
+                    }
+                }
+            }
+            detour = Mathf.MoveTowards(detour, target, Time.deltaTime * (target == 0 ? 54 : 125));
+            var turn = Quaternion.Euler(elevation, yaw + detour, 0);
+            float free = detour == 0 ? StraightClearance : Room(detour);
+            shown = free < shown ? free : Mathf.Lerp(shown, free, 1 - Mathf.Exp(-6 * Time.deltaTime));
+            transform.SetPositionAndRotation(focus + turn * Vector3.back * shown, turn);
         }
 
         static void Lock(bool locked)

@@ -38,18 +38,29 @@ namespace Meadow.Benchmark
             float Boom() => Vector3.Distance(view.transform.position, truck.transform.position + Vector3.up * 1.9f);
             float normal = Boom();
             truck.Teleport(new Vector3(.7f, .08f, 23.8f), -48.85f);
-            TruckCamera.Attach(truck);
-            yield return new WaitForSeconds(.36f);
-            float shortened = Boom(), reset = -1;
+            var rig = TruckCamera.Attach(truck);
+            yield return new WaitForSeconds(.56f);
+            float blocked = rig.StraightClearance, aside = Boom(), reset = -1;
             afterView = () =>
             {
                 if (reset < 0 && body.position.z < -18) reset = Boom();
             };
+            bool clear = true;
+            foreach (var box in towers)
+            {
+                for (int side = -1; side <= 1; ++side)
+                {
+                    var to = truck.transform.TransformPoint(.84f * side, 1.7f, 0) - view.transform.position;
+                    if (box.Raycast(new Ray(view.transform.position, to), out _, to.magnitude)) clear = false;
+                }
+            }
+            Check(clear, "cab centre and sides clear of posts");
             Shot("approach-1-tower");
             yield return Press(Key.R);
             afterView = null;
-            Check(shortened < normal * .6f && Mathf.Abs(normal - reset) < .12f,
-                $"camera clear {normal:F2}, by tower {shortened:F2}, first reset {reset:F2} m");
+            Check(blocked < normal * .6f && aside > 6 && Mathf.Abs(normal - reset) < .12f &&
+                Vector3.Angle(view.transform.forward, Vector3.forward) < 17,
+                $"camera clear {normal:F2}, straight {blocked:F2}, by tower {aside:F2}, first reset {reset:F2} m");
             Shot("approach-2-reset");
             yield return new WaitForSeconds(.25f);
 
