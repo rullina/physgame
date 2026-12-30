@@ -26,26 +26,28 @@ namespace Meadow.Benchmark
         string folder;
         float started;
         int rate, errors;
-        bool done, edges;
+        enum Route { Valley, Edges, Throws }
+        bool done;
+        Route route;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void CommandLine()
         {
             if (Application.isEditor) return;
             var args = Environment.GetCommandLineArgs();
-            int i = Array.IndexOf(args, "-valleySmoke");
-            if (i >= 0 && i + 1 < args.Length) Launch(args[i + 1]);
-            else
+            for (int i = 0; i + 1 < args.Length; i++)
             {
-                i = Array.IndexOf(args, "-valleyEdges");
-                if (i >= 0 && i + 1 < args.Length) Edges(args[i + 1]);
+                if (args[i] == "-valleySmoke") { Launch(args[i + 1]); return; }
+                if (args[i] == "-valleyEdges") { Edges(args[i + 1]); return; }
+                if (args[i] == "-valleyThrows") { Throws(args[i + 1]); return; }
             }
         }
 
-        public static string Launch(string directory) => Begin(directory, false);
-        public static string Edges(string directory) => Begin(directory, true);
+        public static string Launch(string directory) => Begin(directory, Route.Valley);
+        public static string Edges(string directory) => Begin(directory, Route.Edges);
+        public static string Throws(string directory) => Begin(directory, Route.Throws);
 
-        static string Begin(string directory, bool edges)
+        static string Begin(string directory, Route route)
         {
             if (!Application.isPlaying || FindAnyObjectByType<ValleySmoke>() || File.Exists(Path.Combine(directory, "log.txt")))
                 throw new InvalidOperationException("Use a new folder and a fresh play session.");
@@ -54,7 +56,7 @@ namespace Meadow.Benchmark
             DontDestroyOnLoad(go);
             var test = go.AddComponent<ValleySmoke>();
             test.folder = directory;
-            test.edges = edges;
+            test.route = route;
             return directory;
         }
 
@@ -92,9 +94,9 @@ namespace Meadow.Benchmark
             ValleyKeys.TestDevice = keyboard = InputSystem.AddDevice<Keyboard>();
             Check(true, $"{Application.unityVersion} {Application.platform} {Screen.width}x{Screen.height}");
             yield return new WaitForSeconds(.3f);
-            if (edges)
+            if (route != Route.Valley)
             {
-                yield return EdgesRoute();
+                yield return route == Route.Edges ? EdgesRoute() : ThrowsRoute();
                 Finish();
                 yield break;
             }
