@@ -103,11 +103,38 @@ namespace Meadow.Benchmark
                 if (!film.Playing) continue;
                 Shot("throw-" + kind);
                 yield return null;
+                if (kind == PropKind.Crate)
+                {
+                    float aspect = view.aspect;
+                    view.aspect = 4f / 3;
+                    yield return null;
+                    yield return null;
+                    Check(Visible(film.Location) && Visible(film.Waist) &&
+                        Mathf.Abs(view.projectionMatrix.m11 / view.projectionMatrix.m00 - view.aspect) < .01f,
+                        "manual replay refits to 4:3");
+                    view.ResetAspect();
+                    yield return null;
+                    yield return null;
+                    Check(Mathf.Abs(view.aspect - aspect) < .01f, $"restored aspect {view.aspect:F3}");
+                }
                 yield return Press(Key.T);
                 Check(!film.Playing && film.Skipped == skips + 1 && film.RestoreErrors == 0 && Time.timeScale == 1,
                     $"{kind} skip {film.Skipped}, restore errors {film.RestoreErrors}");
             }
             if (film.Playing || film.AutoPending || hands.Active) yield return Press(Key.R);
+            if (!film.Ready) yield break;
+            rig.AssignedPad = pad;
+            InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.DpadDown));
+            yield return null;
+            InputSystem.QueueStateEvent(pad, new GamepadState());
+            yield return new WaitForSecondsRealtime(.23f);
+            Check(film.Playing && !film.Automatic, "D-pad down replays the last miss");
+            film.enabled = false;
+            rig.AssignedPad = null;
+            yield return null;
+            Check(!film.Playing && !film.Ready && Time.timeScale == 1 && film.RestoreErrors == 0 &&
+                view.projectionMatrix.m33 == 0, "disabling replay restores time and camera");
+            film.enabled = true;
         }
     }
 }
