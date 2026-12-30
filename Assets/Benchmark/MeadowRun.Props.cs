@@ -158,11 +158,7 @@ namespace Meadow.Benchmark
                     after = elapsed;
                     stats.Hits++;
                     landY = p.GroundY;
-                    if (module >= 4)
-                    {
-                        firstKind = p.Kind;
-                        awaiting = p.GroundTime;
-                    }
+                    if (module >= 4) MarkLanding(p, p.GroundTime);
                     stats.Rebound = Mathf.Max(stats.Rebound, p.GroundSpeed);
                     if (setDown) stats.SoftBounce = Mathf.Max(0, p.GroundSpeed);
                 }

@@ -12,7 +12,15 @@ namespace Meadow.Benchmark
     [DefaultExecutionOrder(600)]
     public sealed partial class ValleySmoke : MonoBehaviour
     {
+        // ValleyPlay restores perspective in Update, then applies the study lens in LateUpdate (310).
+        System.Action afterView;
+        void LateUpdate() => afterView?.Invoke();
+
         Keyboard keyboard;
+        InputSettings.BackgroundBehavior focusPolicy;
+#if UNITY_EDITOR
+        InputSettings.EditorInputBehaviorInPlayMode inputPolicy;
+#endif
         Gamepad pad;
         OrbitCamera rig;
         string folder;
@@ -73,6 +81,14 @@ namespace Meadow.Benchmark
             rate = Application.targetFrameRate;
             Application.targetFrameRate = 60;
             if (!Application.isEditor) Application.runInBackground = true;
+            // Unity routes queued keys to the Editor while the Game tab is unfocused.
+            // Use the same routing as MeadowRun for the lifetime of the synthetic devices.
+            focusPolicy = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+#if UNITY_EDITOR
+            inputPolicy = InputSystem.settings.editorInputBehaviorInPlayMode;
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+#endif
             ValleyKeys.TestDevice = keyboard = InputSystem.AddDevice<Keyboard>();
             Check(true, $"{Application.unityVersion} {Application.platform} {Screen.width}x{Screen.height}");
             yield return new WaitForSeconds(.3f);
@@ -150,13 +166,14 @@ namespace Meadow.Benchmark
             Check(hands.Throws == 1 && pair.InFlight && hands.HandForce.sqrMagnitude == 0 &&
                 Vector3.Dot(hands.LastAim, Vector3.forward) > .999f, $"side throw {hands.LastAim} paired {pair.Releases}");
             Shot("07b-flight-force");
-            yield return new WaitForSeconds(.59f);
+            yield return new WaitForSecondsRealtime(.42f);
             Check(pair.Finished == 1 && pair.DropTime > 0 && pair.FlyTime > 0 &&
                 Mathf.Abs(pair.DropTime - pair.FlyTime) <= Time.fixedDeltaTime + .0001f,
                 $"landing {pair.FlyTime:F3}s vs {pair.DropTime:F3}s on marks {pair.LastMatch}");
             rig.AssignedPad = null;
             InputSystem.RemoveDevice(pad);
             pad = null;
+            yield return Screening(hands.Replay, pair, play);
             yield return Press(Key.F3);
             yield return new WaitForSeconds(.6f);
             var driver = FindAnyObjectByType<PassDriver>();
@@ -211,6 +228,10 @@ namespace Meadow.Benchmark
             if (pad != null && pad.added) InputSystem.RemoveDevice(pad);
             if (ValleyKeys.TestDevice == keyboard) ValleyKeys.TestDevice = null;
             if (keyboard != null && keyboard.added) InputSystem.RemoveDevice(keyboard);
+            InputSystem.settings.backgroundBehavior = focusPolicy;
+#if UNITY_EDITOR
+            InputSystem.settings.editorInputBehaviorInPlayMode = inputPolicy;
+#endif
             Application.targetFrameRate = rate;
         }
     }

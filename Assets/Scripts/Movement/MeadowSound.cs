@@ -6,7 +6,7 @@ namespace Meadow.Movement
     public sealed class MeadowSound : MonoBehaviour
     {
         internal enum Cue { Step, Grip, Toss, Landing, Impact, Effort, Sole }
-        internal event Action<Cue, PropKind, float, float> Played;
+        internal event Action<Cue, PropKind, float, float, CarryProp> Played;
         internal bool WindPlaying => air && air.isPlaying;
         readonly AudioSource[] channels = new AudioSource[12];
         readonly System.Random varies = new(2203);
@@ -65,7 +65,7 @@ namespace Meadow.Movement
         }
 
         void Play(Cue cue, AudioClip clip, Vector3 position, float gain, float pitch = 1,
-            PropKind kind = PropKind.Ball, float impulse = 0)
+            PropKind kind = PropKind.Ball, float impulse = 0, CarryProp source = null)
         {
             if (!clip) return;
             var track = channels[cursor];
@@ -77,7 +77,7 @@ namespace Meadow.Movement
             track.volume = gain / (1 + .012f * delta.sqrMagnitude);
             track.pitch = pitch * (float)(.966 + .068 * varies.NextDouble());
             track.Play();
-            Played?.Invoke(cue, kind, impulse, gain);
+            Played?.Invoke(cue, kind, impulse, gain, source);
         }
 
         internal void Step(float speed, int side)
@@ -104,7 +104,7 @@ namespace Meadow.Movement
             if (Time.fixedTime < nextVoice) return;
             nextVoice = Time.fixedTime + .82f;
             lungs.Squeeze((hero.Limp ? 1.32f : pitch) * (.96f + .08f * (float)varies.NextDouble()));
-            Played?.Invoke(Cue.Effort, PropKind.Ball, 0, 3600f / AudioSettings.outputSampleRate);
+            Played?.Invoke(Cue.Effort, PropKind.Ball, 0, 3600f / AudioSettings.outputSampleRate, null);
         }
 
         internal void Grip(CarryProp prop)
@@ -125,7 +125,7 @@ namespace Meadow.Movement
         internal void Impact(CarryProp source, Vector3 at, float impulse)
         {
             var kind = source.Kind;
-            Play(Cue.Impact, foley.Hits[(int)kind], at, ImpactGain(impulse), source.ImpactPitch, kind, impulse);
+            Play(Cue.Impact, foley.Hits[(int)kind], at, ImpactGain(impulse), source.ImpactPitch, kind, impulse, source);
         }
 
         void OnDestroy() => foley?.Dispose();

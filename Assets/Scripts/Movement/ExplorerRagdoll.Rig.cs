@@ -210,6 +210,35 @@ namespace Meadow.Movement
 
         // Only the hips are moved. The other bones only turn, so a joint that gives way under a hard hit
         // never stretches the mesh. Parents come first in the list and the transforms are interpolated.
+        // Sample the rigid pose. Playback writes only the skinned skeleton in LateUpdate.
+        internal Quaternion[] ReplayRotations(int frames) => new Quaternion[frames * followers.Count];
+
+        internal Vector3 RecordGesture(Quaternion[] rotations, int index)
+        {
+            int start = index * followers.Count;
+            for (int i = 0; i < followers.Count; i++)
+            {
+                var f = followers[i];
+                var rotation = f.Body.rotation * f.Rotation;
+                if (f.Bone == headBone)
+                    rotation = Quaternion.AngleAxis(HeadTilt[person], f.Body.forward) * rotation;
+                rotations[start + i] = rotation;
+            }
+            return torso.Body.position + torso.Body.rotation * hipsOffset;
+        }
+
+        internal void ShowGesture(Vector3 waist, Quaternion[] rotations, int index, float blend)
+        {
+            if (!hips) return;
+            hips.position = waist;
+            int count = followers.Count;
+            for (int i = 0; i < count; i++)
+            {
+                int k = index * count + i;
+                followers[i].Bone.rotation = Quaternion.Slerp(rotations[k], rotations[k + count], blend);
+            }
+        }
+
         void LateUpdate()
         {
             if (!hips) return;

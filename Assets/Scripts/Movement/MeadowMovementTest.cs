@@ -98,6 +98,7 @@ namespace Meadow.Movement
             gameObject.AddComponent<MeadowPair>().Begin(grip, explorer, orbit, terrain);
             valley = gameObject.AddComponent<ValleyPlay>();
             valley.Begin(explorer, orbit, grip, terrain);
+            gameObject.AddComponent<MeadowReplay>().Begin(grip, explorer, orbit);
             Go(0);
         }
 
@@ -245,6 +246,12 @@ namespace Meadow.Movement
         {
             var keys = orbit.Keys;
             var pad = orbit.Pad;
+            if (grip && grip.InReplay)
+            {
+                if (keys != null && keys.rKey.wasPressedThisFrame || pad != null && pad.selectButton.wasPressedThisFrame)
+                    Go(spot);
+                return;
+            }
             var move = Vector2.zero;
             bool sprint = false, jump = false, flop = false, swap = false, reset = false;
             if (keys != null)

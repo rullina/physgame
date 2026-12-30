@@ -53,6 +53,8 @@ namespace Meadow.Movement
             spray.gameObject.SetActive(false);
         }
 
+        internal void HideSpray(bool hide) => spray.GetComponent<Renderer>().forceRenderingOff = hide;
+
         internal void Touch() => bounce = 1;
 
         internal void Burst()

@@ -13,6 +13,7 @@ namespace Meadow.Movement
         readonly Camera cam;
         readonly ExplorerRagdoll hero;
         readonly MeadowGrip grip;
+        readonly Collider terrain;
         CarryProp subject;
         ContactForces contact;
         Vector3 forward, savedPosition;
@@ -25,9 +26,10 @@ namespace Meadow.Movement
         internal bool Visible => blend > 0;
         Vector3 Centre => subject.transform.TransformPoint(subject.Body.centerOfMass);
 
-        internal MotionStudy(Camera camera, ExplorerRagdoll player, MeadowGrip hands)
+        internal MotionStudy(Camera camera, ExplorerRagdoll player, MeadowGrip hands, Collider ground)
         {
             cam = camera;
+            terrain = ground;
             hero = player;
             grip = hands;
             foreach (var prop in hands.Props) prop.gameObject.AddComponent<ContactForces>();
@@ -91,6 +93,7 @@ namespace Meadow.Movement
             Shader.SetGlobalVector(Focus, new Vector4(point.x, point.y, point.z, Mathf.SmoothStep(0, 1, blend)));
             Shader.SetGlobalVector(Player, new Vector4(chest.x, chest.y, chest.z, 1));
             if (!Visible) return;
+            Shader.SetGlobalFloat("_StudyFloor", Mathf.Min(ValleyPlay.GroundBelow(terrain, point), ValleyPlay.GroundBelow(terrain, chest)));
             cam.transform.GetPositionAndRotation(out savedPosition, out savedRotation);
             SideLens.Apply(cam, point, forward, chest, blend);
             applied = true;
@@ -147,6 +150,11 @@ namespace Meadow.Movement
             if (!forces && grip.KickOnly && rb.linearVelocity.sqrMagnitude < .1f)
             {
                 ValleyKeys.Caption("G   Ударить по мячу          C   Силы          V   Вернуться", alpha);
+                return;
+            }
+            if (grip.Replay.Hint)
+            {
+                ValleyKeys.Caption(grip.Replay.Prompt + "          V   Вернуться", alpha);
                 return;
             }
             ValleyKeys.Caption(forces ? "Силы          C   Движение          V   Вернуться" :

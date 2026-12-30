@@ -51,6 +51,11 @@ namespace Meadow.Movement
 
         void Update()
         {
+            if (target && target.Grip && target.Grip.InReplay)
+            {
+                if (Keys != null && Keys.escapeKey.wasPressedThisFrame) Lock(false);
+                return;
+            }
             var mouse = Pointer;
             var keyboard = Keys;
             var look = Vector2.zero;
@@ -85,7 +90,7 @@ namespace Meadow.Movement
 
         void LateUpdate()
         {
-            if (!target) return;
+            if (!target || (target.Grip && target.Grip.InReplay)) return;
             var velocity = target.Velocity;
             velocity.y = 0;
             if (AutoFollow && !HoldHeading && sinceManual > FollowDelay && velocity.magnitude > 1.5f &&
@@ -280,6 +285,11 @@ namespace Meadow.Movement
                 point = focus + rotation * Vector3.back * shown;
             }
             transform.SetPositionAndRotation(point, rotation);
+            ShowFoliage(focus);
+        }
+
+        internal void ShowFoliage(Vector3 focus)
+        {
             if (Foliage)
             {
                 foliageProperties ??= new MaterialPropertyBlock();

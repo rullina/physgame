@@ -45,7 +45,7 @@ namespace Meadow.Movement
             orbit = rig;
             ground = terrain;
             ball = grip.Props[0];
-            study = new MotionStudy(orbit.GetComponent<Camera>(), hero, grip);
+            study = new MotionStudy(orbit.GetComponent<Camera>(), hero, grip, ground);
             opening = firstMeadow || SceneManager.GetSceneByName("FirstKick").isLoaded;
             firstMeadow = false;
             if (!opening) return;
@@ -88,9 +88,19 @@ namespace Meadow.Movement
             return true;
         }
 
+        internal float Floor(Vector3 point) => GroundBelow(ground, point);
+
+        internal void SuspendStudy() => study.RestoreLens();
+
+        internal static float GroundBelow(Collider terrain, Vector3 point)
+        {
+            point.y = 20;
+            return terrain.Raycast(new Ray(point, Vector3.down), out var hit, 48) ? hit.point.y : -4;
+        }
+
         void Update()
         {
-            if (!ball) return;
+            if (!ball || grip.InReplay) return;
             study.RestoreLens();
             if (orbit.AssignedPad == null && ValleyKeys.Switch()) return;
             age += Time.deltaTime;
@@ -129,14 +139,14 @@ namespace Meadow.Movement
             }
             orbit.FirstLook = 1 - Mathf.SmoothStep(0, 1, reveal / .42f);
             hint -= Time.deltaTime;
-            grip.HideHint = grip.KickOnly || reveal < 1 || study.Visible || hint > 0;
+            grip.HideHint = grip.KickOnly || reveal < 1 || study.Visible || hint > 0 || grip.Replay.Hint;
         }
 
         void FixedUpdate() => study?.Sample();
 
         void LateUpdate()
         {
-            if (!ball) return;
+            if (!ball || grip.InReplay) return;
             SetField();
             study.Frame(orbit);
             orbit.HoldHeading = study.Visible;
@@ -157,10 +167,11 @@ namespace Meadow.Movement
 
         void OnGUI()
         {
-            if (!ball || Event.current.type != EventType.Repaint) return;
+            if (!ball || grip.InReplay || Event.current.type != EventType.Repaint) return;
             if (study.Visible) study.Draw();
             else if (reveal < 0)
                 ValleyKeys.Caption("G     Ударить по мячу", Mathf.Clamp01((age-.55f) * 3));
+            else if (grip.Replay.Hint) ValleyKeys.Caption(grip.Replay.Prompt, .94f);
             else if (hint > 0)
                 ValleyKeys.Caption("V     Разобрать движение         F3     Горная переправа", Mathf.Clamp01(hint));
         }

@@ -2,8 +2,10 @@
 #define MEADOW_VALLEY_INK_INCLUDED
 #include "Assets/RevealField.hlsl"
 
+float _StudyFloor; // Lowest sampled ground for this side view
 float4 _StudyFocus; // XYZ target, W transition
 float4 _StudyPlayer; // XYZ torso, W radius
+float4 _StudyPartner; // XYZ second release, W presence
 float3 ValleyInk(float3 rgb, float3 w, float3 n, float sky, float prop)
 {
     float3 col = rgb;
@@ -19,15 +21,29 @@ float3 ValleyInk(float3 rgb, float3 w, float3 n, float sky, float prop)
         float lit = sqrt(saturate(dot(col, float3(.2126,.7152,.0722))));
         float weight = 1.0 - smoothstep(.94,1.34,length(focus));
         weight = max(weight,1.0 - smoothstep(.78,1.2,length(body*float3(1,.7,1))));
+        if (_StudyPartner.w > 0)
+            weight = max(weight,1.0 - smoothstep(.44,.67,length(w - _StudyPartner.xyz)));
         float tone = lerp(.009 + .091*lit, .065 + .68*lit, weight*prop);
         if (sky > .5) tone *= .7;
+        // Suppress submerged scenery in the cutaway, without hiding a low moving prop.
+        float ground = smoothstep(-.015, .12, w.y - _StudyFloor);
+        float subject = weight * prop;
+        tone = lerp(.019, tone, max(subject, ground));
         // Cut away only geometry in front of the subjects in the side projection.
         if (sky < .5 && _StudyFocus.w > .6)
         {
             float nearDepth = min(-TransformWorldToView(_StudyFocus.xyz).z,
                                   -TransformWorldToView(_StudyPlayer.xyz).z);
             float nearPlane = max(0.0, nearDepth-1.12)*smoothstep(.60,.98,_StudyFocus.w);
-            clip(-TransformWorldToView(w).z - nearPlane);
+            float3 pixel = TransformWorldToView(w);
+            clip(-pixel.z - nearPlane);
+            // The two subjects can be several metres apart in depth. Keep the farther
+            // object visible even when foreground rocks overlap its projection.
+            if (_StudyFocus.w > .95 && prop < .5)
+            {
+                float3 target = TransformWorldToView(_StudyFocus.xyz);
+                if (pixel.z > target.z + .12 && length(pixel.xy - target.xy) < .52) clip(-1);
+            }
         }
         col = lerp(col,tone.xxx,saturate(_StudyFocus.w));
     }

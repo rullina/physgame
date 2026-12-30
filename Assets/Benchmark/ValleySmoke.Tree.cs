@@ -7,10 +7,6 @@ namespace Meadow.Benchmark
 {
     public sealed partial class ValleySmoke
     {
-        // ValleyPlay restores perspective in Update, then applies the study lens in LateUpdate (310).
-        System.Action sampleTree;
-        void LateUpdate() => sampleTree?.Invoke();
-
         IEnumerator Tree()
         {
             yield return Press(Key.R);
@@ -47,7 +43,7 @@ namespace Meadow.Benchmark
 
             int entering = 0, leaving = 0, clipped = 0, drift = 0;
             bool perspective = false, side = false, behindTrunk = false;
-            sampleTree = () =>
+            afterView = () =>
             {
                 var lens = view.projectionMatrix;
                 if (!InFrame(hero.Chest) || !InFrame(hero.Skull)) ++clipped;
@@ -75,7 +71,7 @@ namespace Meadow.Benchmark
             Shot("tree-study");
             yield return Press(Key.V);
             yield return new WaitForSecondsRealtime(.6f);
-            sampleTree = null;
+            afterView = null;
             Check(perspective && leaving > 0 && clipped == 0 && drift == 0,
                 $"spruce return {perspective}, exit frames {leaving}, clipped {clipped}, aim changes {drift}");
             Shot("tree-return");

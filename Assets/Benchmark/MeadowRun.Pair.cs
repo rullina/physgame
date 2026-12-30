@@ -59,6 +59,8 @@ namespace Meadow.Benchmark
             }
             if (readResults == pair.Finished) return;
             readResults = pair.Finished;
+            if (pair.FlyTime >= 0) MarkLanding(pair.Flyer, pair.StartTime + pair.FlyTime - Time.fixedDeltaTime);
+            if (pair.DropTime >= 0) MarkLanding(pair.Twin, pair.StartTime + pair.DropTime - Time.fixedDeltaTime);
             float diff = pair.FlyTime - pair.DropTime;
             bool haveBoth = pair.FlyTime >= 0 && pair.DropTime >= 0;
             if (levelAttempt)

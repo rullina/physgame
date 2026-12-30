@@ -21,7 +21,9 @@ namespace Meadow.Benchmark
         double start, last;
         ExplorerRagdoll hero;
         Camera view;
-        bool finished, paced;
+        bool finished, paced, replayInterval;
+        double playbackSeconds;
+        int playbackFrames;
         int previousFrameRate;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -74,6 +76,7 @@ namespace Meadow.Benchmark
             firstFrame = Time.frameCount;
             start = last = Time.realtimeSinceStartupAsDouble;
             BeginInput();
+            if (module < 6 && hero.Grip && hero.Grip.Replay) hero.Grip.Replay.enabled = false;
             SaveProgress();
         }
 
@@ -89,9 +92,19 @@ namespace Meadow.Benchmark
             float dt = (float)(now - last);
             last = now;
             // A blocked Editor must never turn a short test into a counted round.
-            elapsed += Mathf.Min(.1f, dt);
+            // A replay adds wall time. It must never eat any of the 312 s of live controls.
+            if (replayInterval)
+            {
+                playbackSeconds += dt;
+                playbackFrames++;
+            }
+            else
+            {
+                elapsed += Mathf.Min(.1f, dt);
+                if (elapsed >= 10 && elapsed < length - 2) costs.Add(1000 * dt);
+            }
+            replayInterval = Watching;
             if (!Application.isFocused) lostFocus++;
-            if (elapsed >= 10 && elapsed < length - 2) costs.Add(1000 * dt);
             Observe(dt);
             if (elapsed > nextReport) SaveProgress();
             if (!Application.isEditor && screenshot == 0 && elapsed > 3) Capture("early");
@@ -145,6 +158,7 @@ namespace Meadow.Benchmark
         {
             if (paced) Application.targetFrameRate = previousFrameRate;
             Application.logMessageReceived -= OnLog;
+            if (module < 6 && hero && hero.Grip && hero.Grip.Replay) hero.Grip.Replay.enabled = true;
             EndInput();
         }
     }

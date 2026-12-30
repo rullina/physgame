@@ -41,6 +41,9 @@ namespace Meadow.Movement
         internal Vector3 HandForce { get; private set; }
         internal MeadowSound Sound;
         internal MeadowPair Pair;
+        internal MeadowReplay Replay;
+        internal bool InReplay => Replay && Replay.Playing;
+        internal bool PadPrompt => padPrompt;
         ExplorerRagdoll hero;
         OrbitCamera orbit;
         Collider pasture;
@@ -77,6 +80,7 @@ namespace Meadow.Movement
             if (Active) Drop();
             RestoreContacts();
             ShoulderTime = FollowThrough = 0;
+            if (Replay) Replay.ResetClip();
             if (Pair) Pair.ResetPair();
             foreach (var prop in Props) prop.ReturnHome();
             Physics.SyncTransforms();
@@ -112,7 +116,7 @@ namespace Meadow.Movement
 
         void Update()
         {
-            if (!hero || KickOnly) return;
+            if (!hero || KickOnly || InReplay) return;
             var keys = orbit.Keys;
             var mouse = orbit.Pointer;
             var pad = orbit.Pad;
@@ -350,7 +354,7 @@ namespace Meadow.Movement
 
         void OnGUI()
         {
-            if (HideHint) return;
+            if (HideHint || InReplay) return;
             if (State == Phase.Carrying && aimFade > .01f && Event.current.type == EventType.Repaint)
             {
                 // A bearing, never a predicted landing. It follows aim even if the camera deflects.

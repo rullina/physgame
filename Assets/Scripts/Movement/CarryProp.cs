@@ -11,6 +11,7 @@ namespace Meadow.Movement
         public Collider Shape { get; private set; }
         public float Radius { get; private set; }
         public PropKind Kind { get; private set; }
+        internal int Collisions { get; private set; }
         public int GroundContacts { get; private set; }
         public float GroundTime { get; private set; }
         public float GroundSpeed { get; private set; }
@@ -94,6 +95,7 @@ namespace Meadow.Movement
         void OnCollisionEnter(Collision collision)
         {
             if (Held || collision.contactCount == 0) return;
+            Collisions++;
             ContactSound(collision);
             if (collision.rigidbody) return;
             for (int i = 0; i < collision.contactCount; ++i)

@@ -5,8 +5,8 @@ namespace Meadow.Movement
     // Full-screen OnGUI coordinates, in pixels. Only Repaint touches the atlas.
     internal static class Ink
     {
-        enum Tile { Arrow, V, A, Weight, Normal, Friction, Force, Buoyancy }
-        const int W = 64, H = 48, Samples = 2, Rows = 8;
+        enum Tile { Arrow, V, A, Weight, Normal, Friction, Force, Buoyancy, Vx, Vy }
+        const int W = 64, H = 48, Samples = 2, Rows = 10;
         static Texture2D atlas;
 
         internal static void Release()
@@ -51,6 +51,7 @@ namespace Meadow.Movement
 
             Tile glyph = label switch
             {
+                "vx" => Tile.Vx, "vy" => Tile.Vy,
                 "v" => Tile.V, "a" => Tile.A, "mg" => Tile.Weight, "N" => Tile.Normal,
                 "Fтр" => Tile.Friction, "F" => Tile.Force, "FА" or "FA" => Tile.Buoyancy,
                 _ => Tile.Arrow
@@ -166,12 +167,22 @@ namespace Meadow.Movement
                 Stroke(.95f, -10,-13, 11,-13);
                 Stroke(.95f, 6,-17, 11,-13, 6,-9);
             }
-            tile = Tile.V;
-            Over();
-            Stroke(1, -12,-2, -9,-5, -6,-5, -5,-2);
-            Stroke(2.2f, -6,-3, -3,15);
-            Stroke(1.2f, -3,16, 4,8, 9,1, 10,-3);
-            Stroke(2.2f, 10,-4, 9,-2);
+            void Velocity(Tile glyph)
+            {
+                tile = glyph;
+                Over();
+                Stroke(1, -12,-2, -9,-5, -6,-5, -5,-2);
+                Stroke(2.2f, -6,-3, -3,15);
+                Stroke(1.2f, -3,16, 4,8, 9,1, 10,-3);
+                Stroke(2.2f, 10,-4, 9,-2);
+            }
+            Velocity(Tile.V);
+            Velocity(Tile.Vx);
+            Stroke(1.1f, 8,8, 15,17);
+            Stroke(1.1f, 17,8, 7,17);
+            Velocity(Tile.Vy);
+            Stroke(1.2f, 8,7, 11,15);
+            Stroke(1.1f, 17,7, 10,17, 7,19, 5,18);
             tile = Tile.A;
             Over();
             Stroke(1.1f, 5,-1, 3,-5, -1,-5, -6,-2, -9,3, -10,10, -9,14, -6,16, -2,15, 3,9);
