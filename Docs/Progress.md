@@ -2,6 +2,53 @@
 
 This branch starts at PR 32 (`34372c0`). Open `Assets/Scenes/Meadow.unity` in Unity 6000.7.0f1. All play and builds here use a windowed editor. The project’s static-camera benchmark does not measure this slice.
 
+## Valley30
+
+Use Unity 6000.7.0f1. Open Meadow with the editor visible. Build Meadow, FirstKick and RopePass in that order for Windows x64. This is a review of the playable prototype. The owner asked for short desktop checks. The long M05 runs below cover the earlier game only.
+
+### How to play
+
+G kicks the ball. In the opening its path spreads colour. F2 enters the direct Meadow. Pick up the ball with E. Keep the original aim, hold the left mouse button until charged, then release. The nearby flower drops its ball when the paired setup is aligned. Raising the aim gives a different result. V opens and closes live inspection. C changes the diagram while inspecting. The first matched throw can trigger one automatic screening. T or D-pad down starts or skips a quarter-speed replay. R resets both the scene state and the recording. F3 loads the separate driving trial. WASD drives, Space brakes and R resets the truck.
+
+### Short checks
+
+Use a new output directory each time. In Play Mode call `Meadow.Benchmark.ValleySmoke.Launch(path)`, `.Throws(path)` or `.Edges(path)`. In the Player use `-valleySmoke <path>`, `-valleyThrows <path>` or `-valleyEdges <path>`. Append `-valleyFilm` to record game frames and stereo audio within that directory. The frame recorder reads Direct3D textures bottom-up. Use the slot numbers as a 30 Hz timeline. A missing slot is a skipped capture, not an extra simulation tick. A short uncapped comparison uses `-meadowCheck <path> 6 3 26` separately.
+
+| Area | Pass condition |
+| --- | --- |
+| First flight | Both marks within one 0.020 s step. Both centres within 3.5 cm in height before impact. Horizontal velocity changes less than 0.01 m/s. Vertical velocity falls below −2.6 m/s and rebounds above 0.4 m/s. |
+| Restore | Watch from the rendered camera after LateUpdate. The explorer and both balls stay framed. No changed live position or velocity, no leaked pause after finish, skip, reset or disable. Keep V and C when returning from T. |
+| Objects | Reach, hold, throw and record all five real props. A lofted throw misses. Only start its replay on request. Refit a 4:3 camera aspect and restore the original framing. |
+| Contact | For each slide direction, friction opposes slip for at least five of six free steps. Horizontal impulse agrees with momentum within 0.2 N·s. Residual friction <1 N at rest. Keep the head clear of the slope and restore perspective and aim beside the spruce. |
+| Bridge | On straight approaches 1.20 m either side of centre, keep four wheel contacts past z = 25 m. Sag 4–14 cm. The loaded edge falls 1–5 cm below the opposite edge. Trigger 4–29 board sounds. After R both measurements return within 5 mm of zero. |
+
+### Review notes
+
+- The first cold start saw an incomplete partial test class. Fixed the missing declaration and restarted with a clean compile. Import warnings are separate from post-Play console counts.
+- V30a showed the trunk obstruction, exposed root segments and stationary forces. A local spruce cut keeps the physical collider. Sampled ground height darkens the underground area.
+- V30b missed the opening input while focus changed. The replay probe ran before the first rendered pose, reporting a false 10.6 m/s horizontal error. Scoped input routing and sampling after the camera's LateUpdate fixed both checks.
+- V30c verified a complete paired replay. V30d exercised the five objects. V30e checked both friction signs and settled contact. Tiny arrows on the stone prompted a common scale chosen per throw. The grip hints now use the same Russian UI as the other controls.
+- V30f ran the opening, jump, trip, recovery, paired experiment, replay and truck in 29.93 s. V30g included a lofted miss, camera aspect change, gamepad replay and disable in 15.93 s. V30h checked the opposite edge loads and counted ten timber hits per crossing in 18.19 s. Each recorded zero console errors and warnings after Play.
+- Reviewing the 30 Hz Windows film revealed an intermediate frame with the head behind a hillside despite valid viewport coordinates. The camera now starts its arc around the chest and rises on the way to the shared pivot. The test probes actual screen rays to the head and saves intermediate frames in both directions. The truck camera also leaves physical input out of scripted drives. Normal play keeps mouse and controller orbit.
+
+### December 30 results
+
+The final Win64 build **Valley30B** used game revision `5b33887` in Unity 6000.7.0f1. The build reported 164,355,353 bytes, 45.01 seconds, zero errors and zero warnings. The last windowed Direct3D 11 editor check lasted 18.38 seconds and ended with zero console errors and warnings. The editor closed. Its shutdown log still reports JobTempAlloc allocations. As in the previous trial, Direct3D 12 on Windows reported an info queue query failure. The game runs showed no exceptions or shader errors.
+
+| Win64 route | Observed result at 1600 × 900 on an RTX 3060 |
+| --- | --- |
+| V30BWin | 29.53 s. First kick, full colour, sprint, jump, trip and recovery. Resting support 58.86 N, airborne 0 N. Hand force 58.79 N upward. Both balls landed at 0.400 s. The centred crossing averaged 59.9 FPS over 295 frames with the capture limit set to 60. |
+| Automatic replay | 29 physics samples, first impact at step 20. Quarter speed. 145 displayed frames, zero framing or freeze faults. The maximum measured change in horizontal velocity and height gap both rounded to 0.0000 in SI units before impact. Vertical velocity changed from −3.73 to +2.87 m/s across the bounce. Manual skip kept the force view. R restored live play and cleared the recording. |
+| V30BProps | 16.07 s. Five real pickups, five recorded throws and five manual skips with zero restoration errors. The elevated throw landed in 0.680 s against 0.400 s for the drop. No automatic replay of that miss. T and D-pad down both worked. The test changed the camera aspect to 4:3 and back to 16:9, then disabled replay during playback. |
+| V30BEdges | 18.32 s. 29 entry frames and 30 return frames near the spruce. No clipping, head occlusion by the slope or aim drift in the tested interval. The crate slowed both ways with −70.75 and +72.71 N of friction. At rest it read 0 N of friction and 117.72 N of support. |
+| Loaded span | At ±1.20 m offset, four wheels stayed grounded for 100 fixed samples per traversal from z = −2 m to the far bank. Peak sag 12.10 cm, peak edge difference ±2.81 cm, ten timber cues per pass. Sag and roll returned to zero at the reported precision 0.62 s after R. |
+
+[Windows captures in reading order](Progress/Valley30.jpg) show the opening, movement, forces, paired replay, miss, heavy throw, both friction directions and three approaches. All three recorded Players exited 0. A local 60-second edit uses only the game's own frames and audio. It joins short automated routes. Holding the previous frame fills occasional readback gaps during scene changes. These clips include setups that reposition the props and the truck.
+
+**Uncapped sample.** V30BRate ran separately without video capture at 1920 × 1080, Direct3D 12, vsync off, Core i5-13500, RTX 3060. The Player exited 0 with zero errors or unfocused frames in 26.002 s of live controls. Excluding warmup, the end of the route and playback, 3,144 frames in 14.028 s averaged **224.13 FPS**. Median 3.277 ms, p95 9.718 ms, p99 24.590 ms. Ten frames exceeded 50 ms, with a 123.086 ms maximum. Two manual playbacks of the plank and barrel averaged **232.34 FPS** over 872 frames in 3.753 s. The harness found no pause faults, cropped replay subjects, changed live bodies or missed first-contact sounds in those two trials. The live item visibility probe counted 1,000 of 1,075 samples in view. Keep this as a short sample on a shared machine. Recheck the hitches and the 75 missed live samples.
+
+**Limits.** Small near-zero components can disappear or land on the body. The plank can be nearly edge-on. The spruce test checks one position. The road test keeps the steering straight. The damped deck moves according to wheel load while the upper cables remain anchored. No long regression, fluid simulation, owner acceptance or learning outcome is claimed.
+
 ## Valley prototype
 
 The December 29 trial uses Unity 6000.7.0f1 with a windowed editor. The owner asked for short desktop checks only. M05 remains the comparison build. The older long rounds below do not cover these trials.
@@ -349,7 +396,7 @@ A separate M04 recording captured 540/540 frames at 1600×900 and 30 fps with 48
 
 ## 6. Last throw
 
-Planned checks only. Replay is absent from M05.
+These were the original targets. Replay is absent from M05. See [Valley30](#valley30) for the short checks on the integrated version.
 
 1. Record real position, orientation and linear velocity every 0.020 s through release, first impact and a short rebound. Include the dropped partner whenever the flower released it. Test the ball, crate, board, barrel and stone. A new throw replaces the previous recording.
 2. Play the first success once automatically. Also replay the last throw on demand, including a miss. Use quarter speed. Skip, finish or disable without changing the saved velocities, moving any live body or losing the controls. Require a complete play and an early exit in each full round.

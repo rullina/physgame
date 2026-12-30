@@ -1,5 +1,17 @@
 # Continue from Meadow
 
+## December 30, 2026 · Valley30
+
+Start with [Valley30](Progress.md#valley30) on `toy-slice`. The local replay draft from December 27 is integrated and adapted to the live study. Do not copy it over the current sources. F1 starts the opening. F2 goes to Meadow. E picks up the ball. Hold the left mouse button for a full charge and release without moving the aim. The first paired success can trigger a short replay. T starts or skips it. V and C remain live controls. F3 loads the crossing. The three scenes remain separate. Keep the owner's short test limit and leave the review PR open.
+
+Next, prioritize these checks in order.
+
+1. Isolate the ten frame spikes above 50 ms and the 75 missed live item samples on the short uncapped route. Make the short vertical component easier to read against a rotating prop. The plank can be nearly edge-on. Check the geometric scale, the zero crossing at the apex and the two small labels at 1280 × 720.
+2. Test a real steering correction and a reverse approach near the end post. The two current offset cases start straight at ±1.20 m. Listen for repeated hits and check the truck camera near a tower.
+3. Compare the handoff from live view to replay with a player who has not seen the controls. Can they predict a horizontal throw after trying a lofted one? Preserve the absence of an answer prompt. Record owner feedback separately from automated results.
+
+The Windows build used game revision `5b33887` with 29 Player screenshots. The earlier notes are historical. The long rounds, continuous journey and co-op remain outside this short pass. Do not infer human acceptance from a successful build.
+
 ## December 29, 2026 · Desktop prototype review
 
 Start with [the current trial](Progress.md#valley-prototype). Build the three enabled scenes with Meadow first. F1 enters the opening, F2 is direct Meadow, and F3 goes to the truck. V changes the view, C changes the diagram while studying, and G kicks. Keep the owner’s short local test limit. Compare against M05 before calling anything accepted. Preserve the local replay draft and the scope of #33.

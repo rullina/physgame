@@ -4,6 +4,12 @@ Read this before interviewing the owner. [Interview coverage](Recovery.md) maps 
 
 **Settled** means use the current decision until the owner agrees to change it. [Propose a revision](../AGENTS.md#revisit-decisions-when-a-better-option-emerges) when a better approach emerges. A local exception applies only where agreed. **Preferred** means preserve the direction while specific designs await approval. **Open** means no choice yet. **Retired** means keep the lesson and do not revive the proposal without a new request. An approved experiment can still fail. A merge, a reference or an option number alone never proves acceptance.
 
+## December 30, 2026 · Review build
+
+**Implementation trial.** Keep V for live inspection. Use T or D-pad down for the recorded throw so students can attempt a throw in side view and then revisit the same release. The first matching pair can play once per Meadow visit if the explorer is stationary. Moving, falling or reaching cancels the pending automatic cut. Manual replay also covers a miss. The recording never shows a trajectory in advance. This control layout is provisional.
+
+**Crossing.** Let the load on each side affect the deck and the lower ropes. Keep the towers and upper cables anchored. Let tyre contact trigger timber sounds. These are bounded responses for the driving trial. They do not model cable tension. Owner review remains open.
+
 ## December 29, 2026 · Meadow trials
 
 **Owner-directed prototype.** The owner revisited [the two selected studies](References.md) and requested a quieter side view, an opening kick and a driving trial. For this comparison the world in analysis mode is fully monochrome. Only the diagram uses colour. Motion and external forces are separate. The earlier recorded-motion design remains open. This live projection tests legibility first. The optional crossing uses a new road and the project's own truck. It tests whether driver actions are visible through wheel contact and deck motion.
