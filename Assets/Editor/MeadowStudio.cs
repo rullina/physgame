@@ -396,7 +396,10 @@ public sealed class MeadowStudio {
    MainView(cam);
    const string scenePath="Assets/Scenes/Meadow.unity";
    if(!EditorSceneManager.SaveScene(scene,scenePath))throw new System.Exception("Could not save meadow");
-   EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(scenePath,true)};
+   EditorBuildSettings.scenes=new[]{
+      new EditorBuildSettingsScene(scenePath,true),
+      new EditorBuildSettingsScene("Assets/Scenes/FirstKick.unity",true),
+      new EditorBuildSettingsScene("Assets/Scenes/RopePass.unity",true)};
    AssetDatabase.SaveAssets();
    scene=EditorSceneManager.OpenScene(scenePath,OpenSceneMode.Single);
    cam=GameObject.FindWithTag("MainCamera").GetComponent<Camera>();

@@ -35,8 +35,15 @@ namespace Meadow.Movement
         public float LastCharge { get; private set; }
         public CarryProp LastThrown { get; private set; }
 
+        internal bool KickOnly { get; set; }
+        internal bool HideHint { get; set; }
+        internal bool CanKick(CarryProp ball) => !Active && ball && ball != separating && !Pair.InFlight;
+        internal Vector3 HandForce { get; private set; }
         internal MeadowSound Sound;
         internal MeadowPair Pair;
+        internal MeadowReplay Replay;
+        internal bool InReplay => Replay && Replay.Playing;
+        internal bool PadPrompt => padPrompt;
         ExplorerRagdoll hero;
         OrbitCamera orbit;
         Collider pasture;
@@ -48,7 +55,6 @@ namespace Meadow.Movement
         Vector3 lastPace;
         public float LastTouch { get; private set; }
         internal bool ContactsIgnored(CarryProp prop) => hero.AllContactsIgnored(prop.Shape);
-        GUIStyle prompt;
         int learned;
         Vector3 Right => Vector3.Cross(Vector3.up, Heading).normalized;
 
@@ -73,6 +79,7 @@ namespace Meadow.Movement
             if (Active) Drop();
             RestoreContacts();
             ShoulderTime = FollowThrough = 0;
+            if (Replay) Replay.ResetClip();
             if (Pair) Pair.ResetPair();
             foreach (var prop in Props) prop.ReturnHome();
             Physics.SyncTransforms();
@@ -85,7 +92,7 @@ namespace Meadow.Movement
             float score = 1.40f;
             foreach (var prop in Props)
             {
-                if (!prop || prop.Held || prop == separating) continue;
+                if (!prop || !prop.isActiveAndEnabled || prop.Held || prop == separating) continue;
                 var near = prop.Shape.ClosestPoint(origin);
                 var delta = near - origin;
                 if (delta.magnitude >= score || Mathf.Abs(delta.y) > .88f) continue;
@@ -108,7 +115,7 @@ namespace Meadow.Movement
 
         void Update()
         {
-            if (!hero) return;
+            if (!hero || KickOnly || InReplay) return;
             var keys = orbit.Keys;
             var mouse = orbit.Pointer;
             var pad = orbit.Pad;
@@ -161,6 +168,7 @@ namespace Meadow.Movement
 
         void FixedUpdate()
         {
+            HandForce = Vector3.zero;
             if (!hero) return;
             FollowThrough = Mathf.MoveTowards(FollowThrough, 0, Time.fixedDeltaTime * 3.7f);
             ShoulderTime = Mathf.MoveTowards(ShoulderTime, 0, Time.fixedDeltaTime);
@@ -231,7 +239,8 @@ namespace Meadow.Movement
             var push = Vector3.ProjectOnPlane((hero.Velocity - lastPace) / dt, Vector3.up);
             acceleration += Vector3.ClampMagnitude(push, 20) * (.82f * Pace * lift);
             lastPace = hero.Velocity;
-            rb.AddForce(Vector3.ClampMagnitude(acceleration * rb.mass, 1400), ForceMode.Force);
+            HandForce = Vector3.ClampMagnitude(acceleration * rb.mass, 1400);
+            rb.AddForce(HandForce, ForceMode.Force);
             if (Item.Kind == PropKind.Ball)
                 rb.AddTorque(Vector3.ClampMagnitude(-rb.angularVelocity * 10, 45), ForceMode.Acceleration);
             else Item.Steady(holdYaw);
@@ -344,6 +353,7 @@ namespace Meadow.Movement
 
         void OnGUI()
         {
+            if (HideHint || InReplay) return;
             if (State == Phase.Carrying && aimFade > .01f && Event.current.type == EventType.Repaint)
             {
                 // A bearing, never a predicted landing. It follows aim even if the camera deflects.
@@ -364,21 +374,12 @@ namespace Meadow.Movement
             }
             if (!hero || (learned >= 3 && !resumeClick) || State == Phase.Reaching ||
                 (State == Phase.Free && (!candidate || hero.Limp || hero.Rising))) return;
-            prompt ??= new GUIStyle(GUI.skin.label)
-            {
-                font = Resources.Load<Font>("Fonts/Barlow-Medium"), alignment = TextAnchor.LowerCenter
-            };
-            prompt.fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * .026f), 16, 46);
-            string text = resumeClick && !padPrompt ? "Click to resume aiming" : Charging ?
-                (Charge < .99f ? "Release to throw" : "Release for a full throw") :
-                State == Phase.Free ? (padPrompt ? "X   Pick up" : "E   Pick up") :
-                padPrompt ? "Hold RB, release to throw     ·     X to drop" : "Hold left mouse, release to throw     ·     E to drop";
-            var area = new Rect(0, Screen.height * .855f, Screen.width, Screen.height * .07f);
-            prompt.normal.textColor = new Color(.05f,.06f,.08f,1);
-            GUI.Label(new Rect(area.x - 1, area.y + 1, area.width, area.height), text, prompt);
-            GUI.Label(new Rect(area.x + 1, area.y + 2, area.width, area.height), text, prompt);
-            prompt.normal.textColor = new Color(.98f,.97f,.91f);
-            GUI.Label(area,text,prompt);
+            string text = resumeClick && !padPrompt ? "Щёлкните, чтобы вернуться в игру" : Charging ?
+                (Charge < .99f ? "Отпустите, чтобы бросить" : "Отпустите для сильного броска") :
+                State == Phase.Free ? (padPrompt ? "X   Поднять" : "E   Поднять") :
+                padPrompt ? "Удерживайте RB и отпустите для броска          X   Положить" :
+                "Зажмите левую кнопку мыши и отпустите для броска          E   Положить";
+            ValleyKeys.Caption(text, 1);
         }
     }
 }

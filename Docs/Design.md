@@ -6,6 +6,18 @@
 
 **Current design task.** Follow the [gated plan](Plan.md): build the grab-and-throw toy while the story is discussed. Carry forward the vision and student learning goals. Start with kinematics and basic projectile motion. [PR #16](https://github.com/rullina/physgame/pull/16) removed the three retired level experiments.
 
+## December 29 desktop prototype
+
+The owner requested a playable trial of the [opening and vector studies](References.md). Open in a monochrome sketch of the valley. Let an intentional kick reveal the landscape from the ball outward. Press V to watch the same motion side-on against a subdued grayscale background. Use C to change between motion and forces. Return to the ordinary camera without changing the aim or restarting physics.
+
+Keep the diagram about **one body**. Start with gravity. Show a normal reaction and friction only where measured. Show the explorer’s applied force when pushing or holding. Reserve buoyancy for a simulated fluid. Keep the small set of forces grounded in [ФИПИ mechanics](https://doc.fipi.ru/navigator-podgotovki/navigator-ege/2026/fi-1-mehanika.pdf#page=3).
+
+Try a separate mountain road with the existing truck and a timber bridge carried by ropes. Preserve the original Meadow for direct comparison. Judge the opening, view and crossing separately before considering a continuous route.
+
+### Last throw
+
+The December 30 trial separates inspection from replay. V leaves the simulation running and keeps the existing aim. T or D-pad down replays the last throw at quarter speed. The camera fits the recorded motion to a single side plane. Amber shows the horizontal component and mint shows the vertical component. Small marks show equal time intervals. The dropped ball gets its own trail. A dashed line connects the centres only while they are level in flight. Leave the screen clear of equations and answers. See the [short checks](Progress.md#valley30).
+
 ## What the player comes back for
 
 A student should want to call a friend over twice. First, show the ridiculous thing that just happened. Then, change one thing and explain why the next attempt will go differently. Give the explorer a reason to travel, an obstacle worth touching and room to improvise. Let physical consequences carry the joke, danger and discovery.

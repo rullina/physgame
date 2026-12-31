@@ -25,6 +25,7 @@ Shader "Meadow/WorldKit"
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
    TEXTURE2D(_Detail); SAMPLER(sampler_Detail);
+   #include "Assets/ValleyInk.hlsl"
    CBUFFER_START(UnityPerMaterial)
     float _Bump;
    CBUFFER_END
@@ -69,7 +70,7 @@ Shader "Meadow/WorldKit"
     float3 haze=float3(.62,.815,1);
     float mist=1-exp(-max(0,d-8)*.0067);
     col=lerp(col,lerp(float3(.302,.536,.9),haze,saturate((d-70)*.006)),mist);
-    return half4(col,1);
+    return half4(ValleyInk(col,i.w,n,0,1),1);
    }
    ENDHLSL
   }

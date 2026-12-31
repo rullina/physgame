@@ -110,11 +110,23 @@ namespace Meadow.Benchmark
         {
             if (!scripting || finished || InputState.currentUpdateType != InputUpdateType.Dynamic) return;
             sample = default;
+            if (Watching)
+            {
+                if (trySkip && Film.Clock >= .37f && !skipIssued)
+                {
+                    Press(GamepadButton.DpadDown, true);
+                    skipIssued = true;
+                }
+                InputSystem.QueueStateEvent(pad, sample);
+                inputSamples++;
+                return;
+            }
             cycle = (int)(elapsed / 24);
             segment = elapsed - 24 * cycle;
             movementBlock = module > 0;
             SelectRoute();
             if (movementBlock) MoveRoute(segment);
+            if (module >= 6) ReplayControls();
             InputSystem.QueueStateEvent(pad, sample);
             inputSamples++;
         }
@@ -243,6 +255,11 @@ namespace Meadow.Benchmark
         partial void Observe(float dt)
         {
             if (!scripting) return;
+            if (module >= 6)
+            {
+                WatchFilm(dt);
+                if (Watching) return;
+            }
             bool reset = pad.selectButton.isPressed;
             if (reset && !previousReset) resets++;
             previousReset = reset;
@@ -380,6 +397,7 @@ namespace Meadow.Benchmark
             results.Add($"Physics {physicalSteps} steps, uncommanded inversions {freeFlips}, longest physical inversion {F(worstFixedInversion)} s");
             results.Add($"Closest camera {F(closestEye)} m, largest turn under 50 ms {F(worstSwing)} deg at {F(worstLookAt)} s, physics gap {F(worstStepGap)} m on {loosest}");
             ActionResults();
+            ReplayResults();
         }
     }
 }

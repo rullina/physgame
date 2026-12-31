@@ -28,15 +28,29 @@ namespace Meadow.Movement
         OrbitCamera orbit;
         MeadowGrip grip;
         Collider terrain;
+        ValleyPlay valley;
         int spot;
         float previousStepLimit;
 
 #if !MEADOW_BENCH // The frame-time capture measures the static scene with its own camera.
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Boot()
         {
-            if (SceneManager.GetActiveScene().name == SceneName)
-                new GameObject("Meadow play").AddComponent<MeadowMovementTest>();
+            SceneManager.sceneLoaded -= Play;
+            SceneManager.sceneLoaded += Play;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Enter() => Play(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+
+        static void Play(Scene scene, LoadSceneMode load)
+        {
+            if (scene.name != SceneName) return;
+            if (load == LoadSceneMode.Additive && !SceneManager.GetSceneByName("FirstKick").isLoaded) return;
+            foreach (var controller in FindObjectsByType<MeadowMovementTest>())
+                if (controller.gameObject.scene == scene) return;
+            SceneManager.SetActiveScene(scene);
+            new GameObject("Meadow play").AddComponent<MeadowMovementTest>();
         }
 #endif
 
@@ -82,6 +96,9 @@ namespace Meadow.Movement
             grip.Initialise(explorer, orbit, terrain);
             gameObject.AddComponent<MeadowSound>().Begin(explorer, view, grip);
             gameObject.AddComponent<MeadowPair>().Begin(grip, explorer, orbit, terrain);
+            valley = gameObject.AddComponent<ValleyPlay>();
+            valley.Begin(explorer, orbit, grip, terrain);
+            gameObject.AddComponent<MeadowReplay>().Begin(grip, explorer, orbit);
             Go(0);
         }
 
@@ -222,12 +239,19 @@ namespace Meadow.Movement
             spot = index;
             explorer.Teleport(Ground(Spots[spot]), Spots[spot].Facing);
             orbit.Snap(Spots[spot].CameraYaw, Spots[spot].CameraPitch);
+            valley?.ResetView(index);
         }
 
         void Update()
         {
             var keys = orbit.Keys;
             var pad = orbit.Pad;
+            if (grip && grip.InReplay)
+            {
+                if (keys != null && keys.rKey.wasPressedThisFrame || pad != null && pad.selectButton.wasPressedThisFrame)
+                    Go(spot);
+                return;
+            }
             var move = Vector2.zero;
             bool sprint = false, jump = false, flop = false, swap = false, reset = false;
             if (keys != null)
@@ -247,7 +271,7 @@ namespace Meadow.Movement
                 if (keys.digit3Key.wasPressedThisFrame) Go(2);
                 if (keys.fKey.wasPressedThisFrame) orbit.AutoFollow = !orbit.AutoFollow;
                 if (keys.lKey.wasPressedThisFrame) explorer.Lean = !explorer.Lean;
-                if (keys.cKey.wasPressedThisFrame) explorer.NextExplorer();
+                if (keys.cKey.wasPressedThisFrame && !valley.Inspecting) explorer.NextExplorer();
                 if (keys.xKey.wasPressedThisFrame) explorer.NextOutfit();
             }
             if (pad != null)

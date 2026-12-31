@@ -94,6 +94,12 @@ namespace Meadow.Movement
             ResetPair();
         }
 
+        internal void HideSpray(bool hide)
+        {
+            if (near) near.HideSpray(hide);
+            if (far) far.HideSpray(hide);
+        }
+
         internal void ResetPair()
         {
             if (!Twin) return;

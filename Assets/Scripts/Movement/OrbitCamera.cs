@@ -11,6 +11,8 @@ namespace Meadow.Movement
 
         internal float AimPitch => pitch;
         public float Yaw { get; private set; }
+        internal float FirstLook { get; set; }
+        internal bool HoldHeading { get; set; }
         public bool Meadow { get; set; }
         public bool AutoFollow { get; set; } = true;
         /// <summary>Something to keep in frame with the explorer while it is nearby.</summary>
@@ -20,15 +22,15 @@ namespace Meadow.Movement
         // A scripted run can reserve one pad without taking mouse or keyboard ownership from
         // another window. With no reservation, preserve normal device switching.
         internal Gamepad AssignedPad { get; set; }
-        internal Gamepad Pad => AssignedPad ?? Gamepad.current;
-        internal Keyboard Keys => AssignedPad == null ? Keyboard.current : null;
-        internal Mouse Pointer => AssignedPad == null ? Mouse.current : null;
+        internal Gamepad Pad => AssignedPad ?? (ValleyKeys.TestDevice == null ? Gamepad.current : null);
+        internal Keyboard Keys => AssignedPad == null ? ValleyKeys.Keys : null;
+        internal Mouse Pointer => AssignedPad == null && ValleyKeys.TestDevice == null ? Mouse.current : null;
         internal Renderer Foliage { get; set; }
         MaterialPropertyBlock foliageProperties;
         ExplorerRagdoll target;
         HashSet<Collider> blockers;
         readonly RaycastHit[] hits = new RaycastHit[16];
-        float lift, shoulder, carrying, lowReach, weight, pairView;
+        float lift, shoulder, carrying, plankView, weight, pairView;
         float pitch = 10, distance = 4.6f, shown = 4.6f, sinceManual, focusY;
 
         public void Follow(ExplorerRagdoll explorer, HashSet<Collider> solid)
@@ -43,12 +45,17 @@ namespace Meadow.Movement
             pitch = startPitch;
             sinceManual = 0;
             focusY = target.Feet.y;
-            lift = shoulder = carrying = lowReach = weight = pairView = 0;
+            lift = shoulder = carrying = plankView = weight = pairView = 0;
             shown = distance;
         }
 
         void Update()
         {
+            if (target && target.Grip && target.Grip.InReplay)
+            {
+                if (Keys != null && Keys.escapeKey.wasPressedThisFrame) Lock(false);
+                return;
+            }
             var mouse = Pointer;
             var keyboard = Keys;
             var look = Vector2.zero;
@@ -66,7 +73,7 @@ namespace Meadow.Movement
                 float dt = Meadow ? Mathf.Min(.1f, Time.unscaledDeltaTime) : Time.unscaledDeltaTime;
                 look += pad.rightStick.ReadValue() * (StickDegreesPerSecond * dt);
             }
-            if (look.sqrMagnitude > 0)
+            if (!HoldHeading && look.sqrMagnitude > 0)
             {
                 Yaw += look.x;
                 pitch = Mathf.Clamp(pitch - look.y, Meadow ? -6 : -20, Meadow ? 52 : 65);
@@ -83,10 +90,10 @@ namespace Meadow.Movement
 
         void LateUpdate()
         {
-            if (!target) return;
+            if (!target || (target.Grip && target.Grip.InReplay)) return;
             var velocity = target.Velocity;
             velocity.y = 0;
-            if (AutoFollow && sinceManual > FollowDelay && velocity.magnitude > 1.5f &&
+            if (AutoFollow && !HoldHeading && sinceManual > FollowDelay && velocity.magnitude > 1.5f &&
                 (!Meadow || target.Wish.sqrMagnitude < .04f))
             {
                 float travel = Mathf.Atan2(velocity.x, velocity.z) * Mathf.Rad2Deg;
@@ -140,13 +147,17 @@ namespace Meadow.Movement
             // Show the hands and the first bounce beside the backpack. Aim stays in world space.
             var grip = target.Grip;
             bool framing = grip && (grip.Active || grip.ShoulderTime > 0);
-            carrying = Mathf.MoveTowards(carrying, framing ? 1 : 0, dt * (framing ? 2.25f : 1.55f));
+            // Short reaches can finish before the camera has cleared the backpack.
+            bool barrel = grip && grip.Active && grip.Item.Kind == PropKind.Barrel;
+            bool plank = grip && grip.Active && grip.Item.Kind == PropKind.Plank;
+            float enter = barrel ? 4.25f : 2.65f;
+            carrying = Mathf.MoveTowards(carrying, framing ? 1 : 0, dt * (framing ? enter : 1.55f));
             float bias = Mathf.SmoothStep(0, 1, carrying);
             // Keep broad loads clear of the coat while leaving the ball's aim untouched.
             float load = grip && grip.Active ? grip.Item.Kind switch
             {
                 PropKind.Crate => .25f,
-                PropKind.Barrel => .42f,
+                PropKind.Barrel => .72f,
                 PropKind.Stone => 1.55f,
                 _ => 0
             } : 0;
@@ -155,16 +166,24 @@ namespace Meadow.Movement
             float sideView = grip && grip.Pair && grip.Pair.Framing ? 1 : 0;
             pairView = Mathf.MoveTowards(pairView, sideView, dt * (sideView > pairView ? 1.38f : 1.15f));
             float pair = Mathf.SmoothStep(0, 1, pairView);
-            float boomYaw = Yaw - (27 + 12 * weight) * bias - pair * 61;
-            bool lookDown = grip && grip.Active && grip.Item.Kind == PropKind.Plank && grip.State == MeadowGrip.Phase.Reaching;
-            lowReach = Mathf.MoveTowards(lowReach, lookDown ? 1 : 0, dt * 3.5f);
-            float boomPitch = Mathf.Lerp(pitch, Mathf.Min(pitch + 9 + 12 * lowReach + 6 * weight + 5 * pair, 55), bias);
-            var offset = Quaternion.Euler(0, boomYaw, 0) * Vector3.right * ((1.10f + .34f * pair) * bias * Mathf.Min(1, shown / 3.6f));
-            if (bias > 0) focus += offset.normalized * Clearance(focus, offset.normalized, offset.magnitude);
+            // Stay to the side until the plank has cleared both knees. This changes only the boom.
+            bool lookDown = plank && (grip.State == MeadowGrip.Phase.Reaching ||
+                grip.Item.Centre.y < torso.y - .22f);
+            plankView = Mathf.MoveTowards(plankView, lookDown ? 1 : 0, dt * (lookDown ? 2.5f : 1.38f));
+            // Ease over the first and last fifth. Constant speed through the middle
+            // limits the peak turn when the normal shoulder blend is also fastest.
+            float ramp = Mathf.Min(plankView, 1 - plankView);
+            float ease = ramp < .2f ? 3.125f * ramp * ramp : (ramp - .1f) / .8f;
+            float extra = plankView < .5f ? ease : 1 - ease;
+            float boomYaw = Yaw - (27 + 12 * weight) * bias - 56 * extra - pair * 61 - FirstLook * 43;
+            float boomPitch = Mathf.Lerp(pitch, Mathf.Min(pitch + 9 + 6 * weight + 5 * pair, 55), bias);
+            boomPitch = Mathf.Lerp(boomPitch, Mathf.Max(48, boomPitch), extra);
+            var offset = Quaternion.Euler(0, boomYaw, 0) * Vector3.right * (((1.10f + .34f * pair) * bias + .55f * FirstLook) * Mathf.Min(1, shown / 3.6f));
+            if (bias > 0 || FirstLook > 0) focus += offset.normalized * Clearance(focus, offset.normalized, offset.magnitude);
             // Keep the two drop sites and both hands in a single broadside shot.
             // The horizontal bearing and elevation still come from the player's controls.
             float width = Screen.width / (float)Mathf.Max(1, Screen.height);
-            float framed = Mathf.Lerp(distance, Mathf.Max(distance, 4.82f, 9.35f / Mathf.Max(1, width)), pair);
+            float framed = Mathf.Lerp(distance, Mathf.Max(Mathf.Max(distance, 4.82f), 9.35f / Mathf.Max(1, width)), pair);
             float min = Mathf.Min(2.95f, framed);
             float best = -1000, nextLift = 0, nextSide = 0;
             float room = 0;
@@ -278,6 +297,11 @@ namespace Meadow.Movement
                 point = focus + rotation * Vector3.back * shown;
             }
             transform.SetPositionAndRotation(point, rotation);
+            ShowFoliage(focus);
+        }
+
+        internal void ShowFoliage(Vector3 focus)
+        {
             if (Foliage)
             {
                 foliageProperties ??= new MaterialPropertyBlock();

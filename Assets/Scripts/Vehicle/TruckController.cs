@@ -202,6 +202,14 @@ namespace Meadow.Vehicle
         {
             float limit = TruckMath.SteerLimit(Mathf.Abs(Speed), FullLock, Wheelbase, Cornering);
             float target = steerInput * limit;
+            // Reversing the wheel should unwind at least as quickly as letting go.
+            // Only spend the part of this step after neutral on the new turn.
+            if (SteerAngle * target < 0)
+            {
+                float unwind = Mathf.Min(dt, Mathf.Abs(SteerAngle) / ReturnRate);
+                SteerAngle = Mathf.MoveTowards(SteerAngle, 0, ReturnRate * unwind);
+                dt -= unwind;
+            }
             float rate = Mathf.Abs(target) < Mathf.Abs(SteerAngle) ? ReturnRate : SteerRate;
             SteerAngle = Mathf.MoveTowards(SteerAngle, target, rate * dt);
             foreach (var wheel in wheels)

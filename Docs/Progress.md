@@ -2,9 +2,116 @@
 
 This branch starts at PR 32 (`34372c0`). Open `Assets/Scenes/Meadow.unity` in Unity 6000.7.0f1. All play and builds here use a windowed editor. The project’s static-camera benchmark does not measure this slice.
 
+## Valley31
+
+Windowed Unity 6000.7.0f1, existing three scenes, short desktop checks only. See [Windows captures](Progress/Valley31.jpg). Follow [Valley30 controls](#valley30). The new test uses `ValleySmoke.Drive(path)` in Play Mode or `-valleyDrive <empty folder>` in Windows.
+
+| Check | Acceptance for this pass |
+| --- | --- |
+| Lift and camera | On the same `-meadowCheck <path> 6 3 26` route, reduce the 75/1,075 centre-ray misses below 1%. No lost explorer, planar release error or restoration errors. Report all measured intervals >50 ms. |
+| Replay | In a native 1280 × 720 window, record each object, switch the aspect ratio, then restore it. Check signed component projection to 0.25 px in flight. Capture the first falling frame within 2 px of the zero crossing. Inspect separate labels, the short shaft and the common origin. |
+| Truck | Start 7 m from either bank at 8° yaw with ±0.55 m lateral offsets. Correct once. Retain four contacts, >3 cm core clearance, no position step over 50 cm and no premature arrival cue. See both rear tracks in the view on the way back. Recover the full camera boom on the first rendered reset frame. |
+
+### What changed
+
+The first Editor run had 16/286 blocked rays. The next had 9/272. The right forearm and upper arm passed over the plank centre. A temporary 80-angle sweep on the same 30 poses found a clear elevated view. Hold the side view through the low part of the lift, then ease back. Leave the launch heading and colliders untouched. A later capture had 1/287 misses on the barrel, so its shoulder movement starts faster and travels slightly farther. A failed centre ray does not measure the fraction of pixels obscured.
+
+The two velocity arrows share one ring. The labels have their own positions. Short arrows shrink to the measured tip instead of disappearing at a fixed threshold. The path still stops at the current sample. `-valleyThrows` compares the two screen components with recorded velocities up to the last free-flight interval. This checks the endpoints fed to the drawing code. Inspect the actual images for glyph overlap and near-zero visibility.
+
+Countersteering now unwinds at 150°/s to neutral before turning at 90°/s. The test reached −1.2° from +34° in 240 ms. A reversing camera looks down the tracks without turning around. The first tower view compressed to 2.22 m. The first side correction recovered 8.60 m but a post still covered part of the cab. A wider clearance check now covers the cab centre and both edges. R clears the temporary offset. The arrival cue requires both a departure and loaded contact at midspan.
+
+### Windows evidence · Valley31B · `08a43b8`
+
+- The first build at `0f62795` missed 37/3,069 centre rays on the plank within a 59 ms window. A second temporary sweep covered those first ticks. Adjusting the peak angle and easing reduced misses to 0/111 in a short Editor pass. Neither diagnostic sweep ships.
+- The final uncapped run recorded **2,843/2,843 visible**, 0 lost explorer frames, one recovery, 0.000 m/s planar launch error, 0/12 release contacts and two replays without changed state, cropping or pause faults. The scripted route exercised the plank and barrel. One route does not certify arbitrary grabs.
+- i5-13500, RTX 3060, Direct3D 12, 1920 × 1080, VSync off, 26.001 active seconds, 30.086 s wall. The measured live window covered 6,911 frames in 14.002 s. **493.58 FPS**, median 1.818 ms, p95 3.430 ms, p99 4.589 ms, max 34.798 ms. One interval over 16.67 ms, none over 50 ms. Replay averaged 399.38 FPS separately. Another game process started after preflight and overlapped the sample. Host load varied. Reusing caption measurements, avoiding a per-frame array and preparing the ink atlas on entry do not establish a cause for the older spikes.
+- Four independent 1280 × 720 checks with recording enabled, 40 screenshots. The centred crossing averaged 60.0 FPS capped at 60. The five replays passed the 0.25 px projection tolerance on 220 pre-contact frames. The first falling frame in the lofted replay rounded to 0.00 px vertically. The labels can still lie over a textured object or its trail. At very small speeds the tip merges into the origin.
+- Angled crossings cleared the nearest tower or anchor collider by 0.701 m forward and 0.301 m in reverse, measured at the 0.30 m wheel cores. Both retained four wheel contacts. Both rear track points stayed in view for 200 sampled reverse frames. The projection check alone cannot rule out occlusion. Inspect the tower and reverse captures as well.
+- The horizontal pair landed at 0.400 s each. The lofted flight took 0.740 s against 0.400 s for its twin. Slide friction opposed motion on 6/6 steps in each direction. Both straight 1.20 m offsets retained four contacts. The measured edge height differences were +2.81 cm and −2.81 cm. The camera returned from the spruce with no aim change.
+- Build errors and warnings 0. Post-Play console errors 0. The final Editor emitted the previous native JobTempAlloc diagnostic at shutdown. Windows logs still show the D3D12 info queue diagnostic. No JobTempAlloc warning in the five Windows logs. No long soak or human acceptance in this pass.
+
+## Valley30
+
+Use Unity 6000.7.0f1. Open Meadow with the editor visible. Build Meadow, FirstKick and RopePass in that order for Windows x64. This is a review of the playable prototype. The owner asked for short desktop checks. The long M05 runs below cover the earlier game only.
+
+### How to play
+
+G kicks the ball. In the opening its path spreads colour. F2 enters the direct Meadow. Pick up the ball with E. Keep the original aim, hold the left mouse button until charged, then release. The nearby flower drops its ball when the paired setup is aligned. Raising the aim gives a different result. V opens and closes live inspection. C changes the diagram while inspecting. The first matched throw can trigger one automatic screening. T or D-pad down starts or skips a quarter-speed replay. R resets both the scene state and the recording. F3 loads the separate driving trial. WASD drives, Space brakes and R resets the truck.
+
+### Short checks
+
+Use a new output directory each time. In Play Mode call `Meadow.Benchmark.ValleySmoke.Launch(path)`, `.Throws(path)` or `.Edges(path)`. In the Player use `-valleySmoke <path>`, `-valleyThrows <path>` or `-valleyEdges <path>`. Append `-valleyFilm` to record game frames and stereo audio within that directory. The frame recorder reads Direct3D textures bottom-up. Use the slot numbers as a 30 Hz timeline. A missing slot is a skipped capture, not an extra simulation tick. A short uncapped comparison uses `-meadowCheck <path> 6 3 26` separately.
+
+| Area | Pass condition |
+| --- | --- |
+| First flight | Both marks within one 0.020 s step. Both centres within 3.5 cm in height before impact. Horizontal velocity changes less than 0.01 m/s. Vertical velocity falls below −2.6 m/s and rebounds above 0.4 m/s. |
+| Restore | Watch from the rendered camera after LateUpdate. The explorer and both balls stay framed. No changed live position or velocity, no leaked pause after finish, skip, reset or disable. Keep V and C when returning from T. |
+| Objects | Reach, hold, throw and record all five real props. A lofted throw misses. Only start its replay on request. Refit a 4:3 camera aspect and restore the original framing. |
+| Contact | For each slide direction, friction opposes slip for at least five of six free steps. Horizontal impulse agrees with momentum within 0.2 N·s. Residual friction <1 N at rest. Keep the head clear of the slope and restore perspective and aim beside the spruce. |
+| Bridge | On straight approaches 1.20 m either side of centre, keep four wheel contacts past z = 25 m. Sag 4–14 cm. The loaded edge falls 1–5 cm below the opposite edge. Trigger 4–29 board sounds. After R both measurements return within 5 mm of zero. |
+
+### Review notes
+
+- The first cold start saw an incomplete partial test class. Fixed the missing declaration and restarted with a clean compile. Import warnings are separate from post-Play console counts.
+- V30a showed the trunk obstruction, exposed root segments and stationary forces. A local spruce cut keeps the physical collider. Sampled ground height darkens the underground area.
+- V30b missed the opening input while focus changed. The replay probe ran before the first rendered pose, reporting a false 10.6 m/s horizontal error. Scoped input routing and sampling after the camera's LateUpdate fixed both checks.
+- V30c verified a complete paired replay. V30d exercised the five objects. V30e checked both friction signs and settled contact. Tiny arrows on the stone prompted a common scale chosen per throw. The grip hints now use the same Russian UI as the other controls.
+- V30f ran the opening, jump, trip, recovery, paired experiment, replay and truck in 29.93 s. V30g included a lofted miss, camera aspect change, gamepad replay and disable in 15.93 s. V30h checked the opposite edge loads and counted ten timber hits per crossing in 18.19 s. Each recorded zero console errors and warnings after Play.
+- Reviewing the 30 Hz Windows film revealed an intermediate frame with the head behind a hillside despite valid viewport coordinates. The camera now starts its arc around the chest and rises on the way to the shared pivot. The test probes actual screen rays to the head and saves intermediate frames in both directions. The truck camera also leaves physical input out of scripted drives. Normal play keeps mouse and controller orbit.
+
+### December 30 results
+
+The final Win64 build **Valley30B** used game revision `5b33887` in Unity 6000.7.0f1. The build reported 164,355,353 bytes, 45.01 seconds, zero errors and zero warnings. The last windowed Direct3D 11 editor check lasted 18.38 seconds and ended with zero console errors and warnings. The editor closed. Its shutdown log still reports JobTempAlloc allocations. As in the previous trial, Direct3D 12 on Windows reported an info queue query failure. The game runs showed no exceptions or shader errors.
+
+| Win64 route | Observed result at 1600 × 900 on an RTX 3060 |
+| --- | --- |
+| V30BWin | 29.53 s. First kick, full colour, sprint, jump, trip and recovery. Resting support 58.86 N, airborne 0 N. Hand force 58.79 N upward. Both balls landed at 0.400 s. The centred crossing averaged 59.9 FPS over 295 frames with the capture limit set to 60. |
+| Automatic replay | 29 physics samples, first impact at step 20. Quarter speed. 145 displayed frames, zero framing or freeze faults. The maximum measured change in horizontal velocity and height gap both rounded to 0.0000 in SI units before impact. Vertical velocity changed from −3.73 to +2.87 m/s across the bounce. Manual skip kept the force view. R restored live play and cleared the recording. |
+| V30BProps | 16.07 s. Five real pickups, five recorded throws and five manual skips with zero restoration errors. The elevated throw landed in 0.680 s against 0.400 s for the drop. No automatic replay of that miss. T and D-pad down both worked. The test changed the camera aspect to 4:3 and back to 16:9, then disabled replay during playback. |
+| V30BEdges | 18.32 s. 29 entry frames and 30 return frames near the spruce. No clipping, head occlusion by the slope or aim drift in the tested interval. The crate slowed both ways with −70.75 and +72.71 N of friction. At rest it read 0 N of friction and 117.72 N of support. |
+| Loaded span | At ±1.20 m offset, four wheels stayed grounded for 100 fixed samples per traversal from z = −2 m to the far bank. Peak sag 12.10 cm, peak edge difference ±2.81 cm, ten timber cues per pass. Sag and roll returned to zero at the reported precision 0.62 s after R. |
+
+[Windows captures in reading order](Progress/Valley30.jpg) show the opening, movement, forces, paired replay, miss, heavy throw, both friction directions and three approaches. All three recorded Players exited 0. A local 60-second edit uses only the game's own frames and audio. It joins short automated routes. Holding the previous frame fills occasional readback gaps during scene changes. These clips include setups that reposition the props and the truck.
+
+**Uncapped sample.** V30BRate ran separately without video capture at 1920 × 1080, Direct3D 12, vsync off, Core i5-13500, RTX 3060. The Player exited 0 with zero errors or unfocused frames in 26.002 s of live controls. Excluding warmup, the end of the route and playback, 3,144 frames in 14.028 s averaged **224.13 FPS**. Median 3.277 ms, p95 9.718 ms, p99 24.590 ms. Ten frames exceeded 50 ms, with a 123.086 ms maximum. Two manual playbacks of the plank and barrel averaged **232.34 FPS** over 872 frames in 3.753 s. The harness found no pause faults, cropped replay subjects, changed live bodies or missed first-contact sounds in those two trials. The live item visibility probe counted 1,000 of 1,075 samples in view. Keep this as a short sample on a shared machine. Recheck the hitches and the 75 missed live samples.
+
+**Limits.** Small near-zero components can disappear or land on the body. The plank can be nearly edge-on. The spruce test checks one position. The road test keeps the steering straight. The damped deck moves according to wheel load while the upper cables remain anchored. No long regression, fluid simulation, owner acceptance or learning outcome is claimed.
+
+## Valley prototype
+
+The December 29 trial uses Unity 6000.7.0f1 with a windowed editor. The owner asked for short desktop checks only. M05 remains the comparison build. The older long rounds below do not cover these trials.
+
+| Area | Check |
+| --- | --- |
+| Opening | G at spawn triggers one grounded hit. The ball advances before the valley opens. Colour finishes within five seconds. R rearms the opening. |
+| Study | V takes 0.52 s each way. The actual prop stays visible, the background loses its colour, and the returned lens is perspective. C changes diagram without changing the explorer. |
+| Forces | A stationary ball has an upward support within 1 N of its weight. A freely flying ball has no surface or hand force. A carried ball shows the hand force. Use only actual interactions. |
+| Pass | A 1,400 kg truck starts with four contacts, crosses z = 23.77 m on all four wheels and deflects a panel 4–14 cm. After R the midpoint returns within 5 mm of rest. |
+| Route | F1, F2 and F3 switch cleanly. One Meadow controller, one camera on return, no console errors. |
+
+Use a fresh output folder. From Meadow in Play Mode call `Meadow.Benchmark.ValleySmoke.Launch("D:/new-folder")`. In the Windows player use `-valleySmoke D:/another-new-folder`. The route adds a temporary keyboard and requests 60 FPS. It writes a log, images and an error count. Performance samples include capture overhead.
+
+### December 29 results
+
+| Run | Measured result |
+| --- | --- |
+| V29a, Editor | 21.69 s. Missed repeat input after reset. A reserved Direct3D shader token made the lines magenta. The explorer obscured the ball. The approach prompt blended into bright dirt, and the truck emitted snow on wood. |
+| V29b, Editor | 23.43 s. Clean repeat after reserving a synthetic keyboard. Updated the shader and opening angle and hid the comparison flowers until the reveal. Support read 58.86 N at rest and 0 N in flight. |
+| V29c, Editor | 22.46 s. Verified the paired throw with a temporary gamepad. Both marks registered at 0.400 s. Four wheels stayed grounded. Reviewed the frames and corrected the prompt backdrop. The truck now emits dust only on dirt. |
+| Valley29, Windows | Input checks passed. The hidden window failed to capture images. Discarded that frame sample. Addressed Direct3D shader initialization warnings before rebuilding. |
+| Valley29B, Windows | Game revision `14fc2b7`. 164,307,321 bytes. Build completed with zero errors and warnings. Visible Windows Player, 1600 × 900, Direct3D 12, RTX 3060. The 22.81 s route returned 0 and saved 11 frames. During 295 crossing frames the average was 59.9 FPS with a 60 FPS limit. This short sample includes capture overhead. |
+
+The final editor check used Direct3D 11 and captured FirstKick from a 2542 × 1230 Game view. Its console reported zero errors and warnings after Play. Both processes exited. The editor shutdown log still reports JobTempAlloc allocations, also present in two earlier editor logs. The Player reported a Direct3D info queue query failure also present in M05. No exception or failed frame capture appeared in the final Player.
+
+The final ball received 58.79 N of upward hand force while carried. Release restored free flight and retained the horizontal aim. Both balls landed on their marks after **0.400 s**. The truck reached z = 25.26 m with four contacts throughout the crossing. Peak midspan displacement was **12.11 cm** and the reset returned the deck within 5 mm of rest.
+
+[Eight frames from the final Windows run](Progress/Valley29.jpg) show the opening, colour, support, movement, hand force, free flight, approach and crossing in reading order.
+
+**Limits.** The side view projects live motion. Very small components are suppressed for clarity. The single-plane friction estimate can underreport simultaneous contacts. No fluid acts on these props. Main cables remain fixed. The scripted centred crossing does not certify off-centre stability. Long regressions, replay, human legibility and enjoyment remain open.
+
 ## Play M05
 
-The last Windows build uses game revision `ab9b16e`. The owner requested integration at the end of the session on December 27. Modules 1–5 are playable together. The replay draft has only been compiled separately. The final art pass and a human ten-minute playtest are still open.
+The M05 Windows build uses game revision `ab9b16e`. The owner requested integration at the end of the session on December 27. Modules 1–5 are playable together. The replay draft has only been compiled separately. The final art pass and a human ten-minute playtest are still open.
 
 Use WASD to move, the mouse to look, Shift to run, Space to jump and Q to go limp. E picks up or drops a nearby object. Hold the left mouse button and release to throw. R resets the scene and Escape frees the pointer.
 
@@ -317,7 +424,7 @@ A separate M04 recording captured 540/540 frames at 1600×900 and 30 fps with 48
 
 ## 6. Last throw
 
-Planned checks only. Replay is absent from M05.
+These were the original targets. Replay is absent from M05. See [Valley30](#valley30) for the short checks on the integrated version.
 
 1. Record real position, orientation and linear velocity every 0.020 s through release, first impact and a short rebound. Include the dropped partner whenever the flower released it. Test the ball, crate, board, barrel and stone. A new throw replaces the previous recording.
 2. Play the first success once automatically. Also replay the last throw on demand, including a miss. Use quarter speed. Skip, finish or disable without changing the saved velocities, moving any live body or losing the controls. Require a complete play and an early exit in each full round.

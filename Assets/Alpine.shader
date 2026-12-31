@@ -15,6 +15,7 @@ Shader "Meadow/Alpine"
    #pragma multi_compile_fragment _ _SHADOWS_SOFT
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+   #include "Assets/ValleyInk.hlsl"
    CBUFFER_START(UnityPerMaterial)
    float4 _MeadowSight;
    CBUFFER_END
@@ -26,15 +27,31 @@ Shader "Meadow/Alpine"
    }
    half4 frag(V i) : SV_Target {
     float3 ray=i.w-_WorldSpaceCameraPos;float d=length(ray);ray/=max(.001,d);
-    // Only the spruce renderer receives this property block. Keep the bark solid and
-    // feather needles that pass between the camera and the explorer's silhouette.
-    if(_MeadowSight.w > .5 && i.c.g > i.c.r) {
-      float3 boom=_WorldSpaceCameraPos-_MeadowSight.xyz;
-      float3 relative=i.w-_MeadowSight.xyz;
-      float along=dot(relative,boom)/max(.01,dot(boom,boom));
-      float width=length(relative-boom*along);
-      float visible=max(smoothstep(.97,1.62,width),smoothstep(.22,.84,-along*length(boom)));
-      visible=min(visible,smoothstep(.35,1.05,d));
+    // Only the spruce renderer receives this property block.
+    if(_MeadowSight.w > .5) {
+      float visible=1;
+      if(i.c.g > i.c.r) {
+        float3 boom=_WorldSpaceCameraPos-_MeadowSight.xyz;
+        float3 relative=i.w-_MeadowSight.xyz;
+        float along=dot(relative,boom)/max(.01,dot(boom,boom));
+        float width=length(relative-boom*along);
+        visible=max(smoothstep(.97,1.62,width),smoothstep(.22,.84,-along*length(boom)));
+        visible=min(visible,smoothstep(.35,1.05,d));
+      }
+      // A nearby trunk survives the study's depth cut. Project its foreground
+      // fragments onto the torso plane as the lens blends to parallel rays.
+      if(_StudyFocus.w > 0) {
+        float3 torso=TransformWorldToView(_StudyPlayer.xyz);
+        float3 spruce=TransformWorldToView(i.w);
+        if(spruce.z > torso.z) {
+          float torsoW=mul(UNITY_MATRIX_P,float4(torso,1)).w;
+          float spruceW=mul(UNITY_MATRIX_P,float4(spruce,1)).w;
+          float2 delta=spruce.xy*(torsoW/max(.001,spruceW))-torso.xy;
+          delta.y=max(0,abs(delta.y)-.38);
+          float cover=1-smoothstep(.52,.78,length(delta));
+          visible=min(visible,1-cover*smoothstep(0,.2,_StudyFocus.w));
+        }
+      }
       float threshold=frac(52.982 * frac(dot(floor(i.p.xy),float2(.06711056,.00583715))));
       clip(visible-max(.001,threshold));
     }
@@ -44,7 +61,7 @@ Shader "Meadow/Alpine"
       float h=pow(saturate(ray.y*2.46+.06),.6);
       float3 sky=lerp(float3(.67,.85,1),float3(.043,.29,.98),h);
       sky+=float3(.38,.25,.1)*pow(saturate(dot(ray,normalize(float3(.65,.46,.7)))),7);
-      return half4(sky,1);
+      return half4(ValleyInk(sky,i.w,n,1,0),1);
     }
     Light sun=GetMainLight(TransformWorldToShadowCoord(i.w));
     float3 l=sun.direction;
@@ -59,7 +76,7 @@ Shader "Meadow/Alpine"
     }
     float mist=1-exp(-max(0,d-8)*.0067);
     col=lerp(col,lerp(float3(.302,.536,.9),haze,saturate((d-70)*.006)),mist);
-    return half4(col,1);
+    return half4(ValleyInk(col,i.w,n,0,step(.8,i.c.a)),1);
    }
    ENDHLSL
   }
