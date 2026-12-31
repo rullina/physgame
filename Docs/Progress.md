@@ -1,6 +1,8 @@
 # Meadow playtests
 
-This branch starts at PR 32 (`34372c0`). Open `Assets/Scenes/Meadow.unity` in Unity 6000.7.0f1. All play and builds here use a windowed editor. The project’s static-camera benchmark does not measure this slice.
+[Continue from the current handoff](Handoff.md) · [Short check commands](Handoff.md#short-checks) · [Integrated game revision](https://github.com/rullina/physgame/commit/87cb1ecc72cbc1027910a6fd614d3edabfe7ba6f)
+
+This log began at PR #32 (`34372c0`). Local tests use a windowed Unity 6000.7.0f1 Editor on `Assets/Scenes/Meadow.unity` and separate Windows Players. Earlier test schedules and draft states describe their own revisions. The static-camera benchmark does not measure this slice.
 
 ## Valley31
 

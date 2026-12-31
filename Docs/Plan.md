@@ -1,5 +1,7 @@
 # Gated plan
 
+**Next session** · Start with the [current Meadow handoff](Handoff.md) and [Valley31 evidence](Progress.md#valley31). The immediate check is camera control at either end of the plank. The owner requested integration of the opening, study, replay and separate truck trial in [PR #47](https://github.com/rullina/physgame/pull/47). These trials leave the human gates below open. Use short, sequential desktop checks only.
+
 Agreed by the owner on 2026-12-27 after a review of main at `0f8a7d4`. It covers one 10-minute slice on Meadow. A stage closes only when its gate passes. A time limit is a signal to stop and change approach, not a forecast.
 
 ## Why
@@ -17,7 +19,7 @@ The review found no sound, no grab or throw in the base game, no accepted moveme
 | 4. Beauty | This route only: light, palette, animation, sound, music, no debug UI. Asset purchases need the owner's approval. | A game capture beside [World 01](Studies/imagegen/world-01.png) no longer reads as a mobile game. 60 FPS. | 3 weeks |
 | 5. Next | Second idea, journey, then winter, truck and co-op. | Decide from results. | |
 
-First idea: horizontal velocity stays constant. The player throws a ball straight up while running and it comes back to hand. Second: a thrown and a dropped object land together.
+The original concepts were a vertical throw while running and a thrown ball landing alongside a dropped twin. The **current playable comparison** uses the twin. Compare a horizontal release with a lofted one. Use the replay to inspect horizontal velocity. The running throw remains a proposal.
 
 Five students give a signal, not proof of learning.
 
@@ -27,6 +29,6 @@ The owner's earlier process put story before mechanics. The owner agreed on 2026
 
 ## Parked until their stage
 
-Winter map, truck, co-op and networking, new models and locations. Winter and truck code stays on main.
+Winter map, co-op and networking, new models and locations. The owner requested the separate RopePass truck trial. Connecting it to the journey is still open.
 
 Trials and exam pages are kept on branch `archive/trials-2026-12-27`. Take one feature at a time from it when a stage needs it.
